@@ -1,11 +1,19 @@
 import './case-cinematic.css';
 
-const ART = [
-  ['agency', 'Context Secret Services — the calico detective'],
-  ['perspectives', 'Two perspectives on the same mystery'],
-  ['missing-context', 'The context is missing'],
+// GTA-style loading slides: full-bleed art that slowly pans, and comic-panel
+// splits with black gutters. Each panel crops into the artwork by scaling
+// around a focal point (fx/fy) and drifting along dx/dy while it is on screen.
+const SLIDES = [
+  {tip:'Every photograph is a frame. Every frame leaves something out.',
+   panels:[{src:'agency',alt:'Context Secret Services — the calico detective',fx:'50%',fy:'50%',s0:1.04,s1:1.12,dx:'-1.6%',dy:'0%'}]},
+  {tip:'Walk up to objects to inspect them. Not every container holds evidence.',
+   panels:[
+    {src:'perspectives',alt:'A sealed box marked with a question mark',fx:'22%',fy:'82%',s0:1.75,s1:1.9,dx:'0%',dy:'-1.5%',clip:'polygon(0 0,57% 0,45% 100%,0 100%)',from:'left'},
+    {src:'perspectives',alt:'Two investigators shining lights from above',fx:'56%',fy:'9%',s0:1.5,s1:1.62,dx:'0%',dy:'1.5%',clip:'polygon(58.4% 0,100% 0,100% 100%,46.4% 100%)',from:'right'}]},
+  {tip:'Your case folder keeps every clue you file. Compare them before you decide.',
+   panels:[{src:'missing-context',alt:'The context is missing',fx:'55%',fy:'50%',s0:1.14,s1:1.03,dx:'1.2%',dy:'0%'}]},
 ];
-const HOLD = 3400;
+const HOLD = 4200;
 
 // The same opening is used for pointer, keyboard, and photograph activation.
 export function createCaseCinematic({app, reducedMotion}) {
@@ -15,20 +23,28 @@ export function createCaseCinematic({app, reducedMotion}) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', 'Opening The Comeback Cake');
-  panel.innerHTML = `<div class="cinema-art"></div><div class="cinema-vignette"></div>
-    <div class="cinema-footer"><div class="cinema-caption"><span class="game-logo game-logo-dark" role="img" aria-label="Context Secret Services"></span><strong>The Comeback Cake</strong><span class="cinema-status" role="status">Preparing the scene…</span></div>
-    <div class="cinema-actions"><div class="cinema-pages" aria-label="Slideshow images"></div><button class="cinema-skip" disabled>Continue</button></div></div>`;
+  panel.innerHTML = `<div class="cinema-art"></div><div class="cinema-shade" aria-hidden="true"></div>
+    <div class="cinema-hud">
+      <div class="cinema-hint"><img class="cinema-logo" src="/branding/logo-transparent.png" alt="Context Secret Services"><p class="cinema-tip" aria-live="polite"></p></div>
+      <div class="cinema-load"><div class="cinema-pages" aria-hidden="true"></div><span class="cinema-status" role="status">Loading</span><span class="cinema-spinner" aria-hidden="true"></span><button class="cinema-skip" disabled>Continue</button></div>
+    </div>`;
   const iris = document.createElement('div');
   iris.id = 'case-iris'; iris.hidden = true; iris.setAttribute('aria-hidden', 'true');
   iris.innerHTML = `<svg width="100%" height="100%"><defs><mask id="case-iris-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="white"/><circle cx="50%" cy="50%" r="0" fill="black"/></mask></defs><rect width="100%" height="100%" fill="#090b0b" mask="url(#case-iris-mask)"/></svg>`;
   document.body.append(panel, iris);
-  const hole = iris.querySelector('circle'), skip = panel.querySelector('.cinema-skip'), status = panel.querySelector('.cinema-status');
-  const slides = ART.map(([file,alt],i) => {
+  const hole = iris.querySelector('circle'), skip = panel.querySelector('.cinema-skip'), status = panel.querySelector('.cinema-status'), tip = panel.querySelector('.cinema-tip');
+  const slides = SLIDES.map((def,i) => {
     const slide = document.createElement('div');slide.className='cinema-slide';
-    const image = new Image();image.src=`/loading/${file}.jpg`;image.alt=alt;image.decoding='async';slide.append(image);
+    const images = def.panels.map(p => {
+      const frame=document.createElement('div');frame.className='cinema-panel'+(p.from?' from-'+p.from:'');
+      if(p.clip)frame.style.clipPath=p.clip;
+      const image=new Image();image.src=`/loading/${p.src}.jpg`;image.alt=p.alt;image.decoding='async';
+      Object.entries({'--fx':p.fx,'--fy':p.fy,'--s0':p.s0,'--s1':p.s1,'--dx':p.dx,'--dy':p.dy}).forEach(([k,v])=>image.style.setProperty(k,v));
+      frame.append(image);slide.append(frame);return image;
+    });
     panel.querySelector('.cinema-art').append(slide);
-    const dot=document.createElement('span');dot.textContent=String(i+1).padStart(2,'0');panel.querySelector('.cinema-pages').append(dot);
-    return {slide,image,dot};
+    const dot=document.createElement('span');panel.querySelector('.cinema-pages').append(dot);
+    return {slide,images,dot,tip:def.tip};
   });
   // Fetch immediately, but start the deadline only when the opening is requested.
   // Initial WebGL compilation can otherwise use up a background decode deadline.
@@ -36,11 +52,9 @@ export function createCaseCinematic({app, reducedMotion}) {
     return (await Promise.all(slides.map(async s=>{
       let timer;
       try{
-        if(!s.image.complete || !s.image.naturalWidth){
-          await Promise.race([s.image.decode(),new Promise((_,reject)=>{
-            timer=setTimeout(()=>reject(Error('Artwork timeout')),15000);
-          })]);
-        }
+        await Promise.race([Promise.all(s.images.map(im=>im.complete&&im.naturalWidth?null:im.decode())),new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(Error('Artwork timeout')),15000);
+        })]);
         return s;
       }catch{s.slide.remove();s.dot.remove();return null;}
       finally{clearTimeout(timer);}
@@ -52,7 +66,7 @@ export function createCaseCinematic({app, reducedMotion}) {
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();requestExit();}if(e.key==='Tab'){e.preventDefault();skip.focus();}});
   function showSlide(items,index){
     items.forEach((s,i)=>{s.slide.classList.toggle('current',i===index);s.dot.classList.toggle('current',i===index);s.slide.setAttribute('aria-hidden',String(i!==index));});
-    panel.dataset.slide=String(index+1);
+    panel.dataset.slide=String(index+1);tip.textContent=items[index]?.tip||'';
   }
   async function aperture(close){
     iris.hidden=false;
@@ -77,14 +91,14 @@ export function createCaseCinematic({app, reducedMotion}) {
   async function play(prepareScene,beforeReveal=()=>{}){
     if(running)return;running=true;ready=false;exitRequested=false;
     app.inert=true;document.body.classList.add('cinematic-active');
-    panel.classList.toggle('cinema-reduced',reducedMotion());
+    panel.classList.toggle('cinema-reduced',reducedMotion());panel.classList.remove('is-ready');status.textContent='Loading';skip.disabled=true;
     try{
       await aperture(true);
       panel.hidden=false;
       const items=await readyArtwork();
       if(items.length)showSlide(items,0);
       const prepared=Promise.resolve().then(prepareScene).then(()=>{
-        ready=true;status.textContent='Scene ready';skip.disabled=false;skip.focus();
+        ready=true;status.textContent='Ready';panel.classList.add('is-ready');skip.disabled=false;skip.focus();
       });
       // Start rendering the room behind the artwork; no invented loading percentage.
       await prepared;

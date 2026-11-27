@@ -38,6 +38,14 @@ resize();
 let loadingReports=false;
 window.addEventListener('message',async event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+  if(event.data?.type==='css:api'){
+    const {requestId,method,path,body}=event.data;
+    if(typeof requestId!=='string'||requestId.length>64||!['GET','POST'].includes(method)||typeof path!=='string'||!/^\/api\/(case|start|solve|leaderboard|subscribe)(\?[\w=&%.-]*)?$/.test(path))return;
+    const reply=payload=>frame.contentWindow?.postMessage({type:'css:api-result',requestId,...payload},location.origin);
+    try{const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});const data=await r.json();reply(r.ok?{data}:{error:data.error||'Request failed'});}catch{reply({error:'The case server could not be reached.'});}
+    return;
+  }
+  if(event.data?.type==='css:open-community'){navigateTo('https://www.reddit.com/r/ContextSecretServices/');return;}
   if(event.data?.type==='css:report-comment'){
     const post=context?.postId?.replace(/^t3_/,'');
     const url=event.data.url;

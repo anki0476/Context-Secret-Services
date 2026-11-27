@@ -27,9 +27,9 @@ function panel(title){
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d;
 }
 function paragraph(d,text){const p=document.createElement('p');p.textContent=text;d.append(p);return p;}
-export function previewReport(caption){
+export function previewReport(caption,caseNumber=1){
   const d=panel('Share your investigation');let report;
-  try{report=makeReport(caption);}catch(e){paragraph(d,e.message);return;}
+  try{report=makeReport(caption,caseNumber);}catch(e){paragraph(d,e.message);return;}
   paragraph(d,'Your caption stays yours. Copy this report, then paste it into the case comments and press Reddit’s Post button. Nothing is published by this game.');
   const preview=document.createElement('textarea');preview.value=report;preview.readOnly=true;preview.rows=7;preview.setAttribute('aria-label','Exact Reddit comment preview');d.append(preview);
   paragraph(d,'Keep the case heading and spoiler marks. A moderator must approve your comment before it appears in the in-game gallery. Keep jokes about the fictional case; avoid harassment, hate, threats and personal information.');

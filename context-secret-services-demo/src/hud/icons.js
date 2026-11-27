@@ -1,0 +1,25 @@
+// Rounded, hand-drawn-feeling line icons shared by every HUD control.
+const svg = (body, extra = '') => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
+export const icons = {
+  catEye: svg('<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z"/><path d="M12 9c-.9 1-.9 5 0 6 .9-1 .9-5 0-6Z" fill="currentColor"/>'),
+  overhead: svg('<path d="M4 9.5 12 5l8 4.5-8 4.5Z"/><path d="M4 14.5 12 19l8-4.5"/>'),
+  photo: svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m6.5 16 4-4.5 3 3 2-2 2.5 3.5"/><circle cx="15.5" cy="9" r="1.3"/>'),
+  scene: svg('<path d="M4 18V9l8-5 8 5v9"/><path d="M9.5 18v-5h5v5"/>'),
+  help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'),
+  pause: svg('<path d="M9 6.5v11M15 6.5v11"/>', 'stroke-width="3"'),
+  lens: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="M8 8.6a3 3 0 0 1 2.4-1.1"/>'),
+  riddle: svg('<path d="M6 4.5h10.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6"/><path d="M6 4.5a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h2.5V20"/><path d="M11.5 10h4M11.5 13.5h4"/>'),
+  briefing: svg('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v2.5h6V3.5"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>'),
+  folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>'),
+  tools: svg('<circle cx="10" cy="10" r="5.5"/><path d="m14 14 5.5 5.5"/><path d="M10 7v6M7 10h6"/>'),
+  close: svg('<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>'),
+  paw: svg('<ellipse cx="12" cy="15.5" rx="4" ry="3.3" fill="currentColor" stroke="none"/><circle cx="6.8" cy="10.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="9.7" cy="7.3" r="1.8" fill="currentColor" stroke="none"/><circle cx="14.3" cy="7.3" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.2" cy="10.8" r="1.8" fill="currentColor" stroke="none"/>'),
+  link: svg('<path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  chat: svg('<path d="M4.5 16.5V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H9l-4.5 3.5Z"/>'),
+  share: svg('<path d="M12 15V4M8 7.5 12 4l4 3.5"/><path d="M6 11.5V18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.5"/>'),
+  star: svg('<path d="m12 4 2.4 5 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.8 2.5 1-5.3-3.9-3.7 5.3-.7Z" fill="currentColor"/>'),
+  flame: svg('<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.6 3.4-5.2 3.4-9.4 2.2 1 3 3 3 4.4 1-.6 1.6-1.6 1.8-2.6 2 1.6 3.8 4.2 3.8 7.4 0 3.4-2.4 5.8-6 5.8Z"/>'),
+  arrowLeft: svg('<path d="m14.5 6-6 6 6 6"/>'),
+  arrowRight: svg('<path d="m9.5 6 6 6-6 6"/>'),
+};

@@ -15,8 +15,8 @@ test('every evidence prop is reachable from legal walking space',()=>{
 });
 test('distant evidence cannot be inspected and normal props participate in proximity',()=>{
  assert.equal(nearbyObjects({x:-5,z:4}).some(o=>o.clue==='receipt'),false);
- const near=nearbyObjects({x:-5,z:3.8});
- assert.ok(near.some(o=>o.id==='plant-2'&&!o.clue));
+ const near=nearbyObjects({x:-4.9,z:3.6});
+ assert.ok(near.some(o=>o.id==='plant-0'&&!o.clue));
  assert.equal(objects.some(o=>o.id==='floor'),false);
 });
 test('lens reveals regions for one second and expires at the boundary',()=>{

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const EYE_HEIGHT=1.90;
+const EYE_HEIGHT=1.98;
 export const easeCamera=t=>t*t*t*(t*(t*6-15)+10);
 export const clampPitch=p=>Math.max(-1.05,Math.min(.85,p));
 

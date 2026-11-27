@@ -13,6 +13,6 @@ test('movement accelerates gradually, brakes promptly, and reset cancels momentu
 test('smoothed motion still respects furniture and keeps diagonal speed bounded',()=>{
  const motor=createLocomotion();let position={x:0,z:3};
  for(let i=0;i<200;i++){const d=motor.step({x:0,z:-1},1/60);position=moveOnTerrace(position,d.dx,d.dz);assert.ok(canStand(position.x,position.z));}
- assert.ok(position.z>=2.48);
+ assert.ok(position.z>=-1.25&&position.z<-1.0,'stops at the dessert table front');
  motor.reset();for(let i=0;i<60;i++){const d=motor.step({x:1,z:1},1/60);assert.ok(Math.hypot(d.dx,d.dz)<=1.75/60);}
 });

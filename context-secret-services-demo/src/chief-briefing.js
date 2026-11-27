@@ -1,29 +1,22 @@
 import './chief-briefing.css';
 
-// Short spoken beats preserve the complete field assignment without revealing the answer.
-export const chiefBriefing = [
-  {topic:'The photograph', text:'Detective, the CEO is back—one week after being fired. In this photograph, he’s standing beside a party cake that says “GOOD RIDDANCE.” Quite the welcome.'},
-  {topic:'The accusation', text:'The headline makes it look as though his staff are insulting him at his own welcome-back party. That cropped photograph is now a joke about the world’s least enthusiastic reunion.'},
-  {topic:'The reaction', text:'Our fictional feed is having a field day: “Rehired the boss. Forgot to rehire the enthusiasm.” And: “That cake is saying what the staff are thinking.” These are invented reactions for this case, not real posts or news.'},
-  {topic:'Your assignment', text:'Why is a farewell message at a return celebration? Find out when the cake was ordered, what changed, and what the photograph left outside its frame. Bring me evidence before you bring me a verdict.'},
-  {topic:'Look around', text:'Walk with the joystick, WASD, or the arrow keys. Get close to an object, then choose Inspect—or press E. Some objects hold evidence; others don’t. Crates need several taps to open.'},
-  {topic:'A different perspective', text:'Use Cat POV—or V—to see through your own eyes. Drag the scene or use I, J, K, and L to look around. Press V again for the overhead view. You can revisit the original photograph at any time.'},
-  {topic:'Your tools', text:'Open Detective Tools—or press T. The detective lens gives you a one-second glimpse of clue regions. If you’re stuck, ask for a riddle. The complete written case briefing is in there too.'},
-  {topic:'Build your case', text:'File the evidence you find. Open your case folder to review it, then Connect the clues when you have enough. The picture is only the beginning, Detective. Let’s find what’s missing.'}
-];
+// Beats come from the active case's story (short spoken lines that never give the answer away).
+let chiefBriefing = [];
 
-export function createChiefGuide({reducedMotion}) {
+export function createChiefGuide({reducedMotion, beats}) {
+  chiefBriefing = beats;
   const dialog=document.createElement('dialog');
   dialog.id='chief-guide';dialog.setAttribute('aria-labelledby','chief-name');
-  dialog.innerHTML=`<div class="chief-dialogue"><img class="chief-portrait" src="/characters/chief-marlowe.png" alt="Chief Marlowe, a silver-grey cat in a teal coat, holding a case file" width="1200" height="1312"><section class="chief-box"><header><div><span class="chief-role">BUREAU CHIEF · CONTEXT SECRET SERVICES</span><h2 id="chief-name">Chief Marlowe</h2></div><span class="chief-page"></span></header><div class="chief-topic"></div><div class="chief-speech"><p class="chief-visible" aria-hidden="true"></p><p class="chief-readable" aria-live="polite" aria-atomic="true"></p></div><footer><button class="chief-skip">Skip briefing</button><div class="chief-nav"><button class="chief-back">Back</button><button class="chief-next">Continue</button></div></footer></section></div>`;
+  dialog.innerHTML=`<div class="chief-dialogue"><img class="chief-portrait" src="/characters/chief-marlowe.png" alt="Chief Marlowe, a silver-grey cat in a teal coat, holding a case file" width="1200" height="1312"><section class="chief-box"><span class="chief-stack" aria-hidden="true"></span><div class="chief-tab"><h2 id="chief-name">Chief Marlowe</h2><span class="chief-role">Bureau Chief</span></div><header><div class="chief-topic"></div><span class="chief-page" role="img"></span></header><div class="chief-speech"><p class="chief-visible" aria-hidden="true"></p><p class="chief-readable" aria-live="polite" aria-atomic="true"></p></div><footer><button class="chief-skip">Skip briefing</button><div class="chief-nav"><button class="chief-back">Back</button><button class="chief-next">Continue</button></div></footer></section></div>`;
+  const page=dialog.querySelector('.chief-page');page.innerHTML=chiefBriefing.map(()=>'<i></i>').join('');
   document.body.append(dialog);
   const visible=dialog.querySelector('.chief-visible'),readable=dialog.querySelector('.chief-readable'),next=dialog.querySelector('.chief-next'),back=dialog.querySelector('.chief-back');
   let index=0,timer=0,typing=false,closing=false;
-  function finishTyping(){clearInterval(timer);typing=false;visible.textContent=chiefBriefing[index].text;}
+  function finishTyping(){clearInterval(timer);typing=false;visible.textContent=chiefBriefing[index].text;dialog.classList.add('typed');}
   function render(){
     clearInterval(timer);const beat=chiefBriefing[index];
     dialog.querySelector('.chief-topic').textContent=beat.topic;
-    dialog.querySelector('.chief-page').textContent=`${index+1} / ${chiefBriefing.length}`;
+    page.setAttribute('aria-label',`Part ${index+1} of ${chiefBriefing.length}`);[...page.children].forEach((d,i)=>{d.className=i<index?'done':i===index?'now':'';});dialog.classList.remove('typed');
     back.disabled=index===0;next.textContent=index===chiefBriefing.length-1?'Begin investigation':'Continue';
     readable.textContent=beat.text;visible.textContent='';typing=!reducedMotion();
     if(!typing){finishTyping();return;}

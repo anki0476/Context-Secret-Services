@@ -1,17 +1,68 @@
-#title-screen{position:fixed;inset:0;z-index:900;display:grid;place-items:center;color:#fff4df;overflow:auto;background:linear-gradient(180deg,#123b4b99,#142b3fe8);backdrop-filter:blur(5px);transition:opacity .6s ease}
-.title-atmosphere{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 20%,#f9d89722,transparent 65%)}
-.title-content{position:relative;display:flex;flex-direction:column;align-items:center;width:min(600px,94vw);padding:22px;text-align:center}
-.title-logo-slot{width:clamp(260px,34vw,430px);aspect-ratio:1672/941;display:flex;align-items:center;justify-content:center}
-.title-logo-slot .game-logo{width:100%;height:100%;background:none;object-fit:contain;filter:drop-shadow(1px 2px 0 #a99678) drop-shadow(2px 4px 0 #63564c) drop-shadow(0 12px 18px #0005)}
-.title-case{font-size:10px;letter-spacing:3px;color:#e7ccb0;margin:4px 0 24px}.title-case span{color:#ed6550;margin:0 9px}
-.title-content nav{display:flex;flex-direction:column;gap:12px;width:min(360px,100%)}
-body .title-content button{min-height:43px;padding:11px 18px;background:#153845d9;color:#fff3dc;border:1px solid #64807d;border-radius:6px;font-size:15px;letter-spacing:.4px;font-weight:700}
-body .title-content button:first-child{background:#f4c77d;color:#3d2e20;--pop-base:#ae7949;--pop-edge:#6c513b;border-color:#ebd4a5}
-.title-motto{font:italic 14px Georgia,serif;color:#c4d3d1;margin:28px 0 0}
-.menu-active #game-ui,.menu-active .topbar{visibility:hidden}.menu-active #toast{display:none}
+/* Launch page — modelled on Alto's Odyssey / Firewatch / This World of Orange:
+   the live 3D scene is the backdrop (crisp, colour-graded, never blurred),
+   the logo is large at top centre, and the menu is a short column of tracked
+   uppercase words with a small diamond marking the focused item. */
+#title-screen{position:fixed;inset:0;z-index:900;color:#fff;overflow:hidden;--ui:'Jost Variable','Trebuchet MS',sans-serif;
+  font-family:var(--ui);transition:opacity .6s ease}
+.title-grade{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,#14283acc 0%,#1a334866 34%,transparent 56%),
+    radial-gradient(ellipse 46% 30% at 50% 82%,#0c111ccc,transparent 100%),
+    linear-gradient(0deg,#0c111ce0 0%,#0c111c80 30%,transparent 55%),
+    linear-gradient(180deg,#f2a86b1f,#6c7fb42e)}
+.title-content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:clamp(14px,4vh,40px) 24px clamp(48px,9vh,90px)}
+.title-logo-slot{width:clamp(240px,34vw,460px);aspect-ratio:1680/945;display:flex;align-items:center;justify-content:center;flex:none}
+.title-logo-slot .game-logo{width:100%;height:100%;background:none;object-fit:contain;
+  filter:drop-shadow(0 3px 0 #0000004d) drop-shadow(0 10px 24px #0b162366)}
 .title-logo-placeholder{display:block;flex-shrink:0}
+
+.title-menu{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px)}
+#title-screen .title-menu button{position:relative;min-height:0;padding:6px 26px;background:none;border:0;border-radius:0;box-shadow:none;
+  color:#ffffffc7;font:500 clamp(14px,1.55vw,19px)/1.2 var(--ui);letter-spacing:.24em;text-transform:uppercase;
+  text-shadow:0 1px 2px #0007,0 0 18px #0004;cursor:pointer;transition:color .2s,letter-spacing .25s}
+#title-screen .title-menu button::before{content:'';position:absolute;left:6px;top:50%;width:7px;height:7px;background:#ff4b3e;
+  transform:translateY(-50%) rotate(45deg) scale(0);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#title-screen .title-menu button:hover,#title-screen .title-menu button:focus-visible{color:#fff;outline:none;letter-spacing:.27em}
+#title-screen .title-menu button:hover::before,#title-screen .title-menu button:focus-visible::before{transform:translateY(-50%) rotate(45deg) scale(1)}
+#title-screen .title-menu button:disabled{cursor:default}
+
+.title-case,.title-motto{position:absolute;bottom:clamp(12px,3vh,24px);margin:0;font:500 11px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#ffffffa6;text-shadow:0 1px 2px #0008}
+.title-case{left:clamp(14px,3vw,32px)}.title-case span{color:#ff4b3e;margin:0 .6em;font-size:8px;vertical-align:1px}
+.title-motto{right:clamp(14px,3vw,32px);text-transform:none;letter-spacing:.04em;font-style:italic;font-weight:400;font-size:12px}
+
+/* Entrance: logo settles, menu items rise in sequence. */
+#title-screen:not([hidden]) .title-logo-slot{animation:title-fade .9s ease both}
+#title-screen:not([hidden]) .title-menu button{animation:title-rise .6s cubic-bezier(.2,.8,.2,1) both}
+#title-screen .title-menu button:nth-child(1){animation-delay:.25s}#title-screen .title-menu button:nth-child(2){animation-delay:.33s}
+#title-screen .title-menu button:nth-child(3){animation-delay:.41s}#title-screen .title-menu button:nth-child(4){animation-delay:.49s}
+@keyframes title-fade{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes title-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.menu-active #game-ui,.menu-active .topbar{visibility:hidden}.menu-active #toast{display:none}
 #title-screen.leaving{opacity:0;pointer-events:none}
-.menu-dialog{width:min(430px,90vw);padding:30px;background:#fff0cb;color:#3d3026;border:2px solid #b68a53;border-radius:8px;box-shadow:5px 7px 0 #936b40}
-.menu-dialog::backdrop{background:#081b29ba}.menu-dialog h2{font-family:Georgia,serif}.menu-dialog p{font-size:14px;line-height:1.6}.menu-dialog label{display:flex;gap:12px;align-items:center;margin:24px 0}.menu-dialog input[type=range]{width:140px;accent-color:#b9382b}.menu-dialog .eyebrow{color:#ae3528}
-@media(max-height:560px) and (orientation:landscape){.title-content{padding:10px}.title-logo-slot{width:225px}.title-case{margin:0 0 12px;font-size:9px}.title-content nav{gap:7px;width:320px}body .title-content button{min-height:33px;padding:6px 12px;font-size:12px}.title-motto{margin:14px 0 0;font-size:12px}}
-@media(prefers-reduced-motion:reduce){#title-screen{transition:none}}
+
+/* Menu dialogs share the launch page's quiet, tracked type. */
+.menu-dialog{width:min(420px,90vw);padding:28px 30px;background:#16202cf2;color:#f1f1f1;border:1px solid #ffffff2e;border-radius:4px;box-shadow:0 20px 50px #0008;font-family:'Jost Variable',sans-serif}
+.menu-dialog::backdrop{background:#0a1018a6}
+.menu-dialog .eyebrow{color:#ff6b5e;font:500 11px/1 'Jost Variable',sans-serif;letter-spacing:.24em}
+.menu-dialog h2{margin:10px 0 18px;font:400 26px/1.1 'Jost Variable',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.menu-dialog p{font-size:14px;line-height:1.6;color:#d6dbe0}
+.menu-dialog label{display:flex;gap:12px;align-items:center;margin:20px 0;font-size:14px;letter-spacing:.04em}
+.menu-dialog input[type=range]{width:150px;accent-color:#ff4b3e}
+.menu-dialog input[type=checkbox]{accent-color:#ff4b3e}
+.menu-dialog button{display:block;width:100%;margin-top:10px;min-height:40px;padding:9px 14px;border-radius:2px;
+  font:500 13px/1 'Jost Variable',sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;box-shadow:none}
+.menu-dialog button.secondary{background:transparent;color:#fff;border:1px solid #ffffff59}
+.menu-dialog button.primary{background:#fff;color:#16202c;border:1px solid #fff}
+.menu-dialog button:hover{filter:brightness(.92)}
+
+@media (max-height:560px) and (orientation:landscape){
+  .title-content{padding:10px 20px 40px}.title-logo-slot{width:clamp(200px,30vw,300px)}
+  #title-screen .title-menu button{font-size:13px;padding:4px 24px}.title-menu{gap:4px}
+}
+@media (orientation:portrait){.title-logo-slot{width:min(82vw,420px)}.title-motto{display:none}.title-case{left:50%;transform:translateX(-50%);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){#title-screen{transition:none}#title-screen .title-logo-slot,#title-screen .title-menu button{animation:none!important}}
+/* Opt the text menu out of the global "pop" button depth on every state. */
+#title-screen .title-menu button,#title-screen .title-menu button:hover,#title-screen .title-menu button:active,#title-screen .title-menu button:focus-visible{box-shadow:none!important;transform:none!important;background:none!important;filter:none!important}
+.menu-dialog button,.menu-dialog button:hover,.menu-dialog button:active{box-shadow:none!important;transform:none!important}

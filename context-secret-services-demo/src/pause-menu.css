@@ -1,0 +1,33 @@
+/* Pause — mirrors the launch page (Alto / Firewatch): the scene stays visible
+   under a dusk grade, a tracked heading, and a short column of uppercase words
+   with the red diamond marking focus. */
+#pause-dialog.pause-menu{--ui:'Jost Variable','Trebuchet MS',sans-serif;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#fff;overflow:hidden;font-family:var(--ui)}
+#pause-dialog.pause-menu::backdrop{background:transparent;backdrop-filter:none}
+.pause-grade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 50% 60% at 50% 50%,#0d1420b3,transparent 100%),linear-gradient(180deg,#14283ab3,#120f1acc);
+  animation:pause-fade .35s ease both}
+.pause-content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.pause-kicker{margin:0 0 6px;font:500 11px/1 var(--ui);letter-spacing:.24em;text-transform:uppercase;color:#ffffffa6}
+.pause-kicker span{color:#ff4b3e;font-size:8px;margin:0 .6em;vertical-align:1px}
+#pause-heading{margin:0;font:400 clamp(40px,6vw,68px)/1 var(--ui);letter-spacing:.32em;text-transform:uppercase;padding-left:.32em;text-shadow:0 2px 12px #0006}
+.pause-note{margin:10px 0 clamp(18px,4vh,34px);font:italic 400 13px/1.4 var(--ui);color:#ffffffa6}
+#pause-dialog nav{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.1vh,10px)}
+#pause-dialog nav button,#pause-dialog nav button:hover,#pause-dialog nav button:active,#pause-dialog nav button:focus-visible{
+  position:relative;min-height:0;padding:6px 28px;background:none!important;border:0!important;outline:0;border-radius:0;box-shadow:none!important;transform:none!important;filter:none!important;
+  color:#ffffffc2;font:500 clamp(14px,1.5vw,18px)/1.2 var(--ui)!important;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 2px #0007;cursor:pointer;
+  transition:color .2s,letter-spacing .25s;animation:pause-rise .45s cubic-bezier(.2,.8,.2,1) both}
+#pause-dialog nav button::before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;background:#ff4b3e;transform:translateY(-50%) rotate(45deg) scale(0);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#pause-dialog nav button:hover,#pause-dialog nav button:focus-visible{color:#fff;outline:none;letter-spacing:.27em}
+#pause-dialog nav button:hover::before,#pause-dialog nav button:focus-visible::before{transform:translateY(-50%) rotate(45deg) scale(1)}
+#pause-dialog nav button[data-pause=support]{margin-top:clamp(8px,2vh,18px);font-size:12px;color:#ffffff8c}
+.pause-toggle{display:inline-block;margin-left:.5em;padding:2px 8px 2px 10px;border:1px solid #ffffff73;border-radius:2px;font-size:.8em;letter-spacing:.2em}
+[aria-pressed=false] .pause-toggle{color:#ffffff80;border-style:dashed}
+.pause-hint{margin:clamp(18px,4vh,34px) 0 0;font:400 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:#ffffff73}
+.pause-hint kbd{font:inherit;padding:2px 6px;border:1px solid #ffffff59;border-radius:2px;margin-right:4px}
+#pause-dialog nav button:nth-child(2){animation-delay:.04s}#pause-dialog nav button:nth-child(3){animation-delay:.08s}#pause-dialog nav button:nth-child(4){animation-delay:.12s}#pause-dialog nav button:nth-child(5){animation-delay:.16s}#pause-dialog nav button:nth-child(6){animation-delay:.2s}
+@keyframes pause-fade{from{opacity:0}to{opacity:1}}
+@keyframes pause-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pause-grade,#pause-dialog nav button{animation:none!important}}
+/* Hide the in-game HUD behind the pause screen, as the launch page does. */
+body:has(#pause-dialog[open]) :is(.topbar,#case-folder,.movement-control,#detective-tools-root,#toast){visibility:hidden}

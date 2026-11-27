@@ -45,10 +45,25 @@
       {
         "forUserType": "moderator",
         "location": "subreddit",
-        "description": "Create the Case 001 playtest post",
-        "label": "Create Context Secret Services case",
+        "label": "Publish next daily case",
+        "description": "Post the next Context Secret Services case now",
+        "endpoint": "/internal/menu/publish-next"
+      },
+      {
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "label": "Post Case 001 playtest",
+        "description": "Create a playtest post without changing the daily schedule",
         "endpoint": "/internal/create-case"
       }
     ]
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-case": {
+        "endpoint": "/internal/scheduler/daily-case",
+        "cron": "0 15 * * *"
+      }
+    }
   }
 }

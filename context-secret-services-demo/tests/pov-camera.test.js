@@ -20,7 +20,7 @@ test('POV smoothly reaches eye level, pauses, and restores the exact overhead fr
   enabled=false;rig.update(2);assert.ok(camera.position.equals(midway),'a modal pauses camera travel');
   enabled=true;rig.update(1.1);rig.update(.01);
   assert.equal(rig.transitioning,false);assert.equal(detective.visible,false);
-  assert.ok(Math.abs(camera.position.y-1.98)<1e-6);assert.equal(camera.fov,68);
+  assert.ok(Math.abs(camera.position.y-2.06)<1e-6);assert.equal(camera.fov,68);
   detective.position.x+=.3;rig.update(.016);assert.equal(camera.position.x,detective.position.x);
   assert.equal(rig.request(false),true);rig.update(1.5);
   assert.ok(camera.position.distanceTo(original)<1e-8);assert.ok(camera.quaternion.angleTo(rotation)<1e-7);

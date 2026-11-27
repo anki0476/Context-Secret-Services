@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Scene viewer (dev)</title>
+<style>html,body{margin:0;height:100%;background:#111}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script type="module">
+// Dev-only: renders the Case 001 world without UI. ?cam=x,y,z&at=x,y,z&fov=38 or ?view=photo
+import '@fontsource/young-serif/latin-400.css';import '@fontsource-variable/fredoka/wght.css';import '@fontsource-variable/jost/wght.css';
+import {createWorld} from '/src/world.js';import {loadCase} from '/src/cases/index.js';
+const q=new URLSearchParams(location.search);
+const world=createWorld(document.getElementById('c'),{onReady(){},caseDef:await loadCase(q.get('case')||'case-001')});
+window.__world=world;
+await world.ready;
+world.start({instant:true});
+if(q.get('view')==='photo'){world.returnPhoto();}
+const cam=q.get('cam'),at=q.get('at');
+window.__setCam=(p,t)=>{world.controls.target.set(...t);world.camera.position.set(...p);world.camera.lookAt(...t);world.controls.update();};
+if(cam)__setCam(cam.split(',').map(Number),(at||'0,0.6,-0.2').split(',').map(Number));
+window.__ready=true;
+</script></body></html>
