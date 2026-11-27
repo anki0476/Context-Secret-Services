@@ -334,3 +334,23 @@ body.game-active #music-toggle{display:none}
 .kit-ranked span.muted{background:var(--k-paper-3);color:var(--k-ink-2);border:1.5px dashed #cdb184}
 .kit-result-card .kit-board-panel{padding:14px 16px;background:var(--k-paper-3);border:2px solid #cdb184;border-radius:14px}
 .kit-result-card .kit-board-panel h4{margin:0 0 10px}
+
+/* ---- interactive evidence beats (Case 003: speaker loop, volunteer video) ---- */
+.kit-beat { margin: 10px 0 4px; }
+.beat { background: #fff8e6; border: 2px solid var(--k-line, #8b6440); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
+.beat-play { justify-self: start; font-size: 14px; padding: 6px 14px; }
+.beat-row { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 8px; }
+.beat-tag { font: 600 11px/1 "Jost Variable", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--k-ink, #6a4626); }
+.beat-track { position: relative; height: 22px; background: #f2e3c4; border-radius: 11px; }
+.beat-pip { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; display: inline-block; transition: transform .12s; box-shadow: 0 0 0 2px #fff8e6; }
+.beat-legend .beat-pip { position: static; margin: 0 4px 0 8px; vertical-align: -1px; }
+.beat-ball { background: #e07a2e; } .beat-huss { background: #2fa39c; } .beat-scooter { background: #7d4fb8; } .beat-scrape { background: #c8243e; }
+.beat-pip.on { transform: scale(1.7); }
+.beat-head { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--k-ink, #6a4626); border-radius: 2px; opacity: 0; }
+.beat-legend { margin: 0; font: 500 12px/1.4 "Jost Variable", sans-serif; color: var(--k-ink, #6a4626); }
+.beat-result { margin: 0; font: 500 13px/1.4 "Fredoka Variable", sans-serif; color: var(--k-ink, #6a4626); }
+.beat-result.beat-match { color: #23827c; font-weight: 600; }
+.beat-frame { width: 100%; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); display: block; }
+.beat-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.beat-step { font: 600 13px/1 "Jost Variable", sans-serif; padding: 10px 4px; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); background: #fff3de; color: var(--k-ink, #6a4626); cursor: pointer; }
+.beat-step.on { background: #fdd96b; box-shadow: 0 3px 0 var(--k-line, #8b6440); }

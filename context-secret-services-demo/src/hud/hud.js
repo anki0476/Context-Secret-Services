@@ -65,6 +65,7 @@ export function createHud({root, reducedMotion, caseNumber = 1}) {
     onOpen: null,
     update(n, total = 5) {
       folder.querySelector('.kit-folder-count').innerHTML = `${n}<small>/${total}</small>`;
+      const dots = folder.querySelector('.kit-folder-dots'); if (total && dots.children.length !== total) dots.innerHTML = '<i></i>'.repeat(total); // one dot per clue
       [...folder.querySelectorAll('.kit-folder-dots i')].forEach((d, i) => d.classList.toggle('on', i < n));
       folder.classList.toggle('has-paper', n > 0);
       folder.setAttribute('aria-label', `Open case file, ${n} of ${total} clues filed`);
@@ -115,7 +116,7 @@ export function createHud({root, reducedMotion, caseNumber = 1}) {
   const slip = document.getElementById('toast'); slip.className = 'kit-slip';
   function toast(text, tone = '') {
     slip.textContent = text; slip.dataset.tone = tone; slip.classList.remove('visible'); void slip.offsetWidth; slip.classList.add('visible');
-    clearTimeout(toast.timer); toast.timer = setTimeout(() => slip.classList.remove('visible'), 3400);
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => slip.classList.remove('visible'), tone === 'chief' ? 7000 : 3400);
   }
 
   // ---- Lens sweep (screen-space ripple from the cat) -------------------------

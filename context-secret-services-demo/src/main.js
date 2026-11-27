@@ -19,12 +19,12 @@ import {attachMovementControls} from './joystick.js';
 import {caseLogic} from './case.js';
 import {objects, distanceToObject, useObjects} from './exploration.js';
 import {useMovementLayout} from './movement.js';
-import {loadCase} from './cases/index.js';
+import {loadCase, markCaseBroken} from './cases/index.js';
 import {DEFAULT_CASE, pad3} from './cases/catalog.js';
 import {getCase, startCase, submitSolve, getLeaderboard, subscribe} from './api.js';
 import {BOARD_LABELS, grade as gradeFor, formatTime} from './progress-core.js';
 import {createHud, flyCard} from './hud/hud.js';
-import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard, createRiddleCard, createTheoryBoard, createResultCard, createLeaderboardCard, useArtwork} from './hud/screens.js';
+import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard, createRiddleCard, createTheoryBoard, createResultCard, createLeaderboardCard, useArtwork, useBeats} from './hud/screens.js';
 import {createReveal} from './hud/reveal.js';
 
 const $ = id => document.getElementById(id);
@@ -35,12 +35,16 @@ setCommunityCase(info.caseId, Boolean(info.solved));
 const caseDef = await loadCase(info.caseId);
 const story = caseDef.story, {clues, theories} = story, caseRiddle = story.riddle;
 const {canReconstruct, evaluateTheory} = caseLogic(story);
-useObjects(caseDef.objects); useContainers(caseDef.layout.CONTAINERS); useMovementLayout(caseDef.layout); useArtwork(story.artwork);
+useObjects(caseDef.objects); useContainers(caseDef.layout.CONTAINERS); useMovementLayout(caseDef.layout); useArtwork(story.artwork); useBeats(caseDef.beats, {get world() { return world; }, get found() { return found; }});
 const caseLabel = `Case ${pad3(story.number)} · ${story.title}`;
 // The newspaper post: today's tagline, headline and day number.
 document.querySelector('.news-flash').textContent = story.newspaper.flash;
 document.querySelector('.news-kicker').textContent = story.newspaper.kicker;
-document.querySelector('.front-story h1').textContent = story.newspaper.headline;
+{ const h1 = document.querySelector('.front-story h1'), parts = story.newspaper.headlineParts;
+  if (parts) { h1.replaceChildren(...parts.map(p => { const s = document.createElement('span'); s.className = p.interrupt ? 'news-line news-interrupt' : 'news-line'; s.textContent = p.interrupt || p; return s; })); h1.setAttribute('aria-label', story.newspaper.headline); }
+  else if (story.newspaper.headlineRich) { h1.replaceChildren(...story.newspaper.headlineRich.map(p => { if (typeof p === 'string') return document.createTextNode(p); const em = document.createElement('em'); em.className = 'news-em'; em.textContent = p.em; if (!p.quoted) return em; const w = document.createElement('span'); w.className = 'news-nowrap'; w.append('“', em, '”'); return w; })); h1.setAttribute('aria-label', story.newspaper.headline); }
+  else h1.textContent = story.newspaper.headline; }
+if (story.newspaper.subhead) { const sub = document.createElement('p'); sub.className = 'news-sub'; sub.textContent = story.newspaper.subhead; document.querySelector('.front-story h1').after(sub); }
 document.querySelector('.edition').innerHTML = `Day <b>${info.day || story.number}</b>`;
 document.querySelector('.edition').setAttribute('aria-label', `Day ${info.day || story.number}`);
 $('snapshot').alt = story.newspaper.photoAlt;
@@ -64,9 +68,11 @@ const toast = hud.toast;
 const evidenceCard = createEvidenceCard(reduced);
 const emptyCard = createEmptyCard(reduced);
 const briefingCard = createBriefingCard(reduced, story.briefing, caseLabel);
-const riddleCard = createRiddleCard(caseRiddle, reduced);
+const riddleCard = createRiddleCard(caseRiddle, reduced, story.hints || [], () => { stats.riddle = true; hud.tools.mark('riddle', 'Hint'); });
 const caseFile = createCaseFile({clues, label: caseLabel.toUpperCase(), reduced, onConnect: () => theoryBoard.open(found)});
-const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => stats.wrong++, onSolved: solved});
+// A case may add a step after choosing the explanation (prove each claim, order the events).
+const afterTheory = () => caseDef.reconstruct ? caseDef.reconstruct({clues, found, reduced, onWrong: () => stats.wrong++}).then(ok => { if (ok) solved(); }) : solved();
+const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => stats.wrong++, onSolved: afterTheory});
 const loadBoard = board => getLeaderboard(info.caseId, board);
 const leaderboardCard = createLeaderboardCard({reduced, label: caseLabel, load: loadBoard, labels: BOARD_LABELS});
 const resultCard = createResultCard({
@@ -94,6 +100,7 @@ async function inspectClue(id, fromWorld = true) {
   await flyCard(from, hud.folder.rect(), clue.short, reduced());
   updateEvidence(); hud.folder.receive();
   toast(`${clue.short} filed in your case file`);
+  const react = story.reactions?.(id, found); if (react) setTimeout(() => toast(`Marlowe: ${react}`, 'chief'), 1700);
   if (canReconstruct(found) && !updateEvidence.announced) { updateEvidence.announced = true; setTimeout(() => toast('You have enough to explain the photograph. Connect the clues when you’re ready.'), 1200); }
 }
 function updateEvidence() {
@@ -108,6 +115,8 @@ hud.connect.onclick = () => { if (canReconstruct(found)) theoryBoard.open(found)
 // ---------------------------------------------------------------- solving
 async function solved() {
   unlockCommunity();
+  world.env?.silence?.();
+  if (caseDef.epilogue) { try { await caseDef.epilogue({world, story, reduced}); } catch (e) { console.error(e); } }
   const local = {timeMs: Math.round(performance.now() - stats.start), lens: stats.lens, riddle: stats.riddle, wrong: stats.wrong, found: found.size, total: clues.length};
   let server;
   try { server = await submitSolve(info.caseId, local); } catch { server = {ranked: false, reason: 'offline'}; }
@@ -148,6 +157,13 @@ function introSnapshot() {
   if (!assetsReady) return;
   const r = $('photo-area').getBoundingClientRect();
   $('news-backdrop').src = world.renderOverview(1280, 800);
+  const extras = caseDef.layout.CAMERAS?.extras;
+  if (extras && story.newspaper.captions) {
+    const frame = $('photo-frame'); frame.classList.add('news-triple');
+    let cap = $('photo-area').querySelector('.news-cap'); if (!cap) { cap = document.createElement('span'); cap.className = 'news-cap'; $('photo-area').append(cap); } cap.textContent = story.newspaper.captions[extras.length];
+    let row = frame.querySelector('.news-extras'); if (!row) { row = document.createElement('div'); row.className = 'news-extras'; $('photo-area').after(row); }
+    row.replaceChildren(...extras.map((cam, i) => { const f = document.createElement('figure'); const img = document.createElement('img'); img.alt = story.newspaper.extraAlts?.[i] || ''; img.src = world.renderView({pos: cam.pos, target: cam.target, fov: cam.fov || 34, w: 420, h: 280, setup: on => world.env?.setStage?.(on ? cam.stage : null)}); const c = document.createElement('figcaption'); c.textContent = story.newspaper.captions[i]; f.append(img, c); return f; }));
+  }
   photoLoader.show(world.renderPhoto(r.width, r.height)).then(() => { $('enter').disabled = false; if (nested && !opened) enter(); }).catch(() => { $('enter').disabled = true; if (nested && !opened) { $('enter').disabled = false; enter(); } });
 }
 async function enter(event) {
@@ -208,8 +224,15 @@ try {
     caseDef,
   });
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
+  world.env?.setToast?.(toast);
+  world.ready.then(() => { try { caseDef.onReady?.({world}); } catch (e) { console.error(e); } });
   world.ready.then(() => { assetsReady = true; introSnapshot(); }).catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
-} catch (error) { console.error(error); $('fatal').hidden = false; }
+} catch (error) {
+  console.error(error);
+  // A broken full case falls back to its frozen version (once per session), otherwise show the error.
+  if (!caseDef.isFallback && markCaseBroken(info.caseId)) { location.reload(); return; }
+  $('fatal').hidden = false;
+}
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!opened && world) introSnapshot(); reveal?.resized(); }, 150); });
 
@@ -235,7 +258,9 @@ async function inspectNearby() {
   try { await world.inspectObject(item); } finally { inspectionPending = false; }
   if (generation !== crateGeneration || !playable() || !world.nearby().some(o => o.id === item.id)) return;
   stats.inspected++;
-  if (item.clue) inspectClue(item.clue); else emptyCard.show(item.name, item.note);
+  if (item.clue) inspectClue(item.clue);
+  else if (item.talk) emptyCard.show(item.name, item.talk(found), 'They say');
+  else emptyCard.show(item.name, item.note);
 }
 hud.prompt.onInspect = inspectNearby;
 function togglePOV() { if (!playable()) return; world.cancelWalk(); if (world.togglePOV() && world.firstPerson) toast('Cat’s-eye view · drag to look around · V to switch back'); }

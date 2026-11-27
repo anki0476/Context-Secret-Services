@@ -1,7 +1,7 @@
 // Case 002 environment: Palm Hollow, Unit 4.
 // Strictly in the team's indie references, the same language as Case 001: a bright,
 // saturated cut-away diorama in warm daylight; chunky bevelled forms; dense, overgrown
-// greenery; cosy clutter; chunky pastel neighbours with roof gardens. The grim notes live
+// greenery; cosy clutter; chunky pastel neighbours with plain flat roofs. The grim notes live
 // in the story props (the hole, the puddle, the trunk), not in the art direction.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HOUSE, LOT, FLOOR_Y, DOOR_H} from './layout.js';
@@ -236,14 +236,14 @@ export function buildRentDay(scene, renderer) {
   for (const y of [-0.15, 0.15]) W.rod([3.66, FLOOR_Y + 2.1 + y, LOT.maxZ + 0.58], [4.74, FLOOR_Y + 2.1 + y, LOT.maxZ + 0.58], 0.016, neon(V.cyan)); // neon frame
   const unit = label('4', {w: 0.22, h: 0.22, bg: '#fff4e6', fg: '#6a4626', size: 0.8, radius: 0.5, family: '"Young Serif", Georgia, serif', weight: 400}); unit.position.set(1.95, FLOOR_Y + 1.0, 0.72); root.add(unit);
 
-  // --- Neighbourhood: chunky pastel houses with roof gardens, lush trees, a streetlight ---
+  // --- Neighbourhood: chunky pastel houses with flat roofs, lush trees, a streetlight ---
   const coping = m(0xfff4ea);
   const hood = (x0, x1, z0, z1, top, c) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, base = -1.0, h = top - base;
     W.box(w, h, d, m(c), cx, base + h / 2, cz, {r: 0.18});
     W.box(w + 0.3, 0.3, d + 0.3, coping, cx, top, cz, {r: 0.1});
-    W.box(w - 0.6, 0.22, d - 0.6, m(C.grass), cx, top + 0.22, cz, {r: 0.12});
-    for (let i = 0; i < Math.round(w * d / 10); i++) { const px = x0 + 0.8 + ((i * 7.3) % (w - 1.6)), pz = z0 + 0.8 + ((i * 4.1) % (d - 1.6)); if (i % 3) shrub(W, px, top + 0.45, pz, 1.3, i); else { W.cyl(0.1, 0.14, 1.1, woodDark, px, top + 0.85, pz); canopy(W, px, top + 1.8, pz, 1.05, i); } }
+    W.box(w - 0.5, 0.06, d - 0.5, m(0x9a95a8), cx, top + 0.17, cz, {r: 0.03}); // gravel roof deck
+    for (let i = 0; i < Math.max(1, Math.round(w * d / 22)); i++) { const px = x0 + 1.2 + ((i * 7.3) % Math.max(0.1, w - 2.4)), pz = z0 + 1.2 + ((i * 4.1) % Math.max(0.1, d - 2.4)); if (i % 3 === 2) { W.cyl(0.45, 0.45, 0.9, m(0xc4ccd4), px, top + 0.65, pz, {n: 14}); W.cyl(0.48, 0.48, 0.06, m(0x8a96a8), px, top + 1.12, pz, {n: 14}); } else { W.box(0.9, 0.55, 0.7, m(0xd7dde3), px, top + 0.45, pz, {r: 0.06}); W.cyl(0.22, 0.22, 0.04, m(0x6f7a8c), px, top + 0.74, pz, {n: 14}); W.box(0.12, 0.35, 0.12, m(0x9aa3b8), px + 0.8, top + 0.35, pz - 0.4, {r: 0.02}); } } // rooftop units, vents, a water tank
     for (let y = base + 1.2; y < top - 0.6; y += 1.8) for (let x = x0 + 1; x < x1 - 0.6; x += 1.7) { W.box(0.9, 1.0, 0.08, mat(0x3a4a96, {roughness: 0.3}), x, y, z1 + 0.03, {r: 0.03}); W.box(1.1, 0.1, 0.22, coping, x, y - 0.58, z1 + 0.08, {r: 0.03}); W.box(1.0, 0.24, 0.3, mat(C.coral), x, y - 0.75, z1 + 0.2, {r: 0.05}); shrub(W, x - 0.25, y - 0.55, z1 + 0.2, 0.7, i0++); shrub(W, x + 0.25, y - 0.57, z1 + 0.2, 0.65, i0++); }
     for (let i = 0; i < Math.round(w / 1.1); i++) { const px = x0 + 0.5 + i * 1.1; for (let k = 0; k < 2 + (i % 3); k++) W.blob(0.3, m(k % 2 ? C.leaf2 : C.leaf1), px + (k % 2) * 0.2, top - 0.25 - k * 0.4, z1 + 0.05, {sy: 0.8, sz: 0.6}); }
   };
@@ -311,9 +311,6 @@ export function buildRentDay(scene, renderer) {
   RW.box(x1 - x0 - 2 * inset + 0.2, 0.12, 0.2, own(0xd9744a), (x0 + x1) / 2, y0 + rh + 0.02, zc, {r: 0.05}); // ridge cap
   const chim = own(C.stucco); RW.box(0.6, 1.5, 0.6, chim, -4.7, y0 + rh - 0.2, -3.3, {r: 0.05}); RW.box(0.72, 0.12, 0.72, fascia, -4.7, y0 + rh + 0.6, -3.3, {r: 0.03});
   const ivy = [own(C.leaf1), own(C.leaf2), own(0xa4d65d)];
-  for (let i = 0; i < 18; i++) { const t = i / 17, x = x0 + 0.3 + t * (x1 - x0 - 0.6); if (i % 3 === 1) continue; RW.blob(0.2 + (i % 2) * 0.06, ivy[i % 3], x, y0 + 0.06, z1 - 0.05, {sy: 0.7, detail: 1}); if (i % 4 === 0) RW.blob(0.17, ivy[(i + 1) % 3], x + 0.1, y0 - 0.25, z1 + 0.06, {sy: 1.2, sz: 0.6, detail: 1}); }
-  for (let i = 0; i < 6; i++) RW.blob(0.2, ivy[i % 3], x1 - 0.05, y0 + 0.05, z0 + 0.6 + i * 1.0, {sy: 0.7, detail: 1});
-  for (let i = 0; i < 4; i++) RW.blob(0.16, ivy[i % 3], -4.7 + Math.cos(i * 1.7) * 0.32, y0 + rh - 0.6 + i * 0.25, -3.3 + 0.32, {sz: 0.6, detail: 1});
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(m => { if (m.isMesh) { roofMats.push(m.material); m.material.userData.noCast = false; } });
   const roof = {k: 0, last: null, photo: false, cut: false};

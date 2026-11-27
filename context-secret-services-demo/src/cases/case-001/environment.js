@@ -104,8 +104,8 @@ export function buildOfficeParty(scene, renderer) {
       W.box(1.1, 0.1, 0.22, coping, x, y - 0.68, z1 + 0.08, {r: 0.03});
     }
     if (garden) {
-      W.box(w - 0.6, 0.22, d - 0.6, mat(COL.grass), cx, top + 0.22, cz, {r: 0.12});
-      for (let i = 0; i < Math.round(w * d / 14); i++) { const px = x0 + 0.9 + ((i * 7.3) % (w - 1.8)), pz = z0 + 0.9 + ((i * 4.1) % (d - 1.8)); i % 3 ? shrub(W, px, top + 0.45, pz, 1.4, i) : (W.cyl(0.1, 0.14, 1.2, woodDark, px, top + 0.9, pz), canopy(W, px, top + 1.9, pz, 1.1, i)); }
+      W.box(w - 0.5, 0.06, d - 0.5, mat(0x9a95a8), cx, top + 0.17, cz, {r: 0.03}); // gravel roof deck
+      for (let i = 0; i < Math.max(1, Math.round(w * d / 22)); i++) { const px = x0 + 1.2 + ((i * 7.3) % Math.max(0.1, w - 2.4)), pz = z0 + 1.2 + ((i * 4.1) % Math.max(0.1, d - 2.4)); if (i % 3 === 2) { W.cyl(0.45, 0.45, 0.9, mat(0xc4ccd4), px, top + 0.65, pz, {n: 14}); W.cyl(0.48, 0.48, 0.06, mat(0x8a96a8), px, top + 1.12, pz, {n: 14}); } else { W.box(0.9, 0.55, 0.7, mat(0xd7dde3), px, top + 0.45, pz, {r: 0.06}); W.cyl(0.22, 0.22, 0.04, mat(0x6f7a8c), px, top + 0.74, pz, {n: 14}); W.box(0.12, 0.35, 0.12, mat(0x9aa3b8), px + 0.8, top + 0.35, pz - 0.4, {r: 0.02}); } } // rooftop units, vents, a water tank
       // Overgrowth spilling down the facade.
       for (let i = 0; i < Math.round(w / 1.1); i++) { const px = x0 + 0.5 + i * 1.1; for (let k = 0; k < 2 + (i % 3); k++) W.blob(0.32, mat(k % 2 ? COL.leaf2 : COL.leaf1), px + (k % 2) * 0.2, top - 0.25 - k * 0.42, z1 + 0.05, {sy: 0.8, sz: 0.6}); }
     }

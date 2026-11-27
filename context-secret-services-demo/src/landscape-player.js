@@ -7,7 +7,7 @@ import './landscape-player.css';
 const player = document.getElementById('landscape-player');
 const frame = document.getElementById('game-frame');
 // Dev convenience: pass ?case=<id> through to the game frame (local playtesting of other cases).
-{const c=new URLSearchParams(location.search).get('case');if(c&&/^case-\d{3}$/.test(c))frame.src='./index.html?landscape-player=1&case='+c;}
+{const q=new URLSearchParams(location.search),c=q.get('case'),v=q.get('variant');if(c&&/^case-\d{3}$/.test(c))frame.src='./index.html?landscape-player=1&case='+c+(v==='lite'?'&variant=lite':'');}
 const mobileClient = ['ANDROID', 'IOS'].includes(context?.client?.name);
 const touch = matchMedia('(pointer: coarse)');
 

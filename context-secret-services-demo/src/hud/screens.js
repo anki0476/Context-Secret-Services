@@ -4,6 +4,9 @@ import {icons} from './icons.js';
 // Evidence artwork comes from the active case.
 let evidenceArtwork = {};
 export function useArtwork(art) { evidenceArtwork = art; }
+// Optional interactive evidence (a case's beats, e.g. play a recording or scrub a video).
+let evidenceBeats = {}, beatContext = {};
+export function useBeats(beats, ctx = {}) { evidenceBeats = beats || {}; beatContext = ctx; }
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -28,16 +31,20 @@ export function createEvidenceCard(reduced) {
     <div class="kit-exhibit"><div class="kit-exhibit-stage"><img alt=""><span class="kit-glare"></span></div><span class="kit-exhibit-label"></span></div>
     <div class="kit-evidence-text"><span class="kit-stamp"></span><span class="kit-pill"></span><h2></h2><p class="kit-desc"></p><blockquote class="kit-quote"></blockquote>
     <p class="kit-note"><span class="kit-note-ico">${icons.paw}</span><span></span></p>
+    <div class="kit-beat" hidden></div>
     <div class="kit-actions"><button class="kit-ghost kit-keep">Keep looking</button><button class="kit-pop kit-file"></button></div></div></div>`;
   tilt(d.querySelector('.kit-exhibit-stage'));
-  let resolve;
+  let resolve, stopBeat = null;
   const finish = v => { if (d.open) d.close(); resolve?.(v); resolve = null; };
   d.querySelector('.kit-x').onclick = () => finish('close');
   d.querySelector('.kit-keep').onclick = () => finish('close');
   d.querySelector('.kit-file').onclick = () => finish('file');
-  d.addEventListener('close', () => { resolve?.('close'); resolve = null; });
+  d.addEventListener('close', () => { stopBeat?.(); stopBeat = null; resolve?.('close'); resolve = null; });
   return {
     show(clue, filed) {
+      const beatBox = d.querySelector('.kit-beat'), mount = clue.beat && evidenceBeats[clue.beat];
+      stopBeat?.(); stopBeat = null; beatBox.replaceChildren(); beatBox.hidden = !mount;
+      if (mount) stopBeat = mount(beatBox, beatContext, clue) || null;
       const img = d.querySelector('img'); img.src = evidenceArtwork[clue.art]; img.alt = clue.name;
       d.querySelector('.kit-exhibit').dataset.material = clue.material;
       d.querySelector('.kit-exhibit-label').textContent = clue.material === 'paper' ? 'Paper evidence' : 'Object evidence';
@@ -61,7 +68,7 @@ export function createEmptyCard(reduced) {
   const d = dialog('empty-inspection', 'kit-empty', 'Nothing here');
   d.innerHTML = `<div class="kit-card kit-empty-card"><span class="kit-stamp muted">Nothing here</span><h2></h2><p></p><button class="kit-pop">Keep looking</button></div>`;
   d.querySelector('button').onclick = () => d.close();
-  return {show(name, note) { d.querySelector('h2').textContent = name; d.querySelector('p').textContent = note; pop(d, reduced()); d.querySelector('button').focus(); }};
+  return {show(name, note, stamp = 'Nothing here') { d.querySelector('.kit-stamp').textContent = stamp; d.querySelector('h2').textContent = name; d.querySelector('p').textContent = note; pop(d, reduced()); d.querySelector('button').focus(); }};
 }
 
 // ---------------------------------------------------------------- case file spread
@@ -110,10 +117,16 @@ export function createBriefingCard(reduced, b, label) {
   d.querySelector('.kit-x').onclick = () => d.close();
   return {show() { pop(d, reduced()); }};
 }
-export function createRiddleCard(riddle, reduced) {
+export function createRiddleCard(riddle, reduced, hints = [], onHint) {
   const d = dialog('case-riddle', 'kit-paperdlg', 'Riddle');
   d.innerHTML = `<div class="kit-card kit-riddle">${closeBtn('Close riddle')}<span class="kit-stamp">A whisper from the archive</span><h2>${esc(riddle.title)}</h2><div class="kit-verse">${riddle.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><p class="kit-foot">Keep this thought with you. The room still holds the proof.</p><button class="kit-pop">Back to investigating</button></div>`;
   d.querySelectorAll('.kit-x,.kit-pop').forEach(b => (b.onclick = () => d.close()));
+  // Progressive hints: requested one at a time, never forced.
+  if (hints.length) {
+    const box = el('div', 'kit-hints'), list = el('ol', 'kit-hint-list'), more = el('button', 'kit-ghost kit-hint-more', 'Still stuck? Show a hint');
+    let shown = 0; more.onclick = () => { if (shown >= hints.length) return; list.append(el('li', '', esc(hints[shown++]))); onHint?.(shown); if (shown >= hints.length) { more.disabled = true; more.textContent = 'That’s every hint'; } };
+    box.append(list, more); d.querySelector('.kit-foot').before(box);
+  }
   return {show() { pop(d, reduced()); if (!reduced()) d.querySelectorAll('.kit-verse span').forEach((s, i) => s.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 380, delay: 120 + i * 110, fill: 'backwards'})); }};
 }
 
@@ -127,7 +140,7 @@ export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved,
   let pick = null, foundRef = new Set();
   const list = d.querySelector('.kit-theories');
   theories.forEach((t, i) => {
-    const b = el('button', 'kit-theory-card', `<span class="kit-theory-letter">${'ABC'[i]}</span><span>${esc(t.text)}</span>`);
+    const b = el('button', 'kit-theory-card', `<span class="kit-theory-letter">${'ABCDE'[i]}</span><span>${esc(t.text)}</span>`);
     b.onclick = () => { pick = t.id; list.querySelectorAll('.kit-theory-card').forEach(x => x.classList.toggle('selected', x === b)); d.querySelector('.kit-test').disabled = false; d.querySelector('.kit-feedback').textContent = ''; d.querySelector('.kit-feedback').className = 'kit-feedback'; };
     list.append(b);
   });
@@ -159,6 +172,7 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
     <div class="kit-caption"><label for="caption">Give the photograph a better caption</label><textarea id="caption" rows="2" maxlength="180">${esc(R.captions[0][1])}</textarea>
       <div class="kit-caption-ideas">${R.captions.map(([n, c]) => `<button data-caption="${esc(c)}">${esc(n)}</button>`).join('')}</div></div>
     <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button><button class="kit-ghost kit-gallery">Other investigations</button></div>
+    ${R.discuss ? `<p class="kit-discuss-prompt">${esc(R.discuss)}</p>` : ''}
     <div class="kit-result-lb"><h4>Leaderboards · today’s case</h4><div class="kit-lb-host"></div></div>
     <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span>A new case lands every day. Join <b>r/ContextSecretServices</b> so you don’t miss tomorrow’s.</span></p><button class="kit-pop small kit-join">Join</button></div></div>`;
   const q = s => d.querySelector(s);

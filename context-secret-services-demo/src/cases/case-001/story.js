@@ -52,7 +52,9 @@ export default {
   newspaper: {
     flash: 'Breaking',
     kicker: 'Cake scandal at Quay House',
-    headline: 'CEO REHIRED… AND STAFF BAKE HIM A “GOOD RIDDANCE” CAKE',
+    headline: 'CEO FIRED FOR PREFERRING “CHINESE” MODELS, NOW REHIRED… BUT STAFF HAD BAKED HIM A “GOOD RIDDANCE” CAKE',
+    // inline pieces: {em} renders in italics
+    headlineRich: ['CEO FIRED FOR PREFERRING ', {em: 'CHINESE', quoted: true}, ' MODELS, NOW REHIRED… BUT STAFF HAD BAKED HIM A “GOOD RIDDANCE” CAKE'],
     photoAlt: 'A cropped photograph of the returning CEO beside an office cake inscribed Good Riddance',
   },
   briefing: {

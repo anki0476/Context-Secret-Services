@@ -108,3 +108,18 @@ body.direct-launch #intro.news-intro{visibility:hidden}
 .launch-card i{width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8805f 0 30%,#ecdfb8 30%);background-size:200% 100%;animation:launch-bar 1.1s ease-in-out infinite alternate}
 @keyframes launch-bar{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.launch-card i{animation:none}}
+
+/* Headline with a typographic interruption (Case 003: "HUSSS HUSSS HUSSS"). */
+.front-story h1 .news-line { display: block; }
+.front-story h1 .news-interrupt { font-style: italic; letter-spacing: .14em; color: #c8243e; font-size: .82em; margin: .08em 0; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; width: fit-content; padding: .02em .2em; }
+.front-story .news-sub { margin: .1em 0 .45em; font: 500 italic clamp(10px, 1.55vw, 13px)/1.3 "Jost Variable", sans-serif; color: #6a4626; }
+.intro .front-story h1 .news-em, .front-story h1 .news-em { font-style: italic; font-family: inherit; font-weight: inherit; color: inherit; letter-spacing: inherit; margin: 0; font-synthesis: style; }
+.front-story h1 .news-nowrap { white-space: nowrap; }
+
+/* Three-photo front page (Case 004): a captioned main photo with two smaller ones beneath. */
+.news-photograph.news-triple #photo-area { min-height: 70px; }
+.news-photograph .news-cap { position: absolute; left: 6px; bottom: 6px; z-index: 2; padding: 2px 7px; background: #1f1a24d9; color: #fff4e4; font: 700 clamp(8px, 1.3vw, 10px)/1.3 "Jost Variable", sans-serif; letter-spacing: .12em; border-radius: 3px; }
+.news-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 0 0 auto; }
+.news-extras figure { margin: 0; position: relative; }
+.news-extras img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 6px; border: 1.5px solid #8b6440; filter: saturate(.9) contrast(.96); }
+.news-extras figcaption { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; background: #1f1a24d9; color: #fff4e4; font: 700 clamp(7px, 1.1vw, 9px)/1.3 "Jost Variable", sans-serif; letter-spacing: .12em; border-radius: 3px; }
