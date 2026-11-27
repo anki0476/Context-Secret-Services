@@ -7,7 +7,7 @@ import './hud.css';
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 export const coarse = () => matchMedia('(pointer: coarse)').matches;
 
-export function createHud({root, reducedMotion}) {
+export function createHud({root, reducedMotion, caseNumber = 1}) {
   // ---- Top-right pebbles --------------------------------------------------
   const top = document.querySelector('.top-actions');
   top.innerHTML = '';
@@ -58,7 +58,7 @@ export function createHud({root, reducedMotion}) {
   const dock = el('div', 'kit-dock'); root.append(dock);
   const connect = el('button', 'kit-pop kit-connect', `<span class="kit-ico">${icons.link}</span><span>Connect the clues</span>`); connect.hidden = true;
   const toolsBtn = el('button', 'kit-tools-btn', `<span class="kit-ico">${icons.tools}</span><span class="kit-tools-label">Tools</span><kbd>T</kbd>`); toolsBtn.setAttribute('aria-haspopup', 'true'); toolsBtn.setAttribute('aria-expanded', 'false');
-  const folder = el('button', 'kit-folder', `<span class="kit-folder-tab">CASE 001</span><span class="kit-folder-body"><span class="kit-folder-paper"></span><span class="kit-folder-front"><b class="kit-folder-count">0<small>/5</small></b><span class="kit-folder-label">Case file</span><span class="kit-folder-dots"><i></i><i></i><i></i><i></i><i></i></span></span></span>`);
+  const folder = el('button', 'kit-folder', `<span class="kit-folder-tab">CASE ${String(caseNumber).padStart(3, "0")}</span><span class="kit-folder-body"><span class="kit-folder-paper"></span><span class="kit-folder-front"><b class="kit-folder-count">0<small>/5</small></b><span class="kit-folder-label">Case file</span><span class="kit-folder-dots"><i></i><i></i><i></i><i></i><i></i></span></span></span>`);
   folder.setAttribute('aria-label', 'Open case file');
   dock.append(connect, toolsBtn, folder);
   const folderUI = {

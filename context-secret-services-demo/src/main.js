@@ -58,7 +58,7 @@ const LENS_COOLDOWN = 8000;
 let lensReadyAt = 0;
 
 // ---------------------------------------------------------------- HUD + screens
-const hud = createHud({root: $('game-ui'), reducedMotion: reduced});
+const hud = createHud({root: $('game-ui'), reducedMotion: reduced, caseNumber: story.number});
 const toast = hud.toast;
 const evidenceCard = createEvidenceCard(reduced);
 const emptyCard = createEmptyCard(reduced);
@@ -113,7 +113,7 @@ async function solved() {
   const r = server.result && server.reason !== 'replay' ? server.result : {...local, timeMs: Math.max(1000, local.timeMs)};
   const g = gradeFor(r);
   resultCard.show({
-    photo: world.photoURL, full: world.renderOverview(960, 600), grade: g,
+    photo: world.snapshot('photo', 930, 600), full: world.snapshot('overview', 960, 620), grade: g,
     streak: server.streak || info.streak, ranks: server.ranks, ranked: server.ranked, reason: server.reason,
     stats: [
       {icon: 'clock', value: formatTime(r.timeMs), label: 'Time to solve'},
