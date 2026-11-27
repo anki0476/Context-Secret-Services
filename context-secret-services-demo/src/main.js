@@ -1,6 +1,6 @@
 import {context as redditContext, getWebViewMode, requestExpandedMode, navigateTo} from '@devvit/client';
 import {openDiscussion} from './discussion.js';
-import {unlockCommunity, previewReport, showInvestigations} from './community.js';
+import {unlockCommunity, setCommunityCase, previewReport, showInvestigations} from './community.js';
 import {createChiefGuide} from './chief-briefing.js';
 import {createCrateProgress, containerIds, CRATE_CLICKS, useContainers} from './crate-progress.js';
 import {createGamePanels} from './game-panels.js';
@@ -31,6 +31,7 @@ const $ = id => document.getElementById(id);
 async function boot() {
 // ---------------------------------------------------------------- which case is this post?
 const info = await getCase().catch(() => ({caseId: DEFAULT_CASE, streak: {current: 0, best: 0}}));
+setCommunityCase(info.caseId, Boolean(info.solved));
 const caseDef = await loadCase(info.caseId);
 const story = caseDef.story, {clues, theories} = story, caseRiddle = story.riddle;
 const {canReconstruct, evaluateTheory} = caseLogic(story);

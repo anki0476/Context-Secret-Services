@@ -8,7 +8,7 @@ export function makeReport(caption, caseNumber = 1) {
   return `${reportMarker(caseNumber)}\n\n>!${plain}!<\n\nFictional case. Submitted for the community gallery.`;
 }
 export function galleryReport(comment, postId) {
-  if (comment.postId !== postId || comment.parentId !== postId || !comment.approved || comment.edited || comment.removed || comment.spam || !comment.authorName || comment.authorName === '[deleted]') return null;
+  if (comment.postId !== postId || comment.parentId !== postId || comment.edited || comment.removed || comment.spam || !comment.authorName || comment.authorName === '[deleted]') return null;
   const body = comment.body || '';
   const marker = body.match(/^CSS CASE \d{3} — Investigation\n\n/);
   if (!marker) return null;

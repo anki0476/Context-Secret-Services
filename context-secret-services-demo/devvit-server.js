@@ -1,7 +1,7 @@
 import { createServer, getServerPort, context } from '@devvit/server';
 import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
-import {galleryReport} from './src/community-reports.js';
+import {galleryReport, makeReport} from './src/community-reports.js';
 import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
 import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS} from './src/progress-core.js';
 
@@ -118,6 +118,20 @@ async function route(req, res, url) {
     return json(res, 200, {ok: true});
   }
 
+  // Post the player's own caption to this case's comments, as them, when they press Post.
+  if (method === 'POST' && path === '/api/report') {
+    const postId = context.postId;
+    if (!context.userId) return json(res, 200, {ok: false, reason: 'signin'});
+    if (!/^t3_[a-z0-9]+$/.test(postId || '')) return json(res, 200, {ok: false, reason: 'nopost'});
+    const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), meta = caseMeta(caseId);
+    if (!(await redis.hGet(K.solves(caseId), context.userId))) return json(res, 200, {ok: false, reason: 'unsolved'});
+    let text; try { text = makeReport(String(body.caption || ''), meta.number); } catch (e) { return json(res, 200, {ok: false, reason: 'invalid', error: e.message}); }
+    try {
+      const c = await reddit.submitComment({id: postId, text, runAs: 'USER'});
+      return json(res, 200, {ok: true, url: `https://www.reddit.com/comments/${postId.slice(3)}/comment/${String(c.id).replace(/^t1_/, '')}/`});
+    } catch (e) { return json(res, 200, {ok: false, reason: 'failed'}); }
+  }
+
   if (method === 'GET' && path === '/api/investigations') {
     const postId = context.postId;
     if (!/^t3_[a-z0-9]+$/.test(postId || '')) return json(res, 400, {error: 'Open this case inside Reddit.'});
@@ -139,7 +153,8 @@ async function route(req, res, url) {
   }
   // Moderator menu: post a playtest of Case 001 without touching the schedule.
   if (method === 'POST' && path === '/internal/create-case') {
-    const meta = caseMeta(DEFAULT_CASE);
+    // The newest case in the catalog (the one being tested), outside the daily schedule.
+    const meta = CATALOG[CATALOG.length - 1] || caseMeta(DEFAULT_CASE);
     const post = await reddit.submitCustomPost({title: `Context Secret Services — Case ${pad3(meta.number)}: ${meta.title} [Playtest]`, entry: 'default', postData: {caseId: meta.id, day: 0},
       textFallback: {text: 'A fictional 3D detective case. Open this post in the current Reddit app or on reddit.com to play. Share bugs and feedback in the comments; please mark spoilers.'}});
     await redis.set(K.post(post.id), meta.id);

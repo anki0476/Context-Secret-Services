@@ -18,7 +18,10 @@
       "enable": false
     },
     "reddit": {
-      "enable": true
+      "enable": true,
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
     }
   },
   "dev": {
@@ -52,8 +55,8 @@
       {
         "forUserType": "moderator",
         "location": "subreddit",
-        "label": "Post Case 001 playtest",
-        "description": "Create a playtest post without changing the daily schedule",
+        "label": "Post current case playtest",
+        "description": "Post the newest case for playtesting without changing the daily schedule",
         "endpoint": "/internal/create-case"
       }
     ]

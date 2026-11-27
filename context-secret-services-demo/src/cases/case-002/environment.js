@@ -221,8 +221,11 @@ export function buildRentDay(scene, renderer) {
   car.box(0.08, 0.12, Cr.wid - 0.3, mat(0xd8433a), Cr.len / 2, 0.62, 0, {r: 0.03});
   for (const s of [-1, 1]) car.box(Cr.len - 0.3, 0.06, 0.02, mat(V.pink), 0, 0.62, s * (Cr.wid / 2 + 0.005)); // side stripe
   // trunk contents: props with "return to store" stickers
-  car.box(0.06, 0.06, 0.06, dark, Cr.len / 2 - 0.35, 0.82, -0.3); car.cyl(0.07, 0.07, 0.05, mat(0xb0b8c0), Cr.len / 2 - 0.3, 0.82, 0.25, {rx: Math.PI / 2});
-  car.box(0.3, 0.04, 0.12, metal, Cr.len / 2 - 0.4, 0.8, 0.0, {ry: 0.5, r: 0.01}); car.box(0.14, 0.26, 0.1, white, Cr.len / 2 - 0.6, 0.92, 0.3, {r: 0.03});
+  // trunk: folded tarp, duct tape and a shovel still caked in soil
+  car.box(0.42, 0.16, 0.62, mat(0x3a6fb5, {roughness: 0.6}), Cr.len / 2 - 0.42, 0.86, -0.05, {r: 0.05}); car.box(0.42, 0.04, 0.6, mat(0x2f5c99), Cr.len / 2 - 0.42, 0.95, -0.05, {r: 0.02, rz: 0.05});
+  car.cyl(0.07, 0.07, 0.06, mat(0xb0b8c0), Cr.len / 2 - 0.25, 0.83, 0.42, {rx: Math.PI / 2}); car.cyl(0.035, 0.035, 0.065, mat(0x6b6f78), Cr.len / 2 - 0.25, 0.83, 0.42, {rx: Math.PI / 2});
+  car.rod([Cr.len / 2 - 0.7, 1.0, 0.45], [Cr.len / 2 - 0.05, 0.98, -0.5], 0.022, wood); car.box(0.2, 0.03, 0.26, metal, Cr.len / 2 - 0.02, 0.97, -0.6, {ry: 0.9, r: 0.02});
+  for (let i = 0; i < 5; i++) car.blob(0.05 + (i % 2) * 0.02, m(i % 2 ? C.soil : 0x7a5238), Cr.len / 2 - 0.02 + Math.sin(i) * 0.08, 1.0, -0.6 + Math.cos(i * 2) * 0.08, {sy: 0.5, detail: 1});
   const trunkLid = car.at(Cr.len / 2 - 0.05, 0.78, 0); trunkLid.box(0.06, 0.6, Cr.wid - 0.1, mat(C.carBody, {roughness: 0.4}), 0.15, 0.32, 0, {rz: -0.5, r: 0.03});
   const sticker = label('LOCKED IN · RETURN TO STORE', {w: 0.5, h: 0.08, bg: '#ffd46c', fg: '#5a1f1f', size: 0.7, radius: 0.2}); sticker.position.set(Cr.x + (Cr.len / 2 - 0.55) * Cr.s, FLOOR_Y + 0.98 * Cr.s, Cr.z + 0.36 * Cr.s); sticker.scale.setScalar(Cr.s); root.add(sticker);
   contact(root, Cr.x, Cr.z, (Cr.len + 0.4) * Cr.s, (Cr.wid + 0.4) * Cr.s, 0.55);

@@ -1,10 +1,12 @@
 import {context,navigateTo} from '@devvit/client';
 import {openDiscussion} from './discussion.js';
 import {makeReport} from './community-reports.js';
+import {postReport} from './api.js';
 import './community.css';
-let solved=false;
-try{solved=sessionStorage.getItem('css:case001:solved')==='yes';}catch{}
-export function unlockCommunity(){solved=true;try{sessionStorage.setItem('css:case001:solved','yes');}catch{}}
+// Unlocked per case: after solving it here, or when Reddit says this player already solved it.
+let solved=false,caseKey='case-001';
+export function setCommunityCase(caseId,alreadySolved=false){caseKey=caseId;try{solved=alreadySolved||sessionStorage.getItem('css:solved:'+caseId)==='yes';}catch{solved=alreadySolved;}}
+export function unlockCommunity(){solved=true;try{sessionStorage.setItem('css:solved:'+caseKey,'yes');}catch{}}
 const nested=new URLSearchParams(location.search).has('landscape-player');
 function loadReports(){
   if(!nested)return fetch('/api/investigations').then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error);return data;});
@@ -30,23 +32,27 @@ function paragraph(d,text){const p=document.createElement('p');p.textContent=tex
 export function previewReport(caption,caseNumber=1){
   const d=panel('Share your investigation');let report;
   try{report=makeReport(caption,caseNumber);}catch(e){paragraph(d,e.message);return;}
-  paragraph(d,'Your caption stays yours. Copy this report, then paste it into the case comments and press Reddit’s Post button. Nothing is published by this game.');
+  paragraph(d,'This is exactly what will appear in the case comments, from your Reddit account, hidden behind a spoiler. Nothing is posted until you press Post.');
   const preview=document.createElement('textarea');preview.value=report;preview.readOnly=true;preview.rows=7;preview.setAttribute('aria-label','Exact Reddit comment preview');d.append(preview);
-  paragraph(d,'Keep the case heading and spoiler marks. A moderator must approve your comment before it appears in the in-game gallery. Keep jokes about the fictional case; avoid harassment, hate, threats and personal information.');
+  paragraph(d,'Posted reports appear in the Community investigations gallery for players who have solved the case. Keep jokes about the fictional case; avoid harassment, hate, threats and personal information.');
   const status=paragraph(d,'');status.setAttribute('role','status');
-  const copy=document.createElement('button');copy.className='primary';copy.textContent='Copy report';copy.onclick=async()=>{try{await navigator.clipboard.writeText(report);status.textContent='Copied. Open comments, paste, and choose Post when ready.';}catch{preview.focus();preview.select();status.textContent='Copy the selected report manually, then open comments.';}};
-  const open=document.createElement('button');open.className='secondary';open.textContent='Open Reddit comments';open.onclick=openDiscussion;d.append(copy,open);
+  const post=document.createElement('button');post.className='primary';post.textContent='Post to the case thread';
+  post.onclick=async()=>{post.disabled=true;status.textContent='Posting to Reddit…';let r;try{r=await postReport(caseKey,caption);}catch{r={ok:false};}
+    if(r.ok){status.textContent='Posted to the case thread. It’s now in the gallery.';post.textContent='Posted';const view=document.createElement('button');view.className='secondary';view.textContent='View my comment';view.onclick=()=>openComment(r.url);d.append(view);return;}
+    post.disabled=false;status.textContent=r.reason==='signin'?'Sign in to Reddit to post. You can also copy the report below.':r.reason==='local'?'Posting works inside Reddit. Copy the report to share it.':'Couldn’t post right now. Copy the report and paste it into the comments instead.';};
+  const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy report';copy.onclick=async()=>{try{await navigator.clipboard.writeText(report);status.textContent='Copied. Open comments, paste, and choose Post when ready.';}catch{preview.focus();preview.select();status.textContent='Copy the selected report manually, then open comments.';}};
+  const open=document.createElement('button');open.className='secondary';open.textContent='Open Reddit comments';open.onclick=openDiscussion;d.append(post,copy,open);
 }
 export async function showInvestigations(){
   const d=panel('Community investigations');
   if(!solved){paragraph(d,'Solve this case first to reveal other players’ captions without spoiling your investigation.');return;}
-  paragraph(d,'Moderator-approved captions from this case’s latest 100 comments. Open a comment to report it, delete your own, or use moderator controls.');
+  paragraph(d,'Players’ captions from this case’s latest 100 comments. Open a comment to reply, report it, or delete your own.');
   const status=paragraph(d,'Loading investigations…');status.setAttribute('role','status');
   const list=document.createElement('div');d.append(list);
   const refresh=document.createElement('button');refresh.className='secondary';refresh.textContent='Refresh reports';d.append(refresh);
   async function refreshReports(){refresh.disabled=true;list.replaceChildren();status.textContent='Loading investigations…';try{
     const {reports}=await loadReports();if(!d.open)return;
-    status.textContent=reports.length?'':'No approved reports yet. Share yours after solving the case.';
+    status.textContent=reports.length?'':'No reports yet. Be the first: share yours from the result card.';
     for(const report of reports){const card=document.createElement('article');const author=document.createElement('strong');author.textContent=`u/${report.author}`;const text=document.createElement('p');text.textContent=report.caption;const action=document.createElement('button');action.className='secondary';action.textContent='Open comment · report / manage';action.onclick=()=>openComment(report.url);card.append(author,text,action);list.append(card);}
   }catch(e){status.textContent=e.message || 'Unable to load reports.';}finally{refresh.disabled=false;}}
   refresh.onclick=refreshReports;await refreshReports();

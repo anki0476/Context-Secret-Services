@@ -7,7 +7,7 @@ import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, 
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 
 const nested = new URLSearchParams(location.search).has('landscape-player');
-const ALLOWED = /^\/api\/(case|start|solve|leaderboard|subscribe)(\?|$)/;
+const ALLOWED = /^\/api\/(case|start|solve|leaderboard|subscribe|report)(\?|$)/;
 
 function relay(method, path, body) {
   return new Promise((resolve, reject) => {
@@ -56,6 +56,7 @@ async function local(method, path, body) {
     return {board, caseId: id, entries, me: entries[0] || null, total: entries.length, local: true};
   }
   if (path.startsWith('/api/subscribe')) return {ok: true, local: true};
+  if (path.startsWith('/api/report')) return {ok: false, local: true, reason: 'local'};
   throw Error('unknown');
 }
 
@@ -74,3 +75,4 @@ export const startCase = caseId => api('POST', '/api/start', {caseId});
 export const submitSolve = (caseId, stats) => api('POST', '/api/solve', {caseId, ...stats});
 export const getLeaderboard = (caseId, board) => api('GET', `/api/leaderboard?caseId=${encodeURIComponent(caseId)}&board=${encodeURIComponent(board)}`);
 export const subscribe = () => api('POST', '/api/subscribe');
+export const postReport = (caseId, caption) => api('POST', '/api/report', {caseId, caption});

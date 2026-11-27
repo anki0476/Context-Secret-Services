@@ -86,7 +86,7 @@ export const CAMERAS = {
   photo: {pos: [-2.55, 2.75, -4.55], target: [-4.9, 0.62, -1.6], fov: 38},
   home: {pos: [12.5, 13.2, 16.5], target: [0, 0.6, -0.4]},
   // Photo reveal pulls back to here: high over the front garden, looking into the cut-away house.
-  reveal: {pos: [0.2, 8.6, 4.6]},
+  reveal: {pos: [2.25, 3.25, -1.25]},  // pull back inside the house, under the roof, across every room
 };
 
 export const CLUE_TARGETS = {
