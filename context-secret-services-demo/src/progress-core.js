@@ -66,3 +66,37 @@ export function caseForDay(catalog, startDay, today) {
   if (idx < 0) return null;
   return {index: Math.min(idx, catalog.length - 1), day: idx + 1, entry: catalog[Math.min(idx, catalog.length - 1)], exhausted: idx >= catalog.length};
 }
+
+// ---------------------------------------------------------------- Detective of the Day / Week / Month / Year
+// Every first solve earns detective points; points add up across the day, ISO week, month and year (UTC).
+// One transparent formula, shown to players, used by both the server and the local fallback.
+export const DETECTIVE_PERIODS = ['day', 'week', 'month', 'year'];
+export const DETECTIVE_TITLES = {day: 'Detective of the Day', week: 'Detective of the Week', month: 'Detective of the Month', year: 'Detective of the Year'};
+export const DETECTIVE_RULES = [
+  ['Case closed', '+100'], ['Speed bonus', 'up to +50 (full under 3 min, none after 20)'], ['Every clue filed', '+20'],
+  ['Daily streak', '+5 a day, up to +35'], ['Each hint (lens or riddle)', '−10, up to −40'], ['Each wrong theory', '−15, up to −45'],
+];
+export function detectivePoints(s, streak = 0) {
+  const min = s.timeMs / 60000;
+  const speed = Math.round(50 * Math.max(0, Math.min(1, 1 - (min - 3) / 17)));
+  const hints = -Math.min(40, (s.lens + (s.riddle ? 1 : 0)) * 10);
+  const wrong = -Math.min(45, s.wrong * 15);
+  const clues = s.found >= s.total ? 20 : 0;
+  const run = Math.min(35, Math.max(0, streak) * 5);
+  const parts = [['Case closed', 100], ['Speed', speed], ['Every clue', clues], ['Streak', run], ['Hints', hints], ['Wrong theories', wrong]].filter(([, v]) => v);
+  return {points: Math.max(25, parts.reduce((a, [, v]) => a + v, 0)), parts};
+}
+// ISO-8601 week key, e.g. 2026-W48 (weeks start on Monday).
+export function isoWeek(day) {
+  const d = new Date(day + 'T00:00:00Z'), dow = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dow + 3);
+  const y = d.getUTCFullYear(), w1 = new Date(Date.UTC(y, 0, 4)), w = 1 + Math.round(((d - w1) / 86_400_000 - 3 + ((w1.getUTCDay() + 6) % 7)) / 7);
+  return `${y}-W${String(w).padStart(2, '0')}`;
+}
+export const periodKeys = day => ({day, week: isoWeek(day), month: day.slice(0, 7), year: day.slice(0, 4)});
+// Periods that ended before `today` (yesterday's day, and its week/month/year if those have rolled over).
+export function closedPeriods(today) {
+  const prev = periodKeys(prevDay(today)), now = periodKeys(today);
+  return DETECTIVE_PERIODS.filter(p => prev[p] !== now[p]).map(p => ({period: p, key: prev[p]}));
+}
+export const periodLabel = (period, key) => period === 'day' ? new Date(key + 'T00:00:00Z').toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) : period === 'week' ? `Week ${Number(key.slice(6))}, ${key.slice(0, 4)}` : period === 'month' ? new Date(key + '-01T00:00:00Z').toLocaleString('en', {month: 'long', year: 'numeric', timeZone: 'UTC'}) : key;

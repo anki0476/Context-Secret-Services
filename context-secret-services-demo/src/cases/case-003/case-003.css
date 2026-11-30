@@ -48,3 +48,8 @@
 .beat-pair img { width: 100%; aspect-ratio: 7 / 5; object-fit: cover; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); display: block; background: #2b2735; }
 .beat-pair figcaption { font: 600 11px/1.4 "Jost Variable", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--k-ink, #6a4626); text-align: center; margin-top: 4px; }
 .beat-flip { justify-self: start; }
+
+/* pencil rubbing (Case 005) */
+.beat-rub .beat-canvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); background: #fffaf0; touch-action: none; cursor: crosshair; display: block; }
+
+.beat-slider { width: 100%; accent-color: #e8805f; }

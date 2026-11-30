@@ -13,5 +13,7 @@ if(q.get('view')==='photo'){world.returnPhoto();}
 const cam=q.get('cam'),at=q.get('at');
 window.__setCam=(p,t)=>{world.controls.target.set(...t);world.camera.position.set(...p);world.camera.lookAt(...t);world.controls.update();};
 if(cam)__setCam(cam.split(',').map(Number),(at||'0,0.6,-0.2').split(',').map(Number));
+// ?inside=x,z pretends the detective stands there, so the roof lifts and interiors can be inspected.
+const inside=q.get('inside');if(inside&&world.env){const [ix,iz]=inside.split(',').map(Number),u=world.env.update.bind(world.env);world.env.update=(t,r,c={})=>u(t,r,{...c,player:{x:ix,z:iz,y:0}});}
 window.__ready=true;
 </script></body></html>

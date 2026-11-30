@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 
 const C = {
@@ -44,8 +45,7 @@ export function buildOrpheum(scene, renderer) {
   W.box(lw + 0.4, 0.05, 2.1, m(C.concrete), 0, FLOOR_Y, 3.65, {r: 0.03});
   for (let x = -6.2; x < 6.4; x += 0.9) W.box(0.02, 0.055, 2.06, m(0xc9bfb2), x, FLOOR_Y + 0.003, 3.65);
   W.box(1.9, 0.1, 0.8, m(0xcfc4b6), P.exitStep.x, FLOOR_Y + 0.03, P.exitStep.z, {r: 0.03});
-  W.box(40, 0.3, 1.0, m(C.concrete), 0, -0.15, LOT.maxZ + 0.85, {r: 0.05});
-  W.box(40, 0.2, 6, m(C.asphalt), 0, -0.45, LOT.maxZ + 4.4);
+  street(W, {edge: LOT.maxZ + 0.3, pavement: 1.1, crossX: -3.4});
   for (let x = -18; x < 19; x += 3) W.box(1.4, 0.02, 0.15, m(C.gold), x, -0.34, LOT.maxZ + 4.4);
   // red carpet and rope stanchions at the entrance
   W.box(1.7, 0.012, 2.0, m(C.red), -3.75, FLOOR_Y + 0.06, 3.6, {r: 0.01});
@@ -212,7 +212,8 @@ export function buildOrpheum(scene, renderer) {
   [[-17, -10.5, 5.0, 0xa9b9de], [-10.5, -4, 6.6, 0xf0c9a8], [-4, 2.5, 5.4, 0x97c3c8], [2.5, 9, 6.9, 0xe6a7a5], [9, 16, 5.2, 0xb7aee2]].forEach(([x0, x1, top, c], k) => terrace(x0, x1, -20, -9.6 - (k % 2) * 1.0, top, c));
   W.box(60, 0.4, 40, m(C.grassDark), 0, -1.2, -6);
   for (const x of [-6.0, 5.6]) { W.cyl(0.05, 0.06, 4, dark, x, 2, LOT.maxZ + 1.3); W.box(0.5, 0.12, 0.25, glow(0xffe0a8, 1.6), x + 0.2, 4.0, LOT.maxZ + 1.3, {r: 0.04}); }
-  for (let i = 0; i < 10; i++) { const x = 1.6 + i * 0.48; W.blob(0.22, m(i % 2 ? C.leaf1 : C.leaf2), x, FLOOR_Y + 0.2, 2.75, {sy: 0.7}); }
+  W.box(4.86, 0.34, 0.5, m(C.burgundy), 3.73, FLOOR_Y + 0.17, 2.75, {r: 0.05}); W.box(4.94, 0.06, 0.58, m(C.trim), 3.73, FLOOR_Y + 0.36, 2.75, {r: 0.02}); W.box(4.74, 0.04, 0.38, m(0x5a3b28), 3.73, FLOOR_Y + 0.37, 2.75, {r: 0.01}); // planter trough
+  for (let i = 0; i < 9; i++) shrub(W, 1.65 + i * 0.52, FLOOR_Y + 0.36, 2.75, 0.72, i + 40);
   for (let i = 0; i < 6; i++) shrub(W, -6.25 + (i % 3) * 0.3, FLOOR_Y + 0.25, 2.75 + Math.floor(i / 3) * 0.3, 0.8, i);
   for (const [x, z, s] of [[-7.1, 1.0, 1.3], [7.0, 1.5, 1.2], [-7.0, -3.5, 1.3]]) { W.cyl(0.12, 0.17, 1.4, woodDark, x, FLOOR_Y + 0.7, z); canopy(W, x, FLOOR_Y + 2.0, z, s, Math.round(x)); }
 
@@ -239,13 +240,23 @@ export function buildOrpheum(scene, renderer) {
   const marqueeLight = point(0xffd28a, 3, 5, -3.75, FLOOR_Y + DOOR_H + 0.2, FZ + 1.3);
   // flat roof
   const y0 = FLOOR_Y + HALL.backWallH, o = 0.25, x0 = HALL.minX - o, x1 = HALL.maxX + o, z0 = HALL.minZ - o, z1 = HALL.maxZ + o, rcx = (x0 + x1) / 2, rcz = (z0 + z1) / 2;
-  RW.box(x1 - x0, 0.22, z1 - z0, own(C.trim), rcx, y0 + 0.11, rcz, {r: 0.05}); RW.box(x1 - x0 - 0.5, 0.06, z1 - z0 - 0.5, own(0x9a95a8), rcx, y0 + 0.24, rcz, {r: 0.03});
-  for (const [w, d, x, z] of [[x1 - x0, 0.2, rcx, z0 + 0.1], [x1 - x0, 0.2, rcx, z1 - 0.1], [0.2, z1 - z0, x0 + 0.1, rcz], [0.2, z1 - z0, x1 - 0.1, rcz]]) RW.box(w, 0.3, d, own(C.stucco), x, y0 + 0.35, z, {r: 0.04});
-  RW.box(x1 - x0 + 0.06, 0.08, 0.06, own(C.burgundy), rcx, y0 + 0.48, z1 - 0.07, {r: 0.02});
-  RW.box(1.0, 0.6, 0.8, own(0xc4ccd4), -2.5, y0 + 0.55, -3.6, {r: 0.06}); RW.box(1.0, 0.6, 0.8, own(0xc4ccd4), 3.4, y0 + 0.55, -3.8, {r: 0.06});
-  RW.box(3.2, 1.3, 0.14, own(0x2a2730), 3.6, y0 + 0.95, z1 - 0.2, {r: 0.04}); // rooftop sign board
-  RB.flush(roofG);
-  const rs = label('ORPHEUM PICTURE HOUSE', {w: 3.0, h: 1.1, bg: '#2a2730', fg: '#ffd46c', size: 0.42, radius: 0.04, family: '"Young Serif", Georgia, serif', weight: 400, emissive: 0.7}); rs.position.set(3.6, y0 + 0.95, z1 - 0.12); roofG.add(rs);
+  let roofSignBulbs = [];
+  const {fans: roofFans} = flatRoof(RW, {x0, x1, z0, z1, y0, own, wall: C.burgundy, coping: C.trim, band: C.brass ?? 0xe4b45c, units: [[-2.5, -3.6], [0.6, -3.8]], vents: [[-5.2, -3.9], [-0.8, 0.9]], hatch: [-4.6, -0.6], puddles: [[-3.0, 1.2, 0.45], [1.0, -1.4, 0.35], [5.4, -2.6, 0.3]], liveParent: roofG});
+  // the rooftop sign: a brass-framed board on a steel truss, with a bulb border and warm lettering
+  {
+    const SX = 3.4, SY = y0 + 0.27, SZ = z1 - 0.35, steel = own(0x7d8796, {metalness: 0.5, roughness: 0.4}), brassR = own(0xe4b45c, {metalness: 0.55, roughness: 0.35}), sg = RW.at(SX, SY, SZ);
+    for (const lx of [-1.5, -0.5, 0.5, 1.5]) { sg.rod([lx, 0, -0.35], [lx, 0.95, -0.05], 0.04, steel); sg.rod([lx, 0, 0.1], [lx, 0.95, -0.05], 0.04, steel); }
+    sg.rod([-1.5, 0.45, -0.12], [1.5, 0.45, -0.12], 0.03, steel);
+    sg.box(3.5, 1.25, 0.16, own(0x2a2730), 0, 1.55, 0, {r: 0.06});
+    sg.box(3.62, 0.08, 0.2, brassR, 0, 2.2, 0, {r: 0.03}); sg.box(3.62, 0.08, 0.2, brassR, 0, 0.9, 0, {r: 0.03}); sg.box(0.08, 1.38, 0.2, brassR, -1.79, 1.55, 0, {r: 0.03}); sg.box(0.08, 1.38, 0.2, brassR, 1.79, 1.55, 0, {r: 0.03});
+    sg.box(1.0, 0.3, 0.14, brassR, 0, 2.38, 0, {r: 0.08}); sg.box(0.6, 0.18, 0.14, brassR, 0, 2.6, 0, {r: 0.06});
+    RB.flush(roofG);
+    const rs = label('ORPHEUM\nPICTURE HOUSE', {w: 3.1, h: 1.0, bg: 'rgba(0,0,0,0)', fg: '#ffd46c', size: 0.62, radius: 0, family: '"Young Serif", Georgia, serif', weight: 400, emissive: 1.2, lineGap: 1.05}); rs.position.set(SX, SY + 1.55, SZ + 0.09); roofG.add(rs);
+    roofSignBulbs = [];
+    const bulb = (x, y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), own(0xfff0c0, {emissive: 0xffd28a, emissiveIntensity: 1.4})); b.position.set(SX + x, SY + y, SZ + 0.13); roofG.add(b); roofSignBulbs.push(b); };
+    for (let k = 0; k <= 16; k++) { bulb(-1.7 + k * 0.2125, 2.13); bulb(-1.7 + k * 0.2125, 0.97); }
+    for (let k = 1; k < 5; k++) { bulb(-1.7, 0.97 + k * 0.232); bulb(1.7, 0.97 + k * 0.232); }
+  }
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
   const roof = {k: 0, last: null};
   function applyRoof() {
@@ -308,6 +319,7 @@ export function buildOrpheum(scene, renderer) {
   function setPhotoMoment(on) { setStage(on ? 'thief' : null); }
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
+    if (!reduced) { for (const f of roofFans) f.rotation.y += dt * 9; roofSignBulbs.forEach((b, i) => { b.material.emissiveIntensity = ((Math.floor(t * 6) + i) % 3 === 0) ? 2.5 : 0.9; }); }
     const p = ctx.player, inside = p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
     const k = reduced ? (inside ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (inside ? 1 : -1) * dt * 2.6, 0, 1);
     if (k !== roof.k) { roof.k = k; applyRoof(); }

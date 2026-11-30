@@ -1,6 +1,8 @@
 // Field-kit screens: evidence card, no-clue slip, case file spread, briefing,
 // riddle, the "what really happened" board and the case-closed result card.
 import {icons} from './icons.js';
+import {DETECTIVE_PERIODS, DETECTIVE_TITLES, DETECTIVE_RULES} from '../progress-core.js';
+import {BADGES} from './detective-badges.js';
 // Evidence artwork comes from the active case.
 let evidenceArtwork = {};
 export function useArtwork(art) { evidenceArtwork = art; }
@@ -161,7 +163,7 @@ export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved,
 }
 
 // ---------------------------------------------------------------- case closed
-export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onCommunity, onScene, loadBoard, labels}) {
+export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onCommunity, onScene, loadBoard, labels, onStandings}) {
   const R = story.result;
   const d = dialog('result-dialog', 'kit-result', 'Case closed'); d.dataset.sticky = '1';
   d.innerHTML = `<div class="kit-card kit-result-card">${closeBtn('Back to the scene')}
@@ -184,7 +186,7 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
   q('.kit-join').onclick = async () => { const b = q('.kit-join'); b.disabled = true; const ok = await onCommunity(); b.textContent = ok ? 'Joined ✓' : 'Join'; b.disabled = Boolean(ok); };
   const board = mountLeaderboard(q('.kit-lb-host'), {load: loadBoard, labels});
   return {
-    show({photo, full, stats, grade, streak, ranks, ranked, reason}) {
+    show({photo, full, stats, grade, streak, ranks, ranked, reason, detective}) {
       q('.kit-saw').src = photo || ''; q('.kit-real').src = full || '';
       q('.kit-grade-letter').textContent = grade.letter; q('.kit-grade').setAttribute('aria-label', `Detective rating ${grade.letter}: ${grade.label}`); q('.kit-grade').dataset.grade = grade.letter;
       q('.kit-stats').innerHTML = stats.map(s => `<div class="kit-stat"><span class="kit-ico">${icons[s.icon] || ''}</span><b>${esc(s.value)}</b><small>${esc(s.label)}</small></div>`).join('');
@@ -193,6 +195,8 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
       const names = {time: 'fastest', hints: 'fewest hints', lens: 'no-lens'};
       const chips = Object.entries(ranks || {}).filter(([, r]) => r).map(([b, r]) => `<span>#${r} ${names[b]}</span>`);
       q('.kit-ranked').innerHTML = reason === 'replay' ? `<span class="muted">Replay — your first solve is what counts on the boards</span>${chips.join('')}` : reason === 'signin' ? '<span class="muted">Sign in to Reddit to join the leaderboards</span>' : reason === 'offline' ? '<span class="muted">Leaderboards are offline right now</span>' : chips.join('');
+      if (detective?.points) q('.kit-ranked').insertAdjacentHTML('afterbegin', `<span class="kit-dp" title="${esc(detective.parts.map(([a, v]) => `${a} ${v > 0 ? '+' : ''}${v}`).join(' · '))}">+${detective.points} detective points</span>${onStandings ? '<button class="kit-ghost small kit-dp-open">Detective of the Day race</button>' : ''}`);
+      q('.kit-dp-open')?.addEventListener('click', () => onStandings());
       board.show('time');
       pop(d, reduced());
       if (!reduced()) q('.kit-closed-stamp').animate([{transform: 'rotate(-14deg) scale(2.4)', opacity: 0}, {transform: 'rotate(-8deg) scale(.92)', opacity: 1, offset: 0.7}, {transform: 'rotate(-8deg) scale(1)', opacity: 1}], {duration: 520, delay: 200, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'});
@@ -221,10 +225,41 @@ export function mountLeaderboard(host, {load, labels}) {
   host.querySelectorAll('[role=tab]').forEach(t => (t.onclick = () => show(t.dataset.board)));
   return {show, refresh: () => show(current)};
 }
-export function createLeaderboardCard({reduced, label, load, labels}) {
+// Detective of the Day / Week / Month / Year: title holders, the running table, and how points are earned.
+export function mountDetectives(host, {load}) {
+  host.classList.add('kit-board-panel', 'kit-dotd');
+  host.innerHTML = `<div class="kit-dotd-crowns" aria-label="Current title holders"></div>
+    <div class="kit-tabs" role="tablist">${DETECTIVE_PERIODS.map((p, i) => `<button role="tab" data-period="${p}" aria-selected="${i === 0}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div>
+    <p class="kit-dotd-race"></p><ol class="kit-ranks" aria-live="polite"></ol><p class="kit-rank-me"></p>
+    <details class="kit-dotd-rules"><summary>How detective points work</summary><ul>${DETECTIVE_RULES.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul><p>Only your first solve of each case counts. Points add up over the day, week, month and year (UTC). When a period ends, the top detective takes the title and a flair in r/ContextSecretServices.</p></details>`;
+  const list = host.querySelector('.kit-ranks'), meRow = host.querySelector('.kit-rank-me'), race = host.querySelector('.kit-dotd-race'), crowns = host.querySelector('.kit-dotd-crowns');
+  let current = 'day', ticket = 0;
+  async function show(period) {
+    current = period; const mine = ++ticket;
+    host.querySelectorAll('[role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.period === period)));
+    list.innerHTML = '<li class="kit-rank-empty">Tallying the points…</li>'; meRow.textContent = ''; race.textContent = '';
+    try {
+      const data = await load(period); if (mine !== ticket) return;
+      crowns.innerHTML = DETECTIVE_PERIODS.map(p => { const w = data.reigning?.[p]; return `<div class="kit-crown ${w ? '' : 'empty'}"><span class="kit-crown-medal">${BADGES[p]}</span><small>${esc(DETECTIVE_TITLES[p])}</small><b>${w ? 'u/' + esc(w.name) : 'Not yet awarded'}</b>${w ? `<em>${esc(w.label)} · ${w.points} pts</em>` : ''}</div>`; }).join('');
+      race.textContent = `The race for ${DETECTIVE_TITLES[period]} · ${data.label}`;
+      list.innerHTML = data.entries.length ? data.entries.map(e => `<li class="${e.me ? 'me' : ''}"><b>${e.rank === 1 ? `<span class="kit-rank-badge" title="Leading">${BADGES[period]}</span>` : e.rank}</b><span>${esc(e.name)}</span><em>${e.points} pts · ${e.solves} case${e.solves === 1 ? '' : 's'}</em></li>`).join('') : '<li class="kit-rank-empty">No points yet in this period. Solve today’s case to take the lead.</li>';
+      meRow.textContent = data.me && !data.entries.some(e => e.me) ? `You: #${data.me.rank} · ${data.me.points} pts` : data.total > 10 ? `${data.total} detectives in the race` : '';
+    } catch { if (mine === ticket) list.innerHTML = '<li class="kit-rank-empty">The ledger couldn’t be reached. Try again in a moment.</li>'; }
+  }
+  host.querySelectorAll('[role=tab]').forEach(t => (t.onclick = () => show(t.dataset.period)));
+  return {show, refresh: () => show(current)};
+}
+
+export function createLeaderboardCard({reduced, label, load, labels, loadDetectives}) {
   const d = dialog('leaderboard-dialog', 'kit-paperdlg', 'Leaderboards');
-  d.innerHTML = `<div class="kit-card kit-lb-card">${closeBtn('Close leaderboards')}<span class="kit-stamp">The detective ledger</span><h2>Leaderboards</h2><p class="kit-sub">${esc(label)} · first solves only</p><div class="kit-lb-host"></div></div>`;
+  d.innerHTML = `<div class="kit-card kit-lb-card">${closeBtn('Close leaderboards')}<span class="kit-stamp">The detective ledger</span><h2>Leaderboards</h2>
+    ${loadDetectives ? `<div class="kit-lb-switch" role="tablist"><button role="tab" data-view="dotd" aria-selected="true">Detective of the…</button><button role="tab" data-view="case" aria-selected="false">This case</button></div>` : ''}
+    <div class="kit-dotd-host"></div><div class="kit-case-view"><p class="kit-sub">${esc(label)} · first solves only</p><div class="kit-lb-host"></div></div></div>`;
   d.querySelector('.kit-x').onclick = () => d.close();
   const board = mountLeaderboard(d.querySelector('.kit-lb-host'), {load, labels});
-  return {open() { pop(d, reduced()); board.refresh(); }};
+  const dotd = loadDetectives ? mountDetectives(d.querySelector('.kit-dotd-host'), {load: loadDetectives}) : null;
+  let view = dotd ? 'dotd' : 'case';
+  const setView = v => { view = v; d.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v))); d.querySelector('.kit-dotd-host').hidden = v !== 'dotd'; d.querySelector('.kit-case-view').hidden = v !== 'case'; (v === 'dotd' ? dotd : board)?.refresh(); };
+  d.querySelectorAll('[data-view]').forEach(b => (b.onclick = () => setView(b.dataset.view)));
+  return {open(v) { pop(d, reduced()); setView(v || view); }};
 }

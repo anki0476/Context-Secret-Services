@@ -114,14 +114,14 @@ const hints = [
 ];
 
 const chiefBeats = [
-  {topic: 'The collection', text: 'The collection was meant to repair this court. It disappeared before the evening was over.'},
-  {topic: 'The photograph', text: 'That photograph puts Eli at the side entrance with a case. People have decided it contained the donations.'},
-  {topic: 'The sound', text: 'Others say he couldn’t have taken them. They heard him practicing outside.'},
-  {topic: 'Evidence', text: 'A photograph establishes a moment. A sound establishes less than people think.'},
-  {topic: 'Your assignment', text: 'Find the collection. Establish what Eli carried. Then tell me which parts of tonight’s story survive the evidence.'},
-  {topic: 'Look around', text: 'Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close and choose Inspect, or press E. People talk too: inspect them, and come back when you know more.'},
-  {topic: 'Your tools', text: 'Tools, or T: the lens shows where evidence hides for a second. A riddle, and hints one at a time if you ask. The written briefing lives there too.'},
-  {topic: 'Build your case', text: 'File what you find. When you connect the clues you’ll choose an explanation, prove each claim, and put the evening back in order.'},
+  {topic: "What happened", text: "Detective, tonight Eastgate Community Hall held a fundraiser to repair the basketball court next door. Around nine the donations were counted, sealed in a bag and locked in the organizer’s office. By half past nine the bag was gone. Nobody saw it leave."},
+  {topic: "The photograph", text: "One photo is doing all the talking. It shows Eli, a young player from the court, at the hall’s side entrance with a dark case in his hand. Half the town has decided the case held the money. Breaking news is already calling it “HUSSS.”"},
+  {topic: "The other side", text: "The other half say Eli couldn’t have done it. All evening they heard him practising outside: the ball bouncing, his “HUSSS HUSSS HUSSS” call, the usual noise from the court speaker. They’re just as certain as the first group, and neither group has checked anything."},
+  {topic: "A word on evidence", text: "A photograph proves someone was somewhere for one moment. A sound proves less than people think: anyone can play a recording. So don’t pick a side. Test both stories, and keep separate what Eli did and what happened to the money."},
+  {topic: "What to find out", text: "Three things. One: was Eli really practising when the bag disappeared, or was something else making that noise? Two: what was in the case in the photograph? Three: where did the collection actually go, and who moved it? The answer may not be Eli at all, or it may be. Let the evidence decide."},
+  {topic: "Where to look", text: "On the court: the speaker on the bench and the phone on its tripod. In the foyer: the bench and the first-aid cabinet. Ask Nadia, the volunteer, about the photos on her phone, and check the photo wall. Then go round the back: the service bay, the floor marks, the flight cases on the trolley and the loading clipboard. Talk to Mara, the organizer, and Leon, the DJ, too."},
+  {topic: "How to move", text: "Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close and choose Inspect, or press E. Some evidence you can play with: compare two repetitions of a recording, or step through a short video. People tell you more once you can show them evidence, so come back to them."},
+  {topic: "Tools and the finish", text: "T for Tools: the lens, a riddle, and hints one at a time if you ask. When you have enough, Connect the clues: choose an explanation, back each claim with evidence, and put the evening back in order. Tell me which parts of tonight’s story survive the evidence, Detective."},
 ];
 
 export default {

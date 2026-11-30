@@ -1,5 +1,5 @@
 // Case 003 interactive evidence beats, mounted inside the evidence card.
-//  audio: play the court speaker's practice recording (synthesised, no files) and compare two
+//  audio: play the court speaker's practice recording (the real "HUSS HUSS HUSS" clip, the rest synthesised) and compare two
 //         repetitions side by side. Every sound has a visual and text equivalent.
 //  scrub: step through Nadia's 9-second volunteer video in three large frames.
 import {scrubFrames} from './artwork.js';
@@ -7,7 +7,7 @@ import {holdMusic} from '../../soundtrack.js';
 
 export const EVENTS = [ // one repetition, seconds from its start
   {t: 0.0, k: 'ball', label: 'Ball'}, {t: 0.45, k: 'ball', label: 'Ball'}, {t: 0.9, k: 'ball', label: 'Ball'},
-  {t: 1.4, k: 'huss', label: 'HUSSS'}, {t: 1.85, k: 'huss', label: 'HUSSS'}, {t: 2.3, k: 'huss', label: 'HUSSS'},
+  {t: 1.4, k: 'huss', label: 'HUSSS'}, {t: 1.65, k: 'huss', label: 'HUSSS'}, {t: 1.85, k: 'huss', label: 'HUSSS'},
   {t: 2.85, k: 'scooter', label: 'Scooter'}, {t: 3.55, k: 'scrape', label: 'Scrape'},
 ];
 export const REP = 4.0;
@@ -35,9 +35,15 @@ export function voice(ctx, out, k, at) {
   n.connect(f); f.connect(g); n.start(at); n.stop(at + len);
 }
 
+// The real HUSS HUSS HUSS recording, decoded once and reused; the synth voice is the fallback.
+let hussData = null;
+const hussBytes = () => (hussData ||= fetch('/audio/huss-huss-huss.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+async function hussBuffer(ctx) { const b = await hussBytes(); if (!b) return null; try { return await ctx.decodeAudioData(b.slice(0)); } catch { return null; } }
+
 const row = (rep) => `<div class="beat-row"><span class="beat-tag">Rep ${rep}</span><div class="beat-track">${EVENTS.map((e, i) => `<i class="beat-pip beat-${e.k}" data-i="${i}" style="left:${(e.t / REP) * 100}%" title="${e.label}"></i>`).join('')}<b class="beat-head"></b></div></div>`;
 
 export function audio(box) {
+  hussBytes(); // start fetching the clip as soon as the clue opens
   box.innerHTML = `<div class="beat beat-audio">
     <button class="kit-pop beat-play" type="button">▶ Play the speaker</button>
     ${row(1)}${row(2)}
@@ -52,8 +58,19 @@ export function audio(box) {
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; }
     btn.disabled = true; btn.textContent = 'Playing…';
     const t0 = (ctx?.currentTime ?? 0) + 0.1;
-    if (ctx) { const out = ctx.createGain(); out.gain.value = 0.7; out.connect(ctx.destination); for (let r = 0; r < 2; r++) for (const e of EVENTS) voice(ctx, out, e.k, t0 + r * REP + e.t); }
     start = performance.now() + 100;
+    if (ctx) {
+      const out = ctx.createGain(); out.gain.value = 0.7; out.connect(ctx.destination); const c = ctx;
+      hussBuffer(c).then(buf => {
+        if (ctx !== c) return;
+        const lag = Math.max(0, (performance.now() - start) / 1000), t1 = c.currentTime + 0.02 - lag; // keep the sounds in step with the playhead
+        const firstHuss = EVENTS.find(e => e.k === 'huss').t;
+        for (let r = 0; r < 2; r++) {
+          for (const e of EVENTS) { if (e.k === 'huss' && buf) continue; const at = t1 + r * REP + e.t; if (at >= c.currentTime) voice(c, out, e.k, at); }
+          if (buf) { const at = t1 + r * REP + firstHuss - 0.03; if (at >= c.currentTime - 0.05) { const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); g.gain.value = 1.3; src.connect(g); g.connect(out); src.start(Math.max(at, c.currentTime), 0.12, 0.7); } }
+        }
+      });
+    }
     const tick = () => {
       const s = (performance.now() - start) / 1000;
       if (s >= REP * 2) { stop(); status.textContent = 'Match: the same scooter and the same scrape, at the same moments, in both repetitions. It’s a loop.'; status.classList.add('beat-match'); return; }

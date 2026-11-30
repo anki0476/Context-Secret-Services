@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HOUSE, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, glassMat, rbox, cylG, blobG, coneG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {street, flatRoof} from '../../environment/streetkit.js';
 
 // Vice palette (the case's trend look), worn in bright daylight: Sunset Pink, Vice Cyan,
 // Neon Purple, Miami Peach, Ocean Night. Greens and soil stay natural, like every diorama.
@@ -51,9 +52,7 @@ export function buildRentDay(scene, renderer) {
   for (let z = 1.0; z < 4.6; z += 0.7) W.box(1.1, 0.04, 0.55, m(0xffd2e6), 0.8, FLOOR_Y + 0.005, z, {r: 0.04});
   W.box(1.4, 0.04, 1.6, m(C.concrete), 3.4, FLOOR_Y, -2.0, {r: 0.03});
   // street beyond the front edge
-  W.box(40, 0.3, 1.2, m(C.concrete), 0, -0.15, LOT.maxZ + 0.95, {r: 0.05});
-  W.box(40, 0.2, 6, m(C.asphalt), 0, -0.45, LOT.maxZ + 4.5);
-  for (let x = -18; x < 19; x += 3) W.box(1.4, 0.02, 0.15, m(V.peach), x, -0.34, LOT.maxZ + 4.5);
+  street(W, {edge: LOT.maxZ + 0.3, pavement: 1.3, centre: 0xffc49a, grassBeyond: C.grassDark ?? 0x6aa64a});
 
   // --- House: floors --------------------------------------------------------------------
   const plankTex = tiled(256, 256, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#c99a6b' : '#c08f60'; g.fillRect(0, i * w / 8, w, w / 8 - 2); g.fillStyle = '#9c7048'; g.fillRect(0, (i + 1) * w / 8 - 2, w, 2); g.fillRect((i * 97) % w, i * w / 8, 2, w / 8); } }, [3, 3]);

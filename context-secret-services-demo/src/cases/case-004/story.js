@@ -107,14 +107,14 @@ const hints = [
 ];
 
 const chiefBeats = [
-  {topic: 'The loan', text: 'The archive lent this cinema a necklace. They would prefer we return it rather than explain its popularity.'},
-  {topic: 'The photographs', text: 'Robert Vale was photographed accepting it, standing beside an open display, and putting it inside his coat.'},
-  {topic: 'The costumes', text: 'He was hired to perform all three scenes. That explains the costumes. It doesn’t locate the original.'},
-  {topic: 'The timing', text: 'The photographs were published at 18:45. The necklace was reported missing five minutes later.'},
-  {topic: 'Your assignment', text: 'Establish when those pictures were taken, what he was holding, and who handled the real loan afterward.'},
-  {topic: 'Start here', text: 'A familiar face can make an unfamiliar story look obvious. Start with the objects.'},
-  {topic: 'Look around', text: 'Walk with the joystick, WASD, the arrow keys, or tap the floor. Inspect things, or press E. Talk to the crew too, and come back when you know more.'},
-  {topic: 'Your tools', text: 'Tools, or T: the lens, a riddle, hints one at a time, and the written briefing. When you connect the clues you’ll prove each claim and put the evening in order.'},
+  {topic: "What happened", text: "Detective, the Orpheum Picture House is premiering a film tonight. For the occasion, a city archive lent the cinema a famous piece of jewellery, the Vesper Necklace, for the lobby display. At 18:50 the cabinet was found empty. The archive would very much like it back before anyone has to explain."},
+  {topic: "The photographs", text: "Five minutes before that, at 18:45, three photographs went everywhere. They show the film’s star, Robert Vale, accepting a necklace, standing beside an open display, and slipping it inside his coat. People are joking that the man who plays everyone has finally played a thief."},
+  {topic: "Why it doesn’t add up", text: "Robert was hired to perform all three of those scenes for the premiere’s promotion. That explains the poses and the costumes. It doesn’t tell us which necklace he was holding, or when those photographs were really taken. Published at 18:45 is not the same as taken at 18:45."},
+  {topic: "First: the timing", text: "So start with the clock, not the face. A famous face makes an unfamiliar story look obvious. Pin down when each picture was shot, and when the real necklace was last seen on display. If those times don’t overlap, the photographs prove nothing about the theft."},
+  {topic: "What to find out", text: "Three questions. One: when were the photographs taken, and was that the real necklace or a prop? Two: when was the original last seen, and who had a key to the cabinet? Three: where is it now? Cinemas move a lot of equipment in and out on a night like this."},
+  {topic: "Where to look", text: "The camera monitor from the shoot, and the display stands on the screening-room stage. In the dressing room: the accessories tray and the continuity record. Up in the booth: the laptop and the rehearsal monitor. In the lobby: the empty cabinet. Then the dispatch desk and the loading passage. Talk to Celia, the coordinator, Mira, the costume supervisor, Owen, the projectionist, and the lobby attendant."},
+  {topic: "How to move", text: "Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close and choose Inspect, or press E. Some evidence needs a closer look: compare frames, check times against each other. Come back to people once you know more; their answers change."},
+  {topic: "Tools and the finish", text: "T for Tools: the lens, a riddle, hints one at a time, and the written briefing. When you’re ready, Connect the clues: choose what happened, prove each claim with evidence, and put the evening in order. Start with the objects, Detective. The face can wait."},
 ];
 
 export default {

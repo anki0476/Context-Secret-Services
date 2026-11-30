@@ -70,7 +70,23 @@ export function buildOfficeParty(scene, renderer) {
   }
   // Ground floor: café front with striped awning and a door.
   const shopFront = W.at(0, QUAY_Y, bz1 + 0.02);
-  for (let i = 0; i < 4; i++) { const x = -4.5 + i * 3; shopFront.box(2.3, 2.1, 0.12, mat(0x5a8ea3, {roughness: 0.2}), x, 1.6, 0.06, {r: 0.05}); shopFront.box(2.5, 0.16, 0.2, cream, x, 0.5, 0.1); }
+  const cafeIn = canvasTexture(256, 232, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffd9a0'); gr.addColorStop(1, '#e9a46a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c98a5a'; g.fillRect(0, h * 0.72, w, h * 0.28);                                    // counter / back wall
+    g.fillStyle = '#7a4a2e'; for (const x of [40, 150]) { g.fillRect(x, h * 0.55, 60, 8); g.fillRect(x + 27, h * 0.55, 6, 50); } // tables
+    g.fillStyle = '#3aa8a2'; for (const x of [30, 100, 140, 210]) { g.beginPath(); g.arc(x, h * 0.62, 10, 0, Math.PI * 2); g.fill(); } // chairs
+    g.fillStyle = '#fff3de'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(30 + i * 40, 26, 8, 0, Math.PI * 2); g.fill(); }          // pendant lights
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(20, h); g.lineTo(80, 0); g.lineTo(120, 0); g.lineTo(60, h); g.fill(); // reflection
+  });
+  for (let i = 0; i < 4; i++) {
+    const x = -4.5 + i * 3;
+    shopFront.box(2.3, 2.1, 0.08, mat(0xffffff, {map: cafeIn, emissive: 0xffc890, emissiveMap: cafeIn, emissiveIntensity: 0.35, roughness: 0.25}), x, 1.6, 0.04, {r: 0.02});
+    shopFront.box(2.46, 0.12, 0.16, mat(COL.tealDark), x, 2.68, 0.1, {r: 0.03}); shopFront.box(0.07, 2.1, 0.1, mat(COL.tealDark), x, 1.6, 0.1); shopFront.box(0.08, 2.2, 0.14, mat(COL.tealDark), x - 1.19, 1.6, 0.1); shopFront.box(0.08, 2.2, 0.14, mat(COL.tealDark), x + 1.19, 1.6, 0.1);
+    shopFront.box(2.5, 0.16, 0.2, cream, x, 0.5, 0.1);
+  }
+  // café tables on the quay under the awning, and a chalk menu board
+  for (const x of [-6.0, -3.0, 3.0, 6.0]) { const t2 = shopFront.at(x, 0, 1.25); t2.cyl(0.32, 0.32, 0.04, white, 0, 0.72, 0, {n: 20}); t2.cyl(0.03, 0.03, 0.7, dark, 0, 0.36, 0, {n: 8}); t2.cyl(0.18, 0.2, 0.03, dark, 0, 0.02, 0, {n: 14}); for (const s2 of [-1, 1]) { t2.box(0.32, 0.04, 0.3, mat(COL.teal), s2 * 0.48, 0.45, 0, {r: 0.02}); t2.box(0.32, 0.36, 0.04, mat(COL.teal), s2 * 0.62, 0.64, 0, {r: 0.02, rz: s2 * 0.1}); t2.cyl(0.02, 0.02, 0.44, dark, s2 * 0.48, 0.22, 0, {n: 6}); } t2.cyl(0.05, 0.05, 0.12, mat(0xffffff, {roughness: 0.3}), 0.08, 0.8, 0.05, {n: 10}); }
+  { const ab = shopFront.at(1.5, 0, 1.6, 0.3); ab.box(0.6, 0.85, 0.04, mat(0x2f3a3a), 0, 0.5, 0.12, {rx: -0.14, r: 0.02}); ab.box(0.6, 0.85, 0.04, mat(0x2f3a3a), 0, 0.5, -0.12, {rx: 0.14, r: 0.02}); ab.box(0.66, 0.06, 0.32, woodLight, 0, 0.94, 0, {r: 0.02}); }
   const awn = canvasTexture(256, 32, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#fff3de' : '#3aa8a2'; g.fillRect(i * w / 16, 0, w / 16, h); } });
   const awning = live(root, new THREE.BoxGeometry(12.6, 0.1, 1.4), new THREE.MeshStandardMaterial({map: awn, roughness: 0.85}), 0, QUAY_Y + 3.05, bz1 + 0.7, {rx: 0.32});
   awning.castShadow = true;
@@ -79,11 +95,21 @@ export function buildOfficeParty(scene, renderer) {
 
   // --- Quay, canal and harbour life ------------------------------------------
   W.box(64, 1.2, 30, stone, 0, QUAY_Y - 0.6, -6, {r: 0.2});
+  const flags = canvasTexture(256, 256, (g, w) => { g.fillStyle = '#e6d2b4'; g.fillRect(0, 0, w, w); const cols = ['#ead8bc', '#dcc6a6', '#f0e0c6', '#d4bd9c'];
+    for (let y = 0, r = 0; y < w; y += 42, r++) for (let x = -(r % 2) * 30; x < w; x += 60) { g.fillStyle = cols[(x / 60 + r * 3 + 8) % 4 | 0]; g.fillRect(x + 2, y + 2, 56, 38); }
+    for (let i = 0; i < 500; i++) { g.fillStyle = i % 2 ? 'rgba(120,90,60,.12)' : 'rgba(255,255,255,.2)'; g.fillRect((i * 53) % w, (i * 97 + i * i) % w, 2, 2); } }, [16, 6]);
+  W.box(64, 0.04, 9.5, mat(0xffffff, {map: flags, roughness: 0.75}), 0, QUAY_Y + 0.02, 4.0, {r: 0.01});
+  const blocks = canvasTexture(256, 64, (g, w, h) => { g.fillStyle = '#b8a283'; g.fillRect(0, 0, w, h); for (let y = 0, r = 0; y < h; y += 16, r++) for (let x = -(r % 2) * 24; x < w; x += 48) { g.fillStyle = ['#c4ae8e', '#ad9676', '#bea787'][(x / 48 + r + 6) % 3 | 0]; g.fillRect(x + 1.5, y + 1.5, 45, 13); } g.fillStyle = 'rgba(40,90,90,.35)'; g.fillRect(0, h - 10, w, 10); }, [20, 1]);
+  live(root, new THREE.PlaneGeometry(64, 1.15), mat(0xffffff, {map: blocks, roughness: 0.85}), 0, QUAY_Y - 0.62, 9.41);
   W.box(64, 0.3, 0.8, stoneDark, 0, QUAY_Y - 0.05, 9.0, {r: 0.1});
-  const water = live(root, new THREE.PlaneGeometry(140, 80), mat(COL.water, {roughness: 0.18, metalness: 0.08}), 0, QUAY_Y - 1.1, 48, {rx: -Math.PI / 2});
+  const ripples = canvasTexture(256, 256, (g, w) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(190,245,250,.9)'; g.lineWidth = 3; g.lineCap = 'round';
+    for (let i = 0; i < 46; i++) { const x = (i * 71) % w, y = (i * 43 + i * i * 5) % w, l = 14 + (i % 4) * 8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 4, x + l, y); g.stroke(); } }, [22, 12]);
+  const water = live(root, new THREE.PlaneGeometry(140, 80), new THREE.MeshStandardMaterial({color: COL.water, map: ripples, roughness: 0.18, metalness: 0.08}), 0, QUAY_Y - 1.1, 48, {rx: -Math.PI / 2});
+  live$.water = ripples;
   water.castShadow = false;
-  W.box(64, 0.06, 0.5, mat(0xe9fbfb, {transparent: true, opacity: 0.7}), 0, QUAY_Y - 1.06, 9.6); // foam
-  for (let i = 0; i < 9; i++) { const x = -16 + i * 4; W.cyl(0.16, 0.2, 0.5, dark, x, QUAY_Y + 0.25, 8.4); W.blob(0.17, dark, x, QUAY_Y + 0.5, 8.4); }
+  for (let i = 0; i < 30; i++) W.box(1.2 + (i % 4) * 0.5, 0.04, 0.16 + (i % 3) * 0.08, mat(0xe9fbfb, {transparent: true, opacity: 0.6}), -31 + i * 2.1 + (i % 3) * 0.3, QUAY_Y - 1.07, 9.55 + (i % 2) * 0.12, {r: 0.02}); // broken foam at the quay wall
+  for (let i = 0; i < 9; i++) { const x = -16 + i * 4; W.cyl(0.16, 0.2, 0.5, dark, x, QUAY_Y + 0.25, 8.4); W.blob(0.17, dark, x, QUAY_Y + 0.5, 8.4); W.torus(0.2, 0.03, mat(0xd8c49a), x, QUAY_Y + 0.4, 8.4, {rx: Math.PI / 2}); }
+  W.rod([4.0, QUAY_Y + 0.4, 8.4], [4.6, QUAY_Y - 0.6, 10.8], 0.03, mat(0xd8c49a)); // the boat's mooring line
   for (const x of [-10, 9, 15]) { // street trees and lamps
     W.cyl(0.12, 0.17, 1.6, woodDark, x, QUAY_Y + 0.8, 6.5); canopy(W, x, QUAY_Y + 2.2, 6.5, 1.25, x);
     W.cyl(0.06, 0.06, 2.6, dark, x + 2, QUAY_Y + 1.3, 7.6); W.blob(0.22, mat(COL.butter, {emissive: 0xffd46c, emissiveIntensity: 0.6}), x + 2, QUAY_Y + 2.7, 7.6);
@@ -415,6 +441,7 @@ export function buildOfficeParty(scene, renderer) {
 
   function update(t, reduced) {
     if (reduced) return;
+    if (live$.water) { live$.water.offset.x = t * 0.012; live$.water.offset.y = Math.sin(t * 0.3) * 0.02; }
     live$.lanterns.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.1 + i) * 0.05; g.rotation.x = Math.sin(t * 0.8 + i * 2) * 0.03; });
     live$.balloons.forEach(b => { b.g.position.y = b.base + Math.sin(t * 1.3 + b.phase) * 0.05; b.g.rotation.z = Math.sin(t * 0.9 + b.phase) * 0.06; });
   }

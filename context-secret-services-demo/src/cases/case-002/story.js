@@ -46,14 +46,14 @@ const riddle = {
 };
 
 const chiefBeats = [
-  {topic: 'The photograph', text: 'Detective, a landlord unclogged a sink and pulled out a finger. The tenant took it back, paid her rent and called it “Round Seven”. The internet is laughing.'},
-  {topic: 'The joke', text: 'Dee Marsh works at Locked In, an escape room famous for its staff prank war. A prop finger, a $4.99 price tag, a tenant in a cast. Everyone loves a good joke.'},
-  {topic: 'The reaction', text: 'The feed is calling it “the GTA 6 sink scene, but real.” Our fictional comments: “Best landlord jump-scare ever.” And: “Prank war of the year.” Invented reactions for this case, not real posts or news.'},
-  {topic: 'Your assignment', text: 'One detail nobody is talking about: her coworker Kai Romero hasn’t been seen since Friday. Find out who isn’t laughing. Start where the landlord did: under the sink.'},
-  {topic: 'Look around', text: 'Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close to something and choose Inspect, or press E. Some things hold evidence. Some just look bad. Stubborn fittings need several turns.'},
-  {topic: 'A different perspective', text: 'Use Cat view, or V, to see through your own eyes. The Photo button puts you back inside the picture everyone saw, then steps back to show what it left out.'},
-  {topic: 'Your tools', text: 'Open Tools, or press T. The lens gives you a one-second glimpse of where clues hide. Stuck? Ask for a riddle. The written briefing is in there too.'},
-  {topic: 'Build your case', text: 'File what you find, then connect the clues. Everyone has seen the joke, Detective. Find out what it was covering.'},
+  {topic: "What happened", text: "Detective, this is Palm Hollow, Unit 4. This morning the landlord came to fix a blocked kitchen sink. He pulled the trap apart and found a human finger. The tenant, Dee Marsh, laughed, took it back, paid her rent and told him it was “Round Seven.”"},
+  {topic: "The joke everyone believes", text: "Dee works at Locked In, an escape room famous for its staff prank war. The finger has a $4.99 price tag on it. She’s in a cast. The feed is calling it “the GTA 6 sink scene, but real.” Our fictional comments say “prank war of the year.” Those are invented reactions, not real posts or news."},
+  {topic: "Why I’m not laughing", text: "One detail nobody is talking about: her coworker, Kai Romero, hasn’t been seen since Friday. Nobody at Locked In has heard from him, and nobody seems to be looking. A joke is a very good place to hide something."},
+  {topic: "First: the sink", text: "Start where the landlord did. Open the sink trap yourself and look at that price tag closely. Props come from shops, and shops have their own stickers. If the joke is real, the details will match. If they don’t, we have a problem."},
+  {topic: "What to find out", text: "Three questions. One: is that finger really a prop? Two: when did Dee last see Kai, and what was going on between them? Three: does her story about the cast and the prank war actually fit her week? Treat every “funny” detail as something that needs proof."},
+  {topic: "Where to look", text: "The kitchen: the sink trap, the counter, and the fridge door, where people pin the things they need to remember. The living room: check under the sofa cushions. The bathroom bin. And the back garden: the seedling tray on the step and that fresh hole in the yard. Some of this will look terrible and mean nothing. Some will look ordinary and matter a lot."},
+  {topic: "How to move", text: "Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close and choose Inspect, or press E. Stubborn fittings take a few turns. Press V for Cat view, and use Photo to step back inside the picture the internet saw, then see what it left out."},
+  {topic: "Tools and the finish", text: "T for Tools: the lens shows where evidence hides for a second, there’s a riddle, and the written briefing. When you’re ready, Connect the clues and choose what really happened. Everyone has seen the joke, Detective. Find out what it was covering."},
 ];
 
 export default {

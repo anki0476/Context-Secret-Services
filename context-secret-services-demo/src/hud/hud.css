@@ -354,3 +354,27 @@ body.game-active #music-toggle{display:none}
 .beat-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .beat-step { font: 600 13px/1 "Jost Variable", sans-serif; padding: 10px 4px; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); background: #fff3de; color: var(--k-ink, #6a4626); cursor: pointer; }
 .beat-step.on { background: #fdd96b; box-shadow: 0 3px 0 var(--k-line, #8b6440); }
+
+/* Detective of the Day / Week / Month / Year */
+.kit-lb-switch{display:flex;gap:4px;padding:4px;margin:4px 0 12px;border-radius:999px;background:#efe1c4;border:2px solid #cdb184}
+.kit-lb-switch button{flex:1;padding:8px 10px;border:0!important;border-radius:999px;background:transparent;color:var(--k-ink-2);font:700 13px/1 var(--k-round);box-shadow:none!important;translate:none!important;cursor:pointer}
+.kit-lb-switch button[aria-selected=true]{background:var(--k-ink);color:#fff6e2}
+.kit-dotd-crowns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kit-crown{position:relative;display:grid;gap:1px;padding:9px 10px 9px 56px;border:2px solid #d9bf8f;border-radius:14px;background:linear-gradient(160deg,#fff8e8,#f6e6c4);min-width:0}
+.kit-crown.empty{opacity:.62;background:#f7efdd}
+.kit-crown-medal{position:absolute;left:6px;top:50%;translate:0 -50%;width:44px;height:44px;filter:drop-shadow(0 2px 0 rgba(90,60,20,.2))}
+.kit-crown.empty .kit-crown-medal{filter:grayscale(.85) opacity(.7)}
+.kit-badge{display:block;width:100%;height:100%}
+.kit-rank-badge{display:inline-block;width:26px;height:26px;vertical-align:middle}
+.kit-crown small{font:700 10.5px/1.1 var(--k-round);letter-spacing:.04em;text-transform:uppercase;color:#9a6a2a}
+.kit-crown b{font:700 14px/1.2 var(--k-round);color:var(--k-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kit-crown em{font:500 11.5px/1.2 var(--k-round);font-style:normal;color:var(--k-ink-2)}
+.kit-dotd-race{margin:2px 0 8px;font:600 12.5px/1.3 var(--k-round);color:var(--k-ink-2)}
+.kit-dotd-rules{margin-top:10px;border-top:2px dashed #d9bf8f;padding-top:8px;font:500 12.5px/1.4 var(--k-round);color:var(--k-ink-2)}
+.kit-dotd-rules summary{cursor:pointer;font-weight:700;color:var(--k-ink)}
+.kit-dotd-rules ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.kit-dotd-rules li{display:flex;justify-content:space-between;gap:10px}
+.kit-dotd-rules li b{color:var(--k-ink);text-align:right}
+.kit-dp{background:#2f7f7a!important;color:#fff6e2!important;font-weight:700}
+.kit-dp-open{margin-left:4px}
+@media (max-width:420px){.kit-dotd-crowns{grid-template-columns:1fr}}

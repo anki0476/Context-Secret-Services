@@ -3,7 +3,7 @@ import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
 import {galleryReport, makeReport} from './src/community-reports.js';
 import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
-import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS} from './src/progress-core.js';
+import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
 // ---------------------------------------------------------------- helpers
 const json = (res, status, body) => { res.writeHead(status); res.end(JSON.stringify(body)); };
@@ -20,6 +20,11 @@ const K = {
   board: (c, b) => `lb:${c}:${b}`,             // sorted set username → score (lower better)
   streakBoard: 'lb:streak',                    // sorted set username → best streak (higher better)
   user: u => `user:${u}`,                      // hash: streak, best, lastDay, name, solved
+  dotd: (p, k) => `dotd:${p}:${k}`,            // sorted set username → detective points for that period (higher better)
+  dotdSolves: (p, k) => `dotd:n:${p}:${k}`,    // sorted set username → first solves in that period
+  crowned: p => `dotd:crowned:${p}`,           // hash periodKey → JSON {name, points}
+  reigning: 'dotd:reigning',                   // hash period → JSON {name, points, key}
+  flaired: 'dotd:flaired',                     // hash username → period whose flair we set
 };
 async function currentCase() {
   const fromData = context.postData?.caseId;
@@ -50,6 +55,39 @@ async function publishNext() {
   await redis.set(K.post(post.id), next.id);
   await redis.set(K.lastPublish, utcDay());
   return {post, caseMeta: next, day};
+}
+
+// ---------------------------------------------------------------- Detective of the Day / Week / Month / Year
+// Crown the winner of every period that has just closed, once, and give them user flair in the subreddit.
+// The flair shows the highest title they hold (Year > Month > Week > Day).
+// Text flair in each badge's colour (Reddit user flair can't carry our SVG badges; custom flair emoji can be added in the subreddit later).
+const FLAIR = {year: {text: 'Detective of the Year', bg: '#b8862f'}, month: {text: 'Detective of the Month', bg: '#8f2f45'}, week: {text: 'Detective of the Week', bg: '#7c5cc4'}, day: {text: 'Detective of the Day', bg: '#2f7f7a'}};
+async function crownWinners(today = utcDay()) {
+  const crowned = [];
+  for (const {period, key} of closedPeriods(today)) {
+    if (await redis.hGet(K.crowned(period), key)) continue;
+    const top = await redis.zRange(K.dotd(period, key), 0, 0, {by: 'rank', reverse: true});
+    const w = top[0] ? {name: top[0].member, points: top[0].score, key} : null;
+    await redis.hSet(K.crowned(period), {[key]: JSON.stringify(w || {name: null, key})});
+    if (!w) continue;
+    await redis.hSet(K.reigning, {[period]: JSON.stringify(w)});
+    crowned.push({period, ...w});
+  }
+  // Refresh flair for everyone who now holds a title.
+  const raw = await redis.hGetAll(K.reigning) || {}, best = {};
+  for (const p of ['day', 'week', 'month', 'year']) { try { const w = raw[p] && JSON.parse(raw[p]); if (w?.name) best[w.name] = p; } catch {} }
+  let subredditName = context.subredditName;
+  if (!subredditName) { try { subredditName = (await reddit.getCurrentSubreddit()).name; } catch {} }
+  if (subredditName) {
+    for (const [username, p] of Object.entries(best)) {
+      try { await reddit.setUserFlair({subredditName, username, text: FLAIR[p].text, backgroundColor: FLAIR[p].bg, textColor: 'light'}); } catch (e) { console.error('flair failed', username, e?.message); }
+    }
+    // Former title holders who no longer hold any title lose the flair we gave them.
+    const flaired = await redis.hGetAll(K.flaired) || {};
+    for (const username of Object.keys(flaired)) if (!best[username]) { try { await reddit.removeUserFlair(subredditName, username); } catch {} await redis.hDel(K.flaired, [username]); }
+    if (Object.keys(best).length) await redis.hSet(K.flaired, Object.fromEntries(Object.entries(best)));
+  }
+  return crowned;
 }
 
 // ---------------------------------------------------------------- routes
@@ -96,8 +134,10 @@ async function route(req, res, url) {
     for (const b of ['time', 'hints', 'lens']) await redis.zAdd(K.board(caseId, b), {member: name, score: scores[b]});
     await redis.zAdd(K.streakBoard, {member: name, score: s.best});
     await redis.del(K.start(caseId, userId));
+    const award = detectivePoints(solve, s.streak), keys = periodKeys(utcDay());
+    for (const p of DETECTIVE_PERIODS) { await redis.zIncrBy(K.dotd(p, keys[p]), name, award.points); await redis.zIncrBy(K.dotdSolves(p, keys[p]), name, 1); }
     const ranks = {}; for (const b of ['time', 'hints', 'lens']) ranks[b] = await rankOf(caseId, b, name);
-    return json(res, 200, {ranked: true, result, ranks, streak: {current: s.streak, best: s.best}});
+    return json(res, 200, {ranked: true, result, ranks, streak: {current: s.streak, best: s.best}, detective: award});
   }
 
   if (method === 'GET' && path === '/api/leaderboard') {
@@ -110,6 +150,21 @@ async function route(req, res, url) {
     let me = null;
     if (name) { const rank = await rankOf(caseId, board, name); if (rank) { const score = board === 'streak' ? await redis.zScore(key, name) : await redis.zScore(key, name); me = {rank, label: describeScore(board, score)}; } }
     return json(res, 200, {board, caseId, entries, me, total: await redis.zCard(key)});
+  }
+
+  // Detective of the Day / Week / Month / Year: the running table for the current period, plus who holds each title.
+  if (method === 'GET' && path === '/api/detectives') {
+    const period = DETECTIVE_PERIODS.includes(url.searchParams.get('period')) ? url.searchParams.get('period') : 'day';
+    const key = periodKeys(utcDay())[period], zkey = K.dotd(period, key);
+    const rows = await redis.zRange(zkey, 0, 9, {by: 'rank', reverse: true});
+    const name = context.userId ? await reddit.getCurrentUsername() : null;
+    const entries = [];
+    for (const [i, r] of rows.entries()) entries.push({rank: i + 1, name: r.member, points: r.score, solves: Number(await redis.zScore(K.dotdSolves(period, key), r.member) || 0), me: r.member === name});
+    let me = null;
+    if (name) { const score = await redis.zScore(zkey, name); if (score != null) { const r = await redis.zRank(zkey, name), n = await redis.zCard(zkey); me = {rank: n - r, points: score}; } }
+    const reigning = {}; const raw = await redis.hGetAll(K.reigning) || {};
+    for (const p of DETECTIVE_PERIODS) if (raw[p]) { try { const w = JSON.parse(raw[p]); reigning[p] = {...w, title: DETECTIVE_TITLES[p], label: periodLabel(p, w.key)}; } catch {} }
+    return json(res, 200, {period, key, label: periodLabel(period, key), entries, me, total: await redis.zCard(zkey), reigning});
   }
 
   if (method === 'POST' && path === '/api/subscribe') {
@@ -141,9 +196,15 @@ async function route(req, res, url) {
 
   // Scheduler: one new case per UTC day.
   if (method === 'POST' && path === '/internal/scheduler/daily-case') {
-    if ((await redis.get(K.lastPublish)) === utcDay()) return json(res, 200, {skipped: 'already published today'});
+    let crowned = []; try { crowned = await crownWinners(); } catch (e) { console.error('crowning failed', e); }
+    if ((await redis.get(K.lastPublish)) === utcDay()) return json(res, 200, {skipped: 'already published today', crowned});
     const r = await publishNext();
     return json(res, 200, r.done ? {skipped: 'catalog exhausted'} : {published: r.caseMeta.id, day: r.day});
+  }
+  // Moderator menu: crown any detectives whose period has closed (the daily job does this too).
+  if (method === 'POST' && path === '/internal/menu/crown-detectives') {
+    const c = await crownWinners();
+    return json(res, 200, {showToast: c.length ? c.map(w => `${DETECTIVE_TITLES[w.period]}: u/${w.name}`).join(' · ') : 'No new titles to award yet.'});
   }
   // Moderator menu: publish the next case right now.
   if (method === 'POST' && path === '/internal/menu/publish-next') {

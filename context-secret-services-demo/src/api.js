@@ -3,11 +3,11 @@
 // iframe) the parent relays calls. Outside Reddit (local dev), a localStorage
 // fallback runs the same rules so everything stays testable offline.
 import {context as redditContext} from '@devvit/client';
-import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade} from './progress-core.js';
+import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, detectivePoints, periodKeys, periodLabel, DETECTIVE_PERIODS} from './progress-core.js';
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 
 const nested = new URLSearchParams(location.search).has('landscape-player');
-const ALLOWED = /^\/api\/(case|start|solve|leaderboard|subscribe|report)(\?|$)/;
+const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report)(\?|$)/;
 
 function relay(method, path, body) {
   return new Promise((resolve, reject) => {
@@ -47,13 +47,22 @@ async function local(method, path, body) {
     const boards = store.get('boards:' + body.caseId, {}), scores = boardScores(solve);
     for (const b of ['time', 'hints', 'lens']) boards[b] = scores[b];
     store.set('boards:' + body.caseId, boards);
-    return {ranked: true, result, ranks: {time: 1, hints: 1, lens: 1}, streak: {current: s.streak, best: s.best}};
+    const award = detectivePoints(solve, s.streak), keys = periodKeys(today), dp = store.get('detectives', {});
+    for (const p of DETECTIVE_PERIODS) dp[p + ':' + keys[p]] = (dp[p + ':' + keys[p]] || 0) + award.points;
+    store.set('detectives', dp);
+    return {ranked: true, result, ranks: {time: 1, hints: 1, lens: 1}, streak: {current: s.streak, best: s.best}, detective: award};
   }
   if (path.startsWith('/api/leaderboard')) {
     const board = url.searchParams.get('board') || 'time', id = url.searchParams.get('caseId') || localCaseId();
     const score = board === 'streak' ? Number(user?.best || 0) : store.get('boards:' + id, {})[board];
     const entries = score ? [{rank: 1, name: LOCAL_NAME, label: describeScore(board, score), me: true}] : [];
     return {board, caseId: id, entries, me: entries[0] || null, total: entries.length, local: true};
+  }
+  if (path.startsWith('/api/detectives')) {
+    const period = DETECTIVE_PERIODS.includes(url.searchParams.get('period')) ? url.searchParams.get('period') : 'day', key = periodKeys(today)[period];
+    const pts = store.get('detectives', {})[period + ':' + key];
+    const entries = pts ? [{rank: 1, name: LOCAL_NAME, points: pts, solves: 1, me: true}] : [];
+    return {period, key, label: periodLabel(period, key), entries, me: entries[0] || null, total: entries.length, reigning: {}, local: true};
   }
   if (path.startsWith('/api/subscribe')) return {ok: true, local: true};
   if (path.startsWith('/api/report')) return {ok: false, local: true, reason: 'local'};
@@ -74,5 +83,6 @@ export const getCase = () => api('GET', '/api/case');
 export const startCase = caseId => api('POST', '/api/start', {caseId});
 export const submitSolve = (caseId, stats) => api('POST', '/api/solve', {caseId, ...stats});
 export const getLeaderboard = (caseId, board) => api('GET', `/api/leaderboard?caseId=${encodeURIComponent(caseId)}&board=${encodeURIComponent(board)}`);
+export const getDetectives = period => api('GET', `/api/detectives?period=${encodeURIComponent(period)}`);
 export const subscribe = () => api('POST', '/api/subscribe');
 export const postReport = (caseId, caption) => api('POST', '/api/report', {caseId, caption});

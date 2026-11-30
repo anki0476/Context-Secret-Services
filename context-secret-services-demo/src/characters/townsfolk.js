@@ -70,6 +70,12 @@ export function createTownsperson(look = {}) {
   if (look.emblem) mesh(chest, new THREE.TorusGeometry(0.06, 0.018, 6, 18, Math.PI * 1.3), felt(look.emblem), 0, 0.16, 0.31, {r: [0, 0, 0.9]}); // original crescent emblem
   if (look.cape) { const cape = mesh(chest, new THREE.CylinderGeometry(0.33, 0.5, 1.05, 18, 1, true, Math.PI * 0.62, Math.PI * 0.76), felt(look.cape, {side: THREE.DoubleSide}), 0, -0.12, -0.02); cape.scale.z = 0.8; }
   if (look.coat) { mesh(hips, new THREE.CylinderGeometry(0.34, 0.4, 0.5, 24, 1, true), felt(look.coat, {side: THREE.DoubleSide}), 0, -0.2, 0, {s: [1, 1, 0.85]}); for (const k of [-1, 1]) mesh(chest, rbox(0.15, 0.52, 0.04, 0.02), felt(0x3a3642), k * 0.12, 0.14, 0.3, {r: [0, 0, k * -0.14]}); } // coat lapels
+  if (look.belt) { mesh(chest, new THREE.CylinderGeometry(0.385, 0.385, 0.09, 28), felt(0x1a1a1d), 0, -0.42, 0, {s: [1, 1, 0.82]}); mesh(chest, rbox(0.12, 0.1, 0.03, 0.01), felt(0xe4b45c), 0, -0.42, 0.315); }
+  if (look.fur) { mesh(chest, rbox(0.1, 0.8, 0.04, 0.03), felt(0xfbf8f2), 0, 0.0, 0.31); mesh(chest, new THREE.TorusGeometry(0.15, 0.04, 8, 24), felt(0xfbf8f2), 0, 0.43, 0.02, {r: [Math.PI / 2, 0, 0]}); }
+  if (look.scarf) { mesh(chest, new THREE.TorusGeometry(0.15, 0.055, 8, 24), felt(look.scarf), 0, 0.44, 0.02, {r: [Math.PI / 2, 0, 0]}); mesh(chest, rbox(0.1, 0.3, 0.05, 0.03), felt(look.scarf), 0.08, 0.25, 0.3, {r: [0, 0, 0.1]}); }
+  if (look.plates) for (const k of [-1, 1]) mesh(chest, new THREE.SphereGeometry(0.16, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), felt(0x8a929c, {metalness: 0.5, roughness: 0.4}), k * 0.3, 0.33, 0, {s: [1, 0.6, 1.1]});
+  if (look.patch) { mesh(chest, rbox(0.14, 0.12, 0.02, 0.01), felt(0x3f6b3a), 0.12, 0.05, 0.3, {r: [0, 0, 0.3]}); for (let i = 0; i < 4; i++) mesh(chest, rbox(0.012, 0.05, 0.01, 0.003), felt(0xfff4e4), 0.07 + i * 0.035, 0.05 + (i % 2) * 0.01, 0.312, {r: [0, 0, 1.2]}); }
+  if (look.fastener) mesh(chest, new THREE.TorusGeometry(0.04, 0.014, 6, 14), felt(0xd7dde3, {metalness: 0.8, roughness: 0.25}), 0.1, 0.4, 0.3);
   if (look.headphones) { mesh(chest, new THREE.TorusGeometry(0.16, 0.025, 6, 20), felt(0x2a2d3c), 0, 0.5, 0.02, {r: [Math.PI / 2 - 0.3, 0, 0]}); for (const s of [-1, 1]) mesh(chest, new THREE.CylinderGeometry(0.06, 0.06, 0.05, 14), felt(0xb06cff), s * 0.15, 0.48, 0.06, {r: [0, 0, Math.PI / 2]}); }
 
   // --- arms: left free, right in a cast and sling -----------------------------------------
@@ -137,11 +143,16 @@ export function createTownsperson(look = {}) {
     for (const s of [-1, 1]) mesh(head, new THREE.ConeGeometry(0.07, 0.24, 8), felt(look.cowl || 0x22202c), s * 0.17, 0.42, -0.02, {r: [0, 0, s * -0.18]});
   } else if (look.hair === 'slick') { // tidy, swept-back hair
     capHair(); mesh(head, new THREE.SphereGeometry(0.2, 18, 12), M.red, -0.05, 0.27, 0.14, {s: [1.4, 0.55, 0.8], r: [0.4, 0, 0.25]});
+  } else if (look.hair === 'none') { // under a mask and hood
   } else { // Eli: short curls and a teal sweatband
     mesh(head, new THREE.SphereGeometry(0.345, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.46), M.red, 0, 0.04, -0.02, {s: [0.99, 1.0, 1.0], r: [-0.18, 0, 0]});
     for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; mesh(head, new THREE.SphereGeometry(0.075, 10, 8), M.red, Math.cos(a) * 0.22, 0.27 + (i % 2) * 0.02, Math.sin(a) * 0.2 - 0.03, {s: [1, 0.7, 1]}); }
     if (look.sweatband !== false) mesh(head, new THREE.TorusGeometry(0.325, 0.045, 10, 40), felt(0x2fa39c), 0, 0.17, -0.01, {r: [Math.PI / 2 - 0.18, 0, 0], s: [1, 1.02, 1]});
   }
+  if (look.mask) { mesh(head, new THREE.SphereGeometry(0.335, 28, 18, Math.PI * 0.04, Math.PI * 0.92, Math.PI * 0.1, Math.PI * 0.72), felt(0x8f979f, {metalness: 0.55, roughness: 0.35}), 0, 0.0, 0.03, {s: [1.02, 1.02, 1.08]}); for (const k of [-1, 1]) mesh(head, rbox(0.11, 0.035, 0.03, 0.01), felt(look.eyeGlow || 0x1a1a1d, look.eyeGlow ? {emissive: look.eyeGlow, emissiveIntensity: 0.8} : {}), k * 0.11, 0.05, 0.372, {r: [0, k * 0.25, 0]}); mesh(head, rbox(0.12, 0.02, 0.02, 0.005), felt(0x5b6370), 0, -0.15, 0.355); }
+  if (look.hood) { mesh(head, new THREE.SphereGeometry(0.41, 28, 18, Math.PI * 0.82, Math.PI * 1.36, 0, Math.PI * 0.78), felt(look.hood, {side: THREE.DoubleSide}), 0, 0.03, -0.03); mesh(head, new THREE.ConeGeometry(0.16, 0.3, 12), felt(look.hood), 0, 0.3, -0.33, {r: [-1.0, 0, 0]}); } // open-faced hood, a point at the back
+  if (look.beard) { mesh(head, new THREE.SphereGeometry(0.26, 24, 16), felt(0xfbf8f2), 0, -0.2, 0.12, {s: [1.1, 1.0, 0.8]}); mesh(head, new THREE.CapsuleGeometry(0.035, 0.16, 4, 8), felt(0xfbf8f2), 0, -0.1, 0.31, {r: [0, 0, Math.PI / 2]}); }
+  if (look.santaHat) { mesh(head, new THREE.ConeGeometry(0.3, 0.55, 24), felt(0xc8243e), 0.05, 0.47, -0.06, {r: [-0.35, 0, -0.25]}); mesh(head, new THREE.TorusGeometry(0.31, 0.06, 10, 32), felt(0xfbf8f2), 0, 0.24, -0.02, {r: [Math.PI / 2 - 0.15, 0, 0]}); mesh(head, new THREE.SphereGeometry(0.075, 12, 10), felt(0xfbf8f2), 0.2, 0.68, -0.25); }
   const motion = createMotion({root, hips, chest, neck, head, arms, legs, eyes, brace: !!look.brace});
   root.userData.rig = {hips, chest, neck, head, arms, legs};
   return {object: root, motion};
@@ -204,5 +215,19 @@ export const LOOKS = {
   owen: {name: 'Owen', hair: 'cap', headphones: true, sleeves: 'long', trousers: true, glasses: 0x2a2d3c, capColor: 0x2f3a5c, colors: {tee: 0x8a6440, teeDark: 0x6e4f33, denim: 0x3d4a5c, red: 0xc98a52, redDark: 0xa86d3c, skin: 0xe8c09a, skinShade: 0xd6a983, blush: 0xf0a08a}},
   celia: {name: 'Celia', hair: 'bob', blazer: true, lanyard: true, sleeves: 'long', trousers: true, colors: {tee: 0x8f2f45, teeDark: 0x6e2234, denim: 0x2a2d3c, red: 0xd9b56a, redDark: 0xb8944e, skin: 0xe2b48f, skinShade: 0xcf9f7a, blush: 0xe89a8a, slipper: 0x2a2d3c}},
   attendant: {name: 'Attendant', hair: 'cap', bowtie: 0xffd46c, sleeves: 'long', trousers: true, capColor: 0x8f2f45, colors: {tee: 0x8f2f45, teeDark: 0x6e2234, denim: 0x2a2d3c, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0x8d5a3c, skinShade: 0x7a4b31, blush: 0xa86a52}},
+  // Case 005 — the town hall's Secret Santa exchange.
+  santa: {name: 'Santa (Walt)', hair: 'slick', beard: true, santaHat: true, belt: true, fur: true, sleeves: 'long', trousers: true, colors: {tee: 0xc8243e, teeDark: 0xa01c32, denim: 0xc8243e, red: 0xe8e4dc, redDark: 0xd8d2c8, skin: 0xe8c09a, skinShade: 0xd6a983, blush: 0xf0a08a, slipper: 0x1a1a1d}},
+  hana: {name: 'Hana', hair: 'bob', sleeves: 'long', trousers: true, scarf: 0xc8243e, colors: {tee: 0x3f9752, teeDark: 0x2f7c4b, denim: 0x3b3150, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0xd9a77e, skinShade: 0xc8946c, blush: 0xe89a8a, slipper: 0x5a3326}},
+  adrian: {name: 'Adrian', hair: 'slick', sleeves: 'long', trousers: true, scarf: 0x2f3a5c, colors: {tee: 0x6f7a8c, teeDark: 0x5b6478, denim: 0x2a2d3c, red: 0x6a4a36, redDark: 0x4a3226, skin: 0xe6bd98, skinShade: 0xd4a983, blush: 0xe8a08e, slipper: 0x2a1f1c}},
+  nora: {name: 'Nora', hair: 'pony', sleeves: 'long', trousers: true, scarf: 0xc8243e, colors: {tee: 0xf2e6d3, teeDark: 0xe0d0b8, denim: 0x5a7fb0, red: 0x6a4a36, redDark: 0x4a3226, skin: 0xe6bd98, skinShade: 0xd4a983, blush: 0xf0a08a}},
+  coatcheck: {name: 'Coat check', hair: 'cap', santaHat: true, bowtie: 0xc8243e, sleeves: 'long', trousers: true, capColor: 0x2f7c4b, colors: {tee: 0x2f7c4b, teeDark: 0x225f3a, denim: 0x2a2d3c, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0x8d5a3c, skinShade: 0x7a4b31, blush: 0xa86a52}},
+  // Case 006 — fan night at the Orpheum. Doom-inspired fan costumes (green cloak, grey mask), not the film's.
+  performerA: {name: 'Cal (performer)', hair: 'slick', cape: 0x2f6b3a, plates: true, sleeves: 'long', trousers: true, colors: {tee: 0x3b4048, teeDark: 0x2c3036, denim: 0x2c3036, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0xb7835c, skinShade: 0xa06f4b, blush: 0xc4826a, slipper: 0x1a1a1d}},
+  performerB: {name: 'Jonah (performer)', hair: 'short', sweatband: false, cape: 0x2f6b3a, patch: true, sleeves: 'long', trousers: true, colors: {tee: 0x3b4048, teeDark: 0x2c3036, denim: 0x2c3036, red: 0xc98a52, redDark: 0xa86d3c, skin: 0xe8c09a, skinShade: 0xd6a983, blush: 0xf0a08a, slipper: 0x1a1a1d}},
+  masked: {name: 'Masked visitor', hair: 'none', hood: 0x2f6b3a, mask: true, eyeGlow: 0x9fd8ff, cape: 0x2f6b3a, fastener: true, sleeves: 'long', trousers: true, colors: {tee: 0x3b4048, teeDark: 0x2c3036, denim: 0x2c3036, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0xe6bd98, skinShade: 0xd4a983, blush: 0xe8a08e, slipper: 0x1a1a1d}},
+  techLeon: {name: 'Leon Mercer', hair: 'cap', capColor: 0x2a2d3c, lanyard: true, sleeves: 'long', trousers: true, glasses: 0x2a2d3c, colors: {tee: 0x3d4a5c, teeDark: 0x2f3a48, denim: 0x2a2d3c, red: 0x6a4a36, redDark: 0x4a3226, skin: 0xe6bd98, skinShade: 0xd4a983, blush: 0xe8a08e, slipper: 0x2a1f1c}},
+  techUnmasked: {name: 'Leon (unmasked)', hair: 'slick', cape: 0x2f6b3a, fastener: true, sleeves: 'long', trousers: true, colors: {tee: 0x3b4048, teeDark: 0x2c3036, denim: 0x2c3036, red: 0x6a4a36, redDark: 0x4a3226, skin: 0xe6bd98, skinShade: 0xd4a983, blush: 0xe8a08e, slipper: 0x1a1a1d}},
+  dana: {name: 'Dana Holt', hair: 'bob', blazer: true, lanyard: true, sleeves: 'long', trousers: true, colors: {tee: 0x2f7f7a, teeDark: 0x225f5c, denim: 0x2a2d3c, red: 0x1c1416, redDark: 0x110c0d, skin: 0x8d5a3c, skinShade: 0x7a4b31, blush: 0xa86a52, slipper: 0x2a2d3c}},
+  manager: {name: 'Mr Okafor', hair: 'slick', blazer: true, bowtie: 0xffd46c, sleeves: 'long', trousers: true, colors: {tee: 0x8f2f45, teeDark: 0x6e2234, denim: 0x2a2d3c, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0x7a4b31, skinShade: 0x6a4029, blush: 0x9a5a44, slipper: 0x1a1a1d}},
   nadia: {name: 'Nadia', hair: 'pony', lanyard: true, sleeves: true, colors: {tee: 0xffd46c, teeDark: 0xe8b84a, denim: 0x5a7fb0, red: 0xe0813a, redDark: 0xb85e2a, skin: 0xe8c09a, skinShade: 0xd6a983, blush: 0xf0a08a}},
 };

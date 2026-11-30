@@ -58,6 +58,13 @@
         "label": "Post current case playtest",
         "description": "Post the newest case for playtesting without changing the daily schedule",
         "endpoint": "/internal/create-case"
+      },
+      {
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "label": "Crown detectives now",
+        "description": "Award Detective of the Day/Week/Month/Year for periods that have ended, and update their flair",
+        "endpoint": "/internal/menu/crown-detectives"
       }
     ]
   },

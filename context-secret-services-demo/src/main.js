@@ -5,7 +5,7 @@ import {createChiefGuide} from './chief-briefing.js';
 import {createCrateProgress, containerIds, CRATE_CLICKS, useContainers} from './crate-progress.js';
 import {createGamePanels} from './game-panels.js';
 import {createTitleScreen} from './title-screen.js';
-import {startSoundtrack} from './soundtrack.js';
+import {startSoundtrack, setSoundtrack} from './soundtrack.js';
 import {createCaseCinematic} from './case-cinematic.js';
 import {createPhotoLoader} from './photo-loader.js';
 import './style.css';
@@ -21,7 +21,7 @@ import {objects, distanceToObject, useObjects} from './exploration.js';
 import {useMovementLayout} from './movement.js';
 import {loadCase, markCaseBroken} from './cases/index.js';
 import {DEFAULT_CASE, pad3} from './cases/catalog.js';
-import {getCase, startCase, submitSolve, getLeaderboard, subscribe} from './api.js';
+import {getCase, startCase, submitSolve, getLeaderboard, getDetectives, subscribe} from './api.js';
 import {BOARD_LABELS, grade as gradeFor, formatTime} from './progress-core.js';
 import {createHud, flyCard} from './hud/hud.js';
 import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard, createRiddleCard, createTheoryBoard, createResultCard, createLeaderboardCard, useArtwork, useBeats} from './hud/screens.js';
@@ -34,6 +34,7 @@ const info = await getCase().catch(() => ({caseId: DEFAULT_CASE, streak: {curren
 setCommunityCase(info.caseId, Boolean(info.solved));
 const caseDef = await loadCase(info.caseId);
 const story = caseDef.story, {clues, theories} = story, caseRiddle = story.riddle;
+setSoundtrack(caseDef.music); // per-case background music (default: Evidence of Rain)
 const {canReconstruct, evaluateTheory} = caseLogic(story);
 useObjects(caseDef.objects); useContainers(caseDef.layout.CONTAINERS); useMovementLayout(caseDef.layout); useArtwork(story.artwork); useBeats(caseDef.beats, {get world() { return world; }, get found() { return found; }});
 const caseLabel = `Case ${pad3(story.number)} · ${story.title}`;
@@ -74,9 +75,9 @@ const caseFile = createCaseFile({clues, label: caseLabel.toUpperCase(), reduced,
 const afterTheory = () => caseDef.reconstruct ? caseDef.reconstruct({clues, found, reduced, onWrong: () => stats.wrong++}).then(ok => { if (ok) solved(); }) : solved();
 const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => stats.wrong++, onSolved: afterTheory});
 const loadBoard = board => getLeaderboard(info.caseId, board);
-const leaderboardCard = createLeaderboardCard({reduced, label: caseLabel, load: loadBoard, labels: BOARD_LABELS});
+const leaderboardCard = createLeaderboardCard({reduced, label: caseLabel, load: loadBoard, labels: BOARD_LABELS, loadDetectives: getDetectives});
 const resultCard = createResultCard({
-  reduced, story, label: caseLabel, loadBoard, labels: BOARD_LABELS,
+  reduced, story, label: caseLabel, loadBoard, labels: BOARD_LABELS, onStandings: () => leaderboardCard.open('dotd'),
   onShare: caption => previewReport(caption, story.number),
   onDiscuss: openDiscussion,
   onGallery: showInvestigations,
@@ -124,7 +125,7 @@ async function solved() {
   const g = gradeFor(r);
   resultCard.show({
     photo: world.snapshot('photo', 930, 600), full: world.snapshot('overview', 960, 620), grade: g,
-    streak: server.streak || info.streak, ranks: server.ranks, ranked: server.ranked, reason: server.reason,
+    streak: server.streak || info.streak, ranks: server.ranks, ranked: server.ranked, reason: server.reason, detective: server.detective,
     stats: [
       {icon: 'clock', value: formatTime(r.timeMs), label: 'Time to solve'},
       {icon: 'folder', value: `${found.size}/${clues.length}`, label: 'Evidence filed'},
@@ -225,7 +226,7 @@ try {
   });
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
   world.env?.setToast?.(toast);
-  world.ready.then(() => { try { caseDef.onReady?.({world}); } catch (e) { console.error(e); } });
+  world.ready.then(() => { try { caseDef.onReady?.({world, found}); } catch (e) { console.error(e); } });
   world.ready.then(() => { assetsReady = true; introSnapshot(); }).catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
 } catch (error) {
   console.error(error);

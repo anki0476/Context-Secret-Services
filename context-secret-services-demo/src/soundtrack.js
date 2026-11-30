@@ -14,6 +14,9 @@ export function startSoundtrack(){toggle.hidden=false;sync();
 if(import.meta.env?.DEV&&localStorage.getItem('css:devMusic')!=='1')return;
 track.play().then(sync).catch(()=>{sync();const retry=()=>{window.removeEventListener('pointerdown',retry,true);window.removeEventListener('keydown',retry,true);if(track.paused&&!track.muted)track.play().then(sync).catch(sync);};window.addEventListener('pointerdown',retry,true);window.addEventListener('keydown',retry,true);});}
 
+// A case may bring its own track (e.g. Case 5's Christmas music); call before startSoundtrack().
+export function setSoundtrack(src){if(!src)return;const url=new URL(src,location.href).href;if(track.src===url)return;const was=!track.paused;track.src=src;track.load();if(was)track.play().then(sync).catch(sync);}
+
 export function setMusicVolume(value){track.volume=Math.max(0,Math.min(1,value));track.muted=value===0;sync();}
 export function getMusicVolume(){return track.muted?0:track.volume;}
 

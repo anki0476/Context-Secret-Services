@@ -30,14 +30,14 @@ const riddle={
 };
 
 const chiefBeats = [
-  {topic:'The photograph', text:'Detective, the CEO is back—one week after being fired. In this photograph, he’s standing beside a party cake that says “GOOD RIDDANCE.” Quite the welcome.'},
-  {topic:'The accusation', text:'The headline makes it look as though his staff are insulting him at his own welcome-back party. That cropped photograph is now a joke about the world’s least enthusiastic reunion.'},
-  {topic:'The reaction', text:'Our fictional feed is having a field day: “Rehired the boss. Forgot to rehire the enthusiasm.” And: “That cake is saying what the staff are thinking.” These are invented reactions for this case, not real posts or news.'},
-  {topic:'Your assignment', text:'Why is a farewell message at a return celebration? Find out when the cake was ordered, what changed, and what the photograph left outside its frame. Bring me evidence before you bring me a verdict.'},
-  {topic:'Look around', text:'Walk with the joystick, WASD, or the arrow keys. Get close to an object, then choose Inspect—or press E. Some objects hold evidence; others don’t. Crates need several taps to open.'},
-  {topic:'A different perspective', text:'Use Cat POV—or V—to see through your own eyes. Drag the scene or use I, J, K, and L to look around. Press V again for the overhead view. You can revisit the original photograph at any time.'},
-  {topic:'Your tools', text:'Open Detective Tools—or press T. The detective lens gives you a one-second glimpse of clue regions. If you’re stuck, ask for a riddle. The complete written case briefing is in there too.'},
-  {topic:'Build your case', text:'File the evidence you find. Open your case folder to review it, then Connect the clues when you have enough. The picture is only the beginning, Detective. Let’s find what’s missing.'}
+  {topic: "What happened", text: "Detective, the CEO of Quay House was fired last week. This afternoon the board rehired him, and his staff threw a welcome-back reception for him up here on the roof terrace. Someone photographed him standing beside the party cake. The icing says “GOOD RIDDANCE.”"},
+  {topic: "The photograph", text: "That picture is everywhere now. The headline says he was fired for preferring “Chinese” models, rehired, and then insulted by his own team at his own party. Our fictional feed loves it: “Rehired the boss. Forgot to rehire the enthusiasm.” Those are invented reactions for this case, not real posts or news."},
+  {topic: "Why it doesn’t add up", text: "Think about it. Nobody throws a welcome-back party to insult the guest of honour, and he was only rehired today. A cake like that takes days to order. So when was it ordered, and for which occasion? The photograph is tightly cropped. Whatever explains it is probably just outside the frame."},
+  {topic: "First: don’t touch the cake", text: "The cake itself is already in the photograph. Looking at it again won’t tell you anything new. What you need is the paper trail around it: who ordered it, when, and what was meant to arrive with it."},
+  {topic: "What to find out", text: "Three questions. One: when was the cake ordered, and for what? Two: what changed between then and today? Three: was anything meant to be on that cake that isn’t? Answer those and the insult either holds up or falls apart."},
+  {topic: "Where to look", text: "Start with the catering trolley by the dessert table; caterers keep their paperwork close. Someone left a work phone lying around with the office chat open. Check the pastry delivery box and the cold-storage cooler too: they say when things arrived and how long they waited. And step back from the table: the photographer never showed the rest of the terrace."},
+  {topic: "How to move", text: "Walk with the joystick, WASD, the arrow keys, or tap the floor. Get close to something and choose Inspect, or press E. Not everything holds evidence, and the supply crates need several taps to open. Press V for Cat view to look through your own eyes, and use the Photo button to step back inside the picture everyone saw."},
+  {topic: "Tools and the finish", text: "Press T for Tools: the lens briefly shows where evidence hides, there’s a riddle if you’re stuck, and the written briefing is in there too. File what you find, then press Connect the clues and choose the explanation your evidence actually supports. Evidence first, Detective. Verdict second."},
 ];
 
 export default {

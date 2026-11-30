@@ -123,3 +123,7 @@ body.direct-launch #intro.news-intro{visibility:hidden}
 .news-extras figure { margin: 0; position: relative; }
 .news-extras img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 6px; border: 1.5px solid #8b6440; filter: saturate(.9) contrast(.96); }
 .news-extras figcaption { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; background: #1f1a24d9; color: #fff4e4; font: 700 clamp(7px, 1.1vw, 9px)/1.3 "Jost Variable", sans-serif; letter-spacing: .12em; border-radius: 3px; }
+
+/* Long trend badges: let the kicker wrap under the badge instead of being cut off. */
+.news-breaking{flex-wrap:wrap;row-gap:4px}
+.news-kicker{white-space:normal;overflow:visible}

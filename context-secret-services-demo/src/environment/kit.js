@@ -155,8 +155,17 @@ function canopy(ctx, x, y, z, s = 1, seed = 0) {
   pts.forEach(([px, py, pz, r], i) => ctx.blob(0.55 * r * s, greens[(((i + seed) % 3) + 3) % 3], x + px * s, y + py * s, z + pz * s, {sy: 0.88, detail: 2}));
 }
 function shrub(ctx, x, y, z, s = 1, seed = 0) {
+  // Irregular clumps: size, lump count, squash and colour vary by seed, and some carry a few flowers,
+  // so a row of shrubs never reads as identical balls.
+  const h = n => { const v = Math.sin((seed + 1) * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
   const greens = [mat(COL.leaf2), mat(COL.leaf1), mat(COL.leaf3)];
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + seed; ctx.blob(0.26 * s, greens[(((i + seed) % 3) + 3) % 3], x + Math.cos(a) * 0.2 * s, y + (i % 2) * 0.08 * s, z + Math.sin(a) * 0.16 * s, {sy: 0.85}); }
+  const k = s * (0.8 + h(1) * 0.45), n = 3 + Math.floor(h(2) * 3), rot = h(3) * Math.PI * 2;
+  for (let i = 0; i < n; i++) {
+    const a = rot + i * (Math.PI * 2 / n) + h(10 + i) * 0.6, rr = (0.12 + h(20 + i) * 0.12) * k;
+    ctx.blob((0.2 + h(30 + i) * 0.1) * k, greens[Math.floor(h(40 + i) * 3)], x + Math.cos(a) * rr, y + h(50 + i) * 0.12 * k, z + Math.sin(a) * rr * 0.8, {sy: 0.7 + h(60 + i) * 0.25});
+  }
+  ctx.blob(0.2 * k, greens[seed % 3 < 0 ? 0 : seed % 3], x, y + 0.12 * k, z, {sy: 0.8});
+  if (h(4) > 0.6) { const fl = mat([0xff8fb1, 0xfff1a8, 0xffffff, 0xc9a4ff][Math.floor(h(5) * 4)]); for (let i = 0; i < 4; i++) { const a = h(70 + i) * Math.PI * 2; ctx.blob(0.045 * k, fl, x + Math.cos(a) * 0.2 * k, y + (0.15 + h(80 + i) * 0.1) * k, z + Math.sin(a) * 0.17 * k, {detail: 0}); } }
 }
 
 export {mat, glassMat, cached, rbox, cylG, blobG, coneG, torusG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub};

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HALL, COURT, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, cylG, blobG, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import {createCourtLoop} from './court-audio.js';
 
@@ -49,9 +50,7 @@ export function buildHussParty(scene, renderer) {
   W.box(lw + 0.4, 0.05, 2.0, m(C.concrete), 0, FLOOR_Y, 3.6, {r: 0.03});                         // pavement
   for (let x = -6.2; x < 6.4; x += 0.9) W.box(0.02, 0.055, 1.96, m(0xc9bfb2), x, FLOOR_Y + 0.003, 3.6);
   W.box(1.8, 0.1, 0.9, m(0xcfc4b6), 0.9, FLOOR_Y + 0.03, 2.85, {r: 0.03});                         // landing by the side entrance
-  W.box(40, 0.3, 1.0, m(C.concrete), 0, -0.15, LOT.maxZ + 0.85, {r: 0.05});
-  W.box(40, 0.2, 6, m(C.asphalt), 0, -0.45, LOT.maxZ + 4.4);
-  for (let x = -18; x < 19; x += 3) W.box(1.4, 0.02, 0.15, m(C.butter), x, -0.34, LOT.maxZ + 4.4);
+  street(W, {edge: LOT.maxZ + 0.3, pavement: 1.1, crossX: -3.0});
 
   // --- The court -------------------------------------------------------------------------------
   const cw = COURT.maxX - COURT.minX, cd = COURT.maxZ - COURT.minZ, ccx = (COURT.minX + COURT.maxX) / 2, ccz = (COURT.minZ + COURT.maxZ) / 2;
@@ -278,10 +277,11 @@ export function buildHussParty(scene, renderer) {
   for (const x of [-3.6, 4.6]) { W.cyl(0.05, 0.06, 4, dark, x, 2, LOT.maxZ + 1.3); W.box(0.5, 0.12, 0.25, glow(0xffe0a8, 1.6), x + 0.2, 4.0, LOT.maxZ + 1.3, {r: 0.04}); }
   point(0xffd9a0, 4, 7, 4.8, 3.6, LOT.maxZ + 1.0);
   // greenery along the hall front and east side, planters by the landing
-  for (let i = 0; i < 12; i++) { const x = 1.9 + i * 0.4; W.blob(0.22, m(i % 2 ? C.leaf1 : C.leaf2), x, FLOOR_Y + 0.2, 2.72, {sy: 0.7}); if (i % 2) W.blob(0.05, m(flags[i % 6]), x, FLOOR_Y + 0.38, 2.68, {detail: 1}); }
-  for (let i = 0; i < 9; i++) { const z = -4.6 + i * 0.8; W.blob(0.24, m(i % 2 ? C.leaf1 : C.leaf3), 6.35 + 0.4, FLOOR_Y + 0.22, z, {sy: 0.75}); }
+  W.box(4.86, 0.34, 0.5, m(C.coral), 4.03, FLOOR_Y + 0.17, 2.72, {r: 0.05}); W.box(4.94, 0.06, 0.58, m(C.trim), 4.03, FLOOR_Y + 0.36, 2.72, {r: 0.02}); W.box(4.74, 0.04, 0.38, m(0x5a3b28), 4.03, FLOOR_Y + 0.37, 2.72, {r: 0.01}); // planter trough
+  for (let i = 0; i < 9; i++) shrub(W, 1.95 + i * 0.52 + ((i * 37) % 7) * 0.02, FLOOR_Y + 0.36, 2.72, 0.72, i + 40);
+  for (let i = 0; i < 8; i++) shrub(W, 6.75, FLOOR_Y + 0.12, -4.5 + i * 0.9, 0.85, i + 60);
   for (const [x, z] of [[2.95, 2.75], [5.9, 3.0]]) { W.cyl(0.2, 0.15, 0.34, m(C.coral), x, FLOOR_Y + 0.17, z); shrub(W, x, FLOOR_Y + 0.45, z, 0.8, Math.round(x * 10)); }
-  for (let i = 0; i < 16; i++) shrub(W, -6.2 + (i * 0.8) % 12.4, FLOOR_Y + 0.12, 4.55 - (i % 3) * 0.05, 0.6, i);
+  for (const x of [-5.6, -1.6, 2.6, 5.6]) { W.cyl(0.32, 0.26, 0.42, m(C.coral), x, FLOOR_Y + 0.21, 4.35, {n: 18}); W.torus(0.31, 0.04, m(C.trim), x, FLOOR_Y + 0.42, 4.35, {rx: Math.PI / 2}); W.cyl(0.28, 0.28, 0.03, m(0x5a3b28), x, FLOOR_Y + 0.41, 4.35, {n: 16}); shrub(W, x, FLOOR_Y + 0.5, 4.35, 0.75, Math.round(x * 10)); }
 
   // --- Roof and full-height exterior walls -------------------------------------------------------
   // Always present. Only the detective stepping inside lifts the roof and sinks the upper walls.
@@ -303,12 +303,8 @@ export function buildHussParty(scene, renderer) {
   UB.flush(upperG);
   // flat roof: parapet, gravel, a skylight and a rooftop unit
   const y0 = FLOOR_Y + HALL.backWallH, o = 0.25, x0 = HALL.minX - o, x1 = HALL.maxX + o, z0 = HALL.minZ - o, z1 = HALL.maxZ + o, rcx = (x0 + x1) / 2, rcz = (z0 + z1) / 2;
-  RW.box(x1 - x0, 0.22, z1 - z0, own(C.trim), rcx, y0 + 0.11, rcz, {r: 0.05});
-  RW.box(x1 - x0 - 0.5, 0.06, z1 - z0 - 0.5, own(0x9a95a8), rcx, y0 + 0.24, rcz, {r: 0.03});
-  for (const [w, d, x, z] of [[x1 - x0, 0.2, rcx, z0 + 0.1], [x1 - x0, 0.2, rcx, z1 - 0.1], [0.2, z1 - z0, x0 + 0.1, rcz], [0.2, z1 - z0, x1 - 0.1, rcz]]) RW.box(w, 0.3, d, own(C.stucco), x, y0 + 0.35, z, {r: 0.04});
-  RW.box(x1 - x0 + 0.06, 0.08, 0.06, own(C.band), rcx, y0 + 0.48, z1 - 0.07, {r: 0.02}); RW.box(0.06, 0.08, z1 - z0 + 0.06, own(C.band), x1 - 0.07, y0 + 0.48, rcz, {r: 0.02});
+  const {fans: roofFans} = flatRoof(RW, {x0, x1, z0, z1, y0, own, wall: C.stucco, coping: C.trim, band: C.band, units: [[1.2, -3.6], [-3.6, -3.4]], vents: [[-1.0, -3.9], [5.6, -3.8]], hatch: [-4.8, 0.6], puddles: [[-2.0, 0.4, 0.4], [2.4, 1.6, 0.32]], liveParent: roofG});
   RW.box(1.4, 0.35, 1.0, own(0x9fd3e6, {roughness: 0.15}), 4.4, y0 + 0.4, -0.2, {r: 0.08}); RW.box(1.5, 0.08, 1.1, own(C.trim), 4.4, y0 + 0.58, -0.2, {r: 0.03}); // skylight
-  RW.box(1.0, 0.6, 0.8, own(0xc4ccd4), 1.2, y0 + 0.55, -3.6, {r: 0.06}); RW.cyl(0.28, 0.28, 0.06, own(0x6f7a8c), 1.2, y0 + 0.87, -3.6, {n: 18});
   const ivy = [own(C.leaf1), own(C.leaf2), own(C.leaf3)];
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
@@ -366,6 +362,7 @@ export function buildHussParty(scene, renderer) {
   }
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
+    if (!reduced) for (const f of roofFans) f.rotation.y += dt * 9;
     for (const a of Object.values(cast)) a.motion.update(dt, 0, {reducedMotion: reduced, look: ctx.state === 'investigate' ? ctx.player : null});
     if (ctx.player && !silenced) {
       const d = Math.hypot(ctx.player.x - speakerPos.x, ctx.player.z - speakerPos.z);
