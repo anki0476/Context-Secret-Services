@@ -34,11 +34,12 @@ export function createHud({root, reducedMotion, caseNumber = 1}) {
   const tag = el('div', 'kit-tag', `<div class="kit-tag-card"><button class="kit-tag-cycle prev" aria-label="Previous nearby object">${icons.arrowLeft}</button><span class="kit-tag-name"></span><button class="kit-tag-cycle next" aria-label="Next nearby object">${icons.arrowRight}</button></div><div class="kit-pips" aria-hidden="true"></div><button class="kit-pop kit-inspect"><span>Inspect</span><kbd>E</kbd></button>`);
   tag.hidden = true; root.append(tag);
   const pipBox = tag.querySelector('.kit-pips');
+  const sr = document.createElement('div'); sr.className = 'sr-only'; sr.setAttribute('aria-live', 'polite'); document.body.append(sr); let lastNear = '';
   const prompt = {
     el: tag,
     onInspect: null, onCycle: null,
-    place(name, x, y, cycle) { tag.hidden = false; tag.querySelector('.kit-tag-name').textContent = name; tag.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; tag.classList.toggle('can-cycle', cycle); },
-    hide() { tag.hidden = true; },
+    place(name, x, y, cycle) { if (name !== lastNear) { lastNear = name; sr.textContent = `Nearby: ${name}. Press E to inspect${cycle ? ', Q or R for the next thing nearby' : ''}.`; } tag.hidden = false; tag.querySelector('.kit-tag-name').textContent = name; tag.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; tag.classList.toggle('can-cycle', cycle); },
+    hide() { tag.hidden = true; lastNear = ''; },
     pips(progress, total) {
       if (!progress) { pipBox.hidden = true; return; }
       pipBox.hidden = false;

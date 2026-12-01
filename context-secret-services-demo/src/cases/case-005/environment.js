@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from '../../environment/kit.js';
+import * as Props from '../../environment/props.js';
 import {street as buildStreet, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 
@@ -147,7 +148,7 @@ export function buildSantaHall(scene, renderer) {
   live(PG, rbox(0.22, 0.04, 0.16, 0.01), m(C.evergreen), 0, 0.2, 0); // the book inside
   const parcelLid = group(PG, 0, 0.24, -0.13); live(parcelLid, rbox(0.36, 0.05, 0.28, 0.02), m(C.blue), 0, 0.02, 0.13); live(parcelLid, new THREE.BoxGeometry(0.37, 0.055, 0.04), m(C.white), 0, 0.02, 0.13); live(parcelLid, rbox(0.12, 0.06, 0.12, 0.02), m(C.white), 0, 0.06, 0.13, {ry: 0.7});
   // chairs around the table
-  const chair = (x, z, ry) => { const c = W.at(x, FLOOR_Y, z, ry); c.box(0.44, 0.07, 0.44, m(0xe8dcc6), 0, 0.46, 0, {r: 0.04}); c.box(0.44, 0.55, 0.07, m(0xe8dcc6), 0, 0.78, -0.2, {r: 0.04}); for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) c.box(0.05, 0.44, 0.05, woodDark, a, 0.22, b); };
+  const chair = (x, z, ry) => Props.diningChair(W.at(x, FLOOR_Y, z, ry), {color: 0xb98a55, seat: 0xe8dcc6});
   chair(T.x - 0.75, T.z - 0.75, 0.0); chair(T.x + 0.6, T.z + 0.8, Math.PI); chair(T.x - 0.5, T.z + 0.8, Math.PI); chair(T.x + 1.25, T.z, -Math.PI / 2);
   point(0xffd09a, 3.5, 6, T.x, FLOOR_Y + 2.6, T.z);
 

@@ -13,6 +13,7 @@ import {createHostCEO} from './characters/host-ceo.js';
 import {createClueBeacons,createWalkMarker} from './environment/clue-beacons.js';
 import {findPath} from './pathfinding.js';
 import {createAmbient} from './environment/ambient.js';
+import {sfx} from './sfx.js';
 
 const C={stone:0x737ac3,tile:0xe9d5f2,wall:0xbfc6f5,teal:0x108d9c,dark:0x254b54,wood:0xa97350,cream:0xffe8b5,pink:0xf297a1,green:0x329b52,lightgreen:0x99d946,gold:0xe6b66b};
 export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onViewChange,reducedMotion=()=>false}){
@@ -31,7 +32,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  function textPlane(text,w,h,{bg='#fce6bc',fg='#365b58',size=60,font='bold',border=false}={},parent=scene){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);if(border){ctx.strokeStyle=fg;ctx.lineWidth=5;ctx.strokeRect(20,20,c.width-40,c.height-40);}ctx.fillStyle=fg;ctx.font=`${font} ${size}px Georgia`;ctx.textAlign='center';ctx.textBaseline='middle';const lines=text.split('\n');lines.forEach((l,i)=>ctx.fillText(l,512,c.height/2+(i-(lines.length-1)/2)*size*1.3,940));const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:texture,roughness:.85,side:THREE.DoubleSide}),parent);return m;}
 
  // The active case builds its own diorama (see src/cases/<case>/environment.js).
- const {PLACES,DETECTIVE_START,CLUE_TARGETS,CAMERAS}=caseDef.layout;const CHARACTER_SCALE=caseDef.layout.CHARACTER_SCALE??1;const env=caseDef.buildEnvironment(scene,renderer);const ambient=caseDef.ambient?createAmbient(scene,caseDef.ambient):null;
+ const {PLACES,DETECTIVE_START,CLUE_TARGETS,CAMERAS}=caseDef.layout;const CHARACTER_SCALE=caseDef.layout.CHARACTER_SCALE??1;const env=caseDef.buildEnvironment(scene,renderer);const ambient=caseDef.ambient?createAmbient(scene,caseDef.ambient):null;let inBuilding=null;
  // Stylized, deliberately non-photoreal characters with readable silhouettes.
  function person(x,z,kind){const g=group(x,.08,z);const detective=kind==='detective',skin=detective?0xbc815c:0xe5b593,coat=detective?0x214f59:0x27363b;
   for(const s of [-1,1]){box(.24,.65,.28,0x384652,s*.19,.5,0,g,.06);box(.32,.2,.49,detective?0xf0d6ae:0x28383d,s*.19,.17,.1,g,.07);}
@@ -123,7 +124,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  hostMotion?.update(dt,0,{reducedMotion:reducedMotion(),look:state==='investigate'?detective.position:null});
  if(!riggedDetective&&walking){stride+=dt*10;detective.position.y=.08+(reducedMotion()?0:Math.abs(Math.sin(stride))*.035);movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i]+(reducedMotion()?0:Math.sin(stride)*(i%2?1:-1)*.22);});}
  else{detective.position.y=.08;movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i];});}
- env.update(t,reducedMotion(),{player:detective.position,state});ambient?.update(t,dt,reducedMotion());updateContainers(dt);
+ env.update(t,reducedMotion(),{player:detective.position,state});ambient?.update(t,dt,reducedMotion());{const B=caseDef.layout.HALL||caseDef.layout.HOUSE;if(B&&state==='investigate'){const p=detective.position,inB=p.x>B.minX&&p.x<B.maxX&&p.z>B.minZ&&p.z<B.maxZ;if(inBuilding!==null&&inB!==inBuilding)sfx.door(inB);inBuilding=inB;}}updateContainers(dt);
  pov.update(dt);
  beacons.update(performance.now(),state==='investigate'&&!paused);walkMarker.update(performance.now());renderer.render(scene,camera);if(!ready){ready=true;onReady?.();}}
  detective.visible=false;tick();

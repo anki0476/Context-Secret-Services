@@ -122,7 +122,7 @@ const chiefBeats = [
   {topic: 'The puzzle', text: 'Both performers have alibis. Dana swears she escorted the other one. There were supposed to be two masks. There were three people wearing them. Neither actor is here, Detective. Somebody is using the theory.'},
   {topic: 'What to establish', text: 'Three things. One: prove there really was a third masked person. Two: work out why everyone believed it was a celebrity, and what the costume was really made of. Three: identify who carried the case, and where it went.'},
   {topic: 'Where to look', text: 'The lobby: Dana’s laptop and the CCTV monitor at the ticket desk. The stage: the rehearsal camera. The dressing room: the costumes and the mannequin by the mirror. The booth and its AV cupboard. The corridor’s service hatch, and the loading bay behind it. Talk to people as you go.'},
-  {topic: 'How to move', text: 'Walk with the joystick, WASD, the arrow keys, or tap the floor. Inspect things, or press E. Some evidence wants testing: scrub recordings, change a light, line up a torn edge. Lockers take a few tries.'},
+  {topic: 'How to move', text: 'Walk with the joystick, WASD, the arrow keys, or tap the floor. Inspect things, or press E. Some evidence wants testing: scrub recordings, change a light, line up a torn edge. Lockers take a few tries. Press H any time for the full list of controls.'},
   {topic: 'Tools and the finish', text: 'T for Tools: the lens, a riddle, hints one at a time. When you have enough, connect the clues: choose what happened, prove each claim, and put the evening in order. Everyone wants to identify the actor, Detective. We need to identify the person carrying the case.'},
 ];
 

@@ -48,6 +48,7 @@ export function audio(box) {
     <button class="kit-pop beat-play" type="button">▶ Play the speaker</button>
     ${row(1)}${row(2)}
     <p class="beat-legend"><i class="beat-pip beat-ball"></i>ball <i class="beat-pip beat-huss"></i>HUSSS <i class="beat-pip beat-scooter"></i>scooter <i class="beat-pip beat-scrape"></i>scrape</p>
+    <p class="beat-caption" aria-live="off"><span class="sr-only">Captions: </span><b class="beat-cc">[captions appear here]</b></p>
     <p class="beat-result" role="status">Two repetitions of the same 4-second clip. Compare them.</p></div>`;
   const btn = box.querySelector('.beat-play'), heads = box.querySelectorAll('.beat-head'), status = box.querySelector('.beat-result');
   let ctx = null, raf = 0, start = 0;
@@ -77,6 +78,7 @@ export function audio(box) {
       const rep = s < 0 ? 0 : Math.floor(s / REP), local = s - rep * REP;
       heads.forEach((h, i) => { h.style.opacity = i === rep ? 1 : 0.15; h.style.left = `${Math.max(0, local / REP) * 100}%`; });
       box.querySelectorAll('.beat-row').forEach((r, ri) => r.querySelectorAll('.beat-pip').forEach(p => { const e = EVENTS[+p.dataset.i]; p.classList.toggle('on', ri === rep && local >= e.t && local < e.t + 0.3); }));
+      { const cur = EVENTS.filter(e => local >= e.t && local < e.t + 0.35).map(e => e.label); const cc = box.querySelector('.beat-cc'); const txt = cur.length ? `[${cur.join(' · ')}] · Rep ${rep + 1}` : `[…] · Rep ${rep + 1}`; if (cc && cc.textContent !== txt) cc.textContent = txt; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

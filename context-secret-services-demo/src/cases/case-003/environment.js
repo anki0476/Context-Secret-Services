@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HALL, COURT, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, cylG, blobG, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import {createCourtLoop} from './court-audio.js';
@@ -204,17 +205,17 @@ export function buildHussParty(scene, renderer) {
 
   // --- Office -----------------------------------------------------------------------------------------
   const D = P.desk, dk = W.at(D.x, FLOOR_Y, D.z);
-  dk.box(1.6, 0.08, 0.75, wood, 0, 0.78, 0, {r: 0.03}); for (const s of [-1, 1]) dk.box(0.5, 0.74, 0.7, woodDark, s * 0.52, 0.37, 0, {r: 0.03});
+  Props.officeDesk(dk, {w: 1.6, d: 0.75, h: 0.82, pedestal: 'right'});
   dk.box(0.5, 0.004, 0.36, m(0xe8cfa6), 0.25, 0.825, 0.05);                         // the bare patch where the collection sat
   for (let k = 0; k < 3; k++) dk.box(0.3, 0.04 + k * 0.03, 0.22, m(0xfff8ec), -0.5 + k * 0.05, 0.84 + k * 0.03, -0.1 + k * 0.02, {r: 0.01});
   dk.cyl(0.08, 0.1, 0.04, dark, -0.15, 0.84, -0.22, {n: 12}); dk.rod([-0.15, 0.86, -0.22], [-0.05, 1.2, -0.2], 0.015, dark); dk.cone(0.14, 0.16, glow(0xffd28a, 1.6), -0.02, 1.2, -0.18, {n: 14});
   point(0xffc070, 3.0, 5, D.x - 0.1, FLOOR_Y + 1.5, D.z + 0.2);
-  const ch = W.at(P.officeChair.x, FLOOR_Y, P.officeChair.z, 0.3); ch.box(0.5, 0.08, 0.5, m(0x4a4f5c), 0, 0.5, 0, {r: 0.04}); ch.box(0.5, 0.55, 0.08, m(0x4a4f5c), 0, 0.82, 0.24, {r: 0.04}); ch.cyl(0.04, 0.04, 0.45, dark, 0, 0.25, 0);
+  Props.officeChair(W.at(P.officeChair.x, FLOOR_Y, P.officeChair.z, 0.3 + Math.PI));
   W.box(0.9, 0.7, 0.05, m(0xb98a55), P.cork.x, FLOOR_Y + 1.9, HALL.minZ + 0.13, {r: 0.03});
   for (let k = 0; k < 6; k++) W.box(0.18, 0.2, 0.02, m([0xfff3de, 0xff9fcb, 0xffd46c][k % 3]), P.cork.x - 0.3 + (k % 3) * 0.3, FLOOR_Y + 1.78 + Math.floor(k / 3) * 0.26, HALL.minZ + 0.165, {rz: (k - 2.5) * 0.06, r: 0.005});
   W.box(1.4, 1.0, 0.08, m(C.trim), 5.7, FLOOR_Y + 2.1, HALL.minZ + 0.12, {r: 0.03}); W.box(1.2, 0.8, 0.05, mat(0x9fd3e6, {roughness: 0.15}), 5.7, FLOOR_Y + 2.1, HALL.minZ + 0.15);
   for (let k = 0; k < 7; k++) W.box(1.2, 0.04, 0.03, m(C.trim), 5.7, FLOOR_Y + 1.78 + k * 0.11, HALL.minZ + 0.18); // blinds
-  W.box(0.55, 1.3, 0.5, m(0x7d8a99), 6.25, FLOOR_Y + 0.65, -4.4, {r: 0.04}); for (let k = 0; k < 3; k++) W.box(0.4, 0.04, 0.02, metal, 6.25, FLOOR_Y + 0.35 + k * 0.4, -4.14);
+  Props.filingCabinet(W.at(6.25, FLOOR_Y, -4.4), {drawers: 4, w: 0.55, d: 0.5, color: 0x7d8a99});
   for (let k = 0; k < 4; k++) W.box(0.12, 0.3, 0.22, m([C.coral, C.band, C.butter, C.blue][k]), 6.08 + k * 0.12, FLOOR_Y + 1.45, -4.4, {r: 0.01});
 
   // --- Party hall -----------------------------------------------------------------------------------
@@ -243,7 +244,7 @@ export function buildHussParty(scene, renderer) {
   fc(5.0, 1.95, -0.2); fc(5.75, 1.95, 0.1, 0.9);
   const ftable = (x, z, ry) => { const t = W.at(x, FLOOR_Y, z, ry); t.box(1.1, 0.06, 0.6, white, 0, 0.72, 0, {r: 0.02}); for (const [a, b] of [[-0.48, -0.24], [0.48, -0.24], [-0.48, 0.24], [0.48, 0.24]]) t.rod([a, 0, b], [a * 0.95, 0.7, b * 0.95], 0.018, dark); return t; };
   const t1 = ftable(P.table1.x, P.table1.z, 0.1); t1.cyl(0.14, 0.14, 0.1, m(0xfff3de), -0.2, 0.8, 0.05, {n: 16}); t1.cyl(0.12, 0.12, 0.08, m(C.pink), -0.2, 0.89, 0.05, {n: 16}); for (let k = 0; k < 3; k++) t1.cyl(0.035, 0.03, 0.1, m(k % 2 ? 0xff9fcb : 0x7cc0d6), 0.2 + k * 0.1, 0.8, -0.1 + k * 0.05, {n: 8});
-  const chair = (x, z, ry, tip = 0) => { const c = W.at(x, FLOOR_Y, z, ry); c.box(0.38, 0.05, 0.38, m(0xb98a55), 0, 0.42, 0, {r: 0.02, rx: tip}); c.box(0.38, 0.4, 0.05, m(0xb98a55), 0, 0.65, -0.18, {r: 0.02, rx: tip}); for (const [a, b] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) c.rod([a, 0, b], [a, 0.42, b], 0.014, dark); };
+  const chair = (x, z, ry) => Props.diningChair(W.at(x, FLOOR_Y, z, ry), {color: 0xb98a55});
   for (const [x, z, ry] of [[3.45, -1.15, 1.4], [4.7, -0.95, -1.6], [5.05, 1.55, 2.4], [6.2, 1.7, -2.6], [3.15, -1.7, 0.6]]) chair(x, z, ry);
   for (const [x, z, c] of [[3.9, -0.1, 0xfff3de], [5.0, -1.7, C.pink], [3.3, 1.0, 0x7cc0d6], [4.8, 0.2, 0xffd46c]]) W.box(0.12, 0.005, 0.09, m(c), x, FLOOR_Y + 0.012, z, {ry: x * 3});
   // refreshments table by the foyer opening: drinks, cups, Nadia's phone

@@ -6,6 +6,7 @@ import {createCrateProgress, containerIds, CRATE_CLICKS, useContainers} from './
 import {createGamePanels} from './game-panels.js';
 import {createTitleScreen} from './title-screen.js';
 import {startSoundtrack, setSoundtrack} from './soundtrack.js';
+import {sfx, materialOf, installUiSounds} from './sfx.js';
 import {createCaseCinematic} from './case-cinematic.js';
 import {createPhotoLoader} from './photo-loader.js';
 import './style.css';
@@ -65,15 +66,16 @@ let lensReadyAt = 0;
 
 // ---------------------------------------------------------------- HUD + screens
 const hud = createHud({root: $('game-ui'), reducedMotion: reduced, caseNumber: story.number});
-const toast = hud.toast;
+const toast = (msg, tone) => { sfx.blip(tone === 'chief'); return hud.toast(msg, tone); };
+installUiSounds();
 const evidenceCard = createEvidenceCard(reduced);
 const emptyCard = createEmptyCard(reduced);
 const briefingCard = createBriefingCard(reduced, story.briefing, caseLabel);
 const riddleCard = createRiddleCard(caseRiddle, reduced, story.hints || [], () => { stats.riddle = true; hud.tools.mark('riddle', 'Hint'); });
 const caseFile = createCaseFile({clues, label: caseLabel.toUpperCase(), reduced, onConnect: () => theoryBoard.open(found)});
 // A case may add a step after choosing the explanation (prove each claim, order the events).
-const afterTheory = () => caseDef.reconstruct ? caseDef.reconstruct({clues, found, reduced, onWrong: () => stats.wrong++}).then(ok => { if (ok) solved(); }) : solved();
-const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => stats.wrong++, onSolved: afterTheory});
+const afterTheory = () => caseDef.reconstruct ? caseDef.reconstruct({clues, found, reduced, onWrong: () => { stats.wrong++; sfx.wrong(); }}).then(ok => { if (ok) solved(); }) : solved();
+const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => { stats.wrong++; sfx.wrong(); }, onSolved: afterTheory});
 const loadBoard = board => getLeaderboard(info.caseId, board);
 const leaderboardCard = createLeaderboardCard({reduced, label: caseLabel, load: loadBoard, labels: BOARD_LABELS, loadDetectives: getDetectives});
 const resultCard = createResultCard({
@@ -94,10 +96,11 @@ function closeAll() { document.querySelectorAll('dialog[open]').forEach(d => d.c
 async function inspectClue(id, fromWorld = true) {
   const clue = clues.find(c => c.id === id); if (!clue) return;
   const wasFiled = found.has(id);
+  if (!wasFiled) sfx.pickup();
   const choice = await evidenceCard.show(clue, wasFiled);
   if (choice !== 'file' || wasFiled) return;
   const from = evidenceCard.exhibitRect();
-  found.add(id);
+  found.add(id); sfx.file();
   await flyCard(from, hud.folder.rect(), clue.short, reduced());
   updateEvidence(); hud.folder.receive();
   toast(`${clue.short} filed in your case file`);
@@ -115,6 +118,7 @@ hud.connect.onclick = () => { if (canReconstruct(found)) theoryBoard.open(found)
 
 // ---------------------------------------------------------------- solving
 async function solved() {
+  sfx.solve();
   unlockCommunity();
   world.env?.silence?.();
   if (caseDef.epilogue) { try { await caseDef.epilogue({world, story, reduced}); } catch (e) { console.error(e); } }
@@ -192,7 +196,7 @@ let reveal;
 function setPhotoMode(on) {
   if (world.switchingView || on === photoMode) return;
   photoMode = on; document.body.classList.toggle('photo-mode', on); hud.setPhoto(on);
-  if (on) { hud.tools.close(); world.returnPhoto(); reveal.open(found); }
+  if (on) { hud.tools.close(); sfx.shutter(); world.returnPhoto(); reveal.open(found); }
   else { reveal.close(); world.resume(); }
 }
 hud.photo.onclick = () => setPhotoMode(!photoMode);
@@ -205,7 +209,7 @@ function restartGame() {
   if (photoMode) setPhotoMode(false);
   if (opened) { world.resetInvestigation(); chiefGuide.show(); }
 }
-const panels = createGamePanels({reducedMotion: reduced, onRestart: restartGame, onLaunch: async () => {
+const panels = createGamePanels({reducedMotion: reduced, onControls: () => showControls(), onRestart: restartGame, onLaunch: async () => {
   closeAll(); if (photoMode) setPhotoMode(false); world.resume(); titleScreen.show(); await titleScreen.ready(); chiefGuide.show();
 }});
 document.querySelector('.pause-kicker').innerHTML = `Case ${pad3(story.number)} <span aria-hidden="true">◆</span> ${story.title}`;
@@ -248,8 +252,9 @@ async function inspectNearby() {
   if (containerIds.has(item.id) && crateProgress.get(item.id).status !== 'open') {
     if (crateProgress.get(item.id).status === 'opening') return;
     const progress = crateProgress.click(item.id);
-    world.inspectObject(item); world.nudgeContainer(item.id); hud.prompt.bump();
+    world.inspectObject(item); world.nudgeContainer(item.id); hud.prompt.bump(); sfx.knock(materialOf(item.id));
     if (progress.status !== 'opening') return;
+    sfx.open(materialOf(item.id));
     const generation = crateGeneration, finished = await world.openContainer(item.id);
     if (generation !== crateGeneration || !finished) return;
     crateProgress.finish(item.id);
@@ -260,8 +265,8 @@ async function inspectNearby() {
   if (generation !== crateGeneration || !playable() || !world.nearby().some(o => o.id === item.id)) return;
   stats.inspected++;
   if (item.clue) inspectClue(item.clue);
-  else if (item.talk) emptyCard.show(item.name, item.talk(found), 'They say');
-  else emptyCard.show(item.name, item.note);
+  else if (item.talk) { sfx.blip(); emptyCard.show(item.name, item.talk(found), 'They say'); }
+  else { sfx.inspect(); emptyCard.show(item.name, item.note); }
 }
 hud.prompt.onInspect = inspectNearby;
 function togglePOV() { if (!playable()) return; world.cancelWalk(); if (world.togglePOV() && world.firstPerson) toast('Cat’s-eye view · drag to look around · V to switch back'); }
@@ -273,7 +278,23 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyV') { e.preventDefault(); togglePOV(); }
   if (e.code === 'KeyE') { e.preventDefault(); inspectNearby(); }
   if (e.code === 'KeyP') { e.preventDefault(); setPhotoMode(true); }
+  if (e.code === 'KeyQ' || e.code === 'BracketLeft') { e.preventDefault(); hud.prompt.onCycle?.(-1); }
+  if (e.code === 'KeyR' || e.code === 'BracketRight') { e.preventDefault(); hud.prompt.onCycle?.(1); }
+  if (e.code === 'KeyF') { e.preventDefault(); caseFile.open(); }
+  if (e.code === 'KeyC' && canReconstruct(found)) { e.preventDefault(); theoryBoard.open(found); }
+  if (e.code === 'KeyH' || e.key === '?') { e.preventDefault(); showControls(); }
 });
+// A card listing every control, reachable with H or ? (and from the pause menu).
+function showControls() {
+  let d = document.getElementById('controls-dialog');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'controls-dialog'; d.className = 'kit-dialog kit-paperdlg'; d.setAttribute('aria-labelledby', 'controls-heading');
+    const rows = [['Walk', 'W A S D or arrow keys · or tap / click the floor'], ['Inspect what’s nearby', 'E'], ['Next / previous thing nearby', 'R / Q  (or ] / [)'], ['Detective tools (lens, riddle, hints)', 'T'], ['Case file', 'F'], ['Connect the clues', 'C (when you have enough)'], ['Cat’s-eye view', 'V · then drag, or I J K L to look'], ['Back inside the photograph', 'P'], ['Pause, music and sound effects', 'Esc'], ['This list', 'H or ?']];
+    d.innerHTML = `<div class="kit-card kit-lb-card"><button class="kit-x" aria-label="Close controls">×</button><span class="kit-stamp">Field manual</span><h2 id="controls-heading">Controls</h2><dl class="kit-controls">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="kit-sub">Everything can also be done with the on-screen buttons. Reduce motion is in Settings.</p></div>`;
+    document.body.append(d); d.querySelector('.kit-x').onclick = () => d.close();
+  }
+  if (!d.open) d.showModal();
+}
 
 // Tap / click to walk, with route finding. A tap on an object walks next to it and selects it.
 {

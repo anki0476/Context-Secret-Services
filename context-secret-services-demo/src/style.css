@@ -29,3 +29,11 @@
 .game-logo{display:block;flex-shrink:0;width:160px;aspect-ratio:688/384;background-image:url('/branding/logo-sheet.png');background-size:200% 200%;background-repeat:no-repeat;border-radius:3px}.game-logo-light{background-position:0 0;mix-blend-mode:multiply}.game-logo-dark{background-position:0 100%}.topbar .game-logo{width:142px}.news-footer .game-logo{width:105px}.cinema-caption .game-logo{width:170px;margin-bottom:6px}@media(max-height:560px) and (orientation:landscape){.topbar .game-logo{width:88px}.cinema-caption .game-logo{width:112px}.news-footer .game-logo{width:70px}}@media(max-width:600px){.topbar .game-logo{width:112px}.news-footer .game-logo{width:80px}}
 
 .topbar .game-logo-transparent{background:none;object-fit:contain;aspect-ratio:1680/945;height:auto;border-radius:0}
+
+/* Accessibility: a clear focus ring for keyboard users, a screen-reader-only helper, the controls card */
+:where(button,[role="tab"],a[href],input,select,textarea,summary,.kit-chip,[tabindex]):focus-visible{outline:3px solid #ffb800;outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.kit-controls{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0;font:600 13.5px/1.35 var(--k-round,inherit);color:var(--k-ink,#6a4626)}
+.kit-controls dt{font-weight:700}
+.kit-controls dd{margin:0;color:var(--k-ink-2,#76563a)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important}}

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, BAY, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from '../../environment/kit.js';
+import * as Props from '../../environment/props.js';
 import {puddleGeo} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 
@@ -185,7 +186,7 @@ export function buildFanNight(scene, renderer) {
   // --- Loading bay: lockers, transit locker (a container), trolley, ramp, camera, awning ------------------
   W.box(2.4, 0.08, 1.0, m(0x3a4250), -3.4, FLOOR_Y + 2.7, -2.95, {r: 0.03, rx: 0.2}); // awning over the service door
   W.box(0.2, 0.12, 0.1, glow(0xfff0c0, 1.6), -2.55, FLOOR_Y + 2.45, -3.6, {r: 0.03}); point(0xfff0c0, 2.5, 5, -3.6, FLOOR_Y + 2.4, -3.4);
-  const LK = P.lockers; for (let k = 0; k < 3; k++) { W.box(0.32, 1.8, 0.45, m(0x8a96a8), LK.x - 0.34 + k * 0.34, FLOOR_Y + 0.9, LK.z, {r: 0.02}); W.box(0.04, 0.12, 0.02, dark, LK.x - 0.24 + k * 0.34, FLOOR_Y + 1.0, LK.z + 0.23); }
+  const LK = P.lockers; Props.lockerBank(W.at(LK.x, FLOOR_Y, LK.z), {n: 3, w: 0.34, h: 1.8, color: 0x8a96a8});
   const TL = P.locker; const lockG = group(root, TL.x, FLOOR_Y, TL.z);
   live(lockG, rbox(0.9, 0.7, 0.6, 0.04), m(0x9aa3b8), 0, 0.35, 0); live(lockG, new THREE.BoxGeometry(0.8, 0.02, 0.5), m(0x3a4250), 0, 0.69, 0);
   live(lockG, rbox(0.62, 0.22, 0.36, 0.03), m(C.green), 0, 0.6, 0); live(lockG, rbox(0.42, 0.14, 0.26, 0.02), m(0xc4ccd4), 0, 0.72, 0.02); // the cloak-wrapped silver case

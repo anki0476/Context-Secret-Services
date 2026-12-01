@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 
@@ -104,7 +105,7 @@ export function buildOrpheum(scene, renderer) {
   point(0xfff0d0, 2.2, 3, D.x, FLOOR_Y + 2.3, D.z);
   // burgundy sofa, ticket table, concession counter with popcorn machine
   const S0 = P.sofa, so = W.at(S0.x, FLOOR_Y, S0.z, Math.PI / 2);
-  so.box(1.6, 0.42, 0.7, m(C.burgundy), 0, 0.3, 0, {r: 0.12}); so.box(1.6, 0.55, 0.22, m(C.burgundyDark), 0, 0.65, -0.28, {r: 0.1}); for (const s of [-1, 1]) so.box(0.2, 0.5, 0.7, m(C.burgundyDark), s * 0.75, 0.45, 0, {r: 0.08});
+  Props.sofa(so, {w: 1.6, d: 0.7, color: C.burgundy, cushion: 0xa83a55, feet: 0x3a2618});
   const tk = W.at(P.ticket.x, FLOOR_Y, P.ticket.z); tk.box(1.0, 0.06, 0.5, m(C.burgundy), 0, 0.72, 0, {r: 0.02}); tk.box(1.04, 0.6, 0.02, m(C.burgundy), 0, 0.42, 0.25); for (const s of [-1, 1]) tk.rod([s * 0.42, 0, 0], [s * 0.42, 0.7, 0], 0.02, dark);
   const tsign = label('ADMISSION\nSUSPENDED', {w: 0.42, h: 0.24, bg: '#fff3de', fg: '#c8243e', size: 0.45, radius: 0.06}); tsign.position.set(P.ticket.x + 0.2, FLOOR_Y + 0.92, P.ticket.z); tsign.rotation.x = -0.3; root.add(tsign);
   const CC = P.concession, cc = W.at(CC.x, FLOOR_Y, CC.z);
@@ -166,7 +167,7 @@ export function buildOrpheum(scene, renderer) {
   W.box(1.6, 0.8, 0.06, mat(0xbfe9f2, {transparent: true, opacity: 0.35, roughness: 0.05}), 5.3, FLOOR_Y + 1.7, -2.2, {r: 0.02}); // window above the low wall
   W.box(1.7, 0.1, 0.24, m(C.trim), 5.3, FLOOR_Y + 2.15, -2.2, {r: 0.02});
   const PJ = P.projector, pj = W.at(PJ.x, FLOOR_Y, PJ.z); pj.box(0.5, 0.9, 0.5, dark, 0, 0.45, 0, {r: 0.04}); pj.box(0.6, 0.4, 0.4, m(0x4a4f5c), 0, 1.1, 0, {r: 0.05}); for (const z of [-0.25, 0.25]) pj.cyl(0.26, 0.26, 0.06, metal, 0, 1.55, z * 0.0 + (z < 0 ? -0.2 : 0.2), {rx: Math.PI / 2, n: 24});
-  const LT = P.laptop, lt = W.at(LT.x, FLOOR_Y, LT.z); lt.box(1.0, 0.06, 0.5, wood, 0, 0.75, 0, {r: 0.02}); for (const s of [-1, 1]) lt.box(0.06, 0.72, 0.46, woodDark, s * 0.45, 0.36, 0); lt.box(0.36, 0.02, 0.24, m(0x9aa3b8), 0, 0.79, 0.04, {r: 0.01}); lt.box(0.34, 0.22, 0.01, glow(0x8fa2ff, 1.0), 0, 0.92, -0.08, {rx: -0.25});
+  const LT = P.laptop, lt = W.at(LT.x, FLOOR_Y, LT.z); Props.officeDesk(lt, {w: 1.0, d: 0.5, h: 0.78, pedestal: 'left'}); Props.laptop(lt.at(0, 0.78, 0.04), {screen: 0x8fa2ff, intensity: 1.0});
   const MO = P.monitor, mo = W.at(MO.x, FLOOR_Y, MO.z); mo.box(0.4, 1.3, 0.9, dark, 0, 0.65, 0, {r: 0.03}); for (let k = 0; k < 4; k++) mo.box(0.02, 0.24, 0.34, glow([0x7dffb0, 0x8fa2ff, 0xffd46c, 0x8fa2ff][k], 0.9), -0.21, 0.8 + Math.floor(k / 2) * 0.32, -0.18 + (k % 2) * 0.38);
   for (let k = 0; k < 3; k++) W.cyl(0.2, 0.2, 0.05, metal, 4.55 + k * 0.4, FLOOR_Y + 2.3, HALL.minZ + 0.2, {rx: Math.PI / 2, n: 20}); // reels on a shelf
   W.box(1.4, 0.05, 0.25, wood, 5.0, FLOOR_Y + 2.05, HALL.minZ + 0.18);
@@ -177,11 +178,11 @@ export function buildOrpheum(scene, renderer) {
   W.box(2.1, 0.2, 0.18, dark, RL.x, FLOOR_Y + 2.6, HALL.minZ + 0.15, {r: 0.03});
   for (const x of [-4.4, -1.6]) W.box(1.3, 0.07, 0.07, glow(0xdff6ff, 2.0), x, FLOOR_Y + 3.0, HALL.minZ + 0.18, {r: 0.03});
   point(0xcbeaff, 3.5, 7, -3.0, FLOOR_Y + 2.7, -3.5);
-  const DK = P.desk, dk = W.at(DK.x, FLOOR_Y, DK.z); dk.box(DK.w, 0.06, DK.d, wood, 0, 0.76, 0, {r: 0.02}); for (const s of [-1, 1]) dk.box(0.06, 0.74, DK.d - 0.06, woodDark, s * (DK.w / 2 - 0.05), 0.37, 0);
+  const DK = P.desk, dk = W.at(DK.x, FLOOR_Y, DK.z); Props.officeDesk(dk, {w: DK.w, d: DK.d, h: 0.79, pedestal: 'right'});
   for (let k = 0; k < 3; k++) dk.box(0.26, 0.02 + k * 0.02, 0.2, m(0xfff8ec), -0.35 + k * 0.32, 0.8 + k * 0.01, 0, {r: 0.005, ry: k * 0.2});
   dk.box(0.24, 0.32, 0.02, m(0xb98a55), 0.4, 0.82, 0.05, {rx: -1.35, r: 0.01});
   W.box(0.9, 0.6, 0.04, m(0xb98a55), -5.3, FLOOR_Y + 1.85, HALL.minZ + 0.14, {r: 0.02}); for (let k = 0; k < 5; k++) W.box(0.16, 0.2, 0.02, m([0xfff3de, 0xffd46c, 0x9fd3e6][k % 3]), -5.6 + (k % 3) * 0.3, FLOOR_Y + 1.75 + Math.floor(k / 3) * 0.24, HALL.minZ + 0.17);
-  const chair = W.at(-5.3, FLOOR_Y, -3.55, 0.3); chair.box(0.45, 0.07, 0.45, m(0x4a4f5c), 0, 0.48, 0, {r: 0.04}); chair.box(0.45, 0.5, 0.07, m(0x4a4f5c), 0, 0.78, 0.22, {r: 0.04}); chair.cyl(0.04, 0.04, 0.44, dark, 0, 0.24, 0);
+  Props.officeChair(W.at(-5.3, FLOOR_Y, -3.55, 0.3 + Math.PI));
   const fcase = (x, z, ry, s = 1) => { const c = W.at(x, FLOOR_Y, z, ry, s); c.box(0.7, 0.55, 0.5, m(C.case), 0, 0.28, 0, {r: 0.05}); for (const sx of [-1, 1]) c.box(0.06, 0.55, 0.52, metal, sx * 0.33, 0.28, 0, {r: 0.02}); c.box(0.72, 0.05, 0.52, metal, 0, 0.52, 0, {r: 0.02}); };
   fcase(P.cases.x - 0.25, P.cases.z, 0.1); fcase(P.cases.x + 0.3, P.cases.z + 0.05, -0.1, 0.9); fcase(P.cases.x, P.cases.z, 0.05, 0.8); // a small stack
   for (const [x, z] of [[-1.7, -3.0], [0.2, -3.2]]) W.box(0.9, 0.05, 0.35, m(C.gold), x, FLOOR_Y + 0.025, z, {r: 0.02, ry: 0.2}); // cable ramps

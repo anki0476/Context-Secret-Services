@@ -53,3 +53,6 @@
 .beat-rub .beat-canvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; border: 2px solid var(--k-line, #8b6440); background: #fffaf0; touch-action: none; cursor: crosshair; display: block; }
 
 .beat-slider { width: 100%; accent-color: #e8805f; }
+
+/* live captions under the court recording */
+.beat-caption{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#1f1a24;color:#fff6e2;font:700 13px/1.3 monospace;text-align:center;min-height:1.3em}

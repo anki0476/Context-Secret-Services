@@ -86,10 +86,10 @@ function gravelTex(snow) {
  * @param o.units [[x, z], ...] AC units; o.vents [[x, z]] vent stacks; o.hatch [x, z] roof hatch; o.skip [[x0,x1,z0,z1]] keep-clear zones for puddles
  * @returns {fans} live fan groups to spin (parent them yourself via o.liveParent)
  */
-export function flatRoof(RW, {x0, x1, z0, z1, y0, own, wall = 0xa8553f, coping = 0xf4e2c4, band = null, snow = false, units = [], vents = [], hatch = null, posts = true, liveParent = null, puddles = []}) {
+export function flatRoof(RW, {x0, x1, z0, z1, y0, own, wall = 0xa8553f, coping = 0xf4e2c4, base = 0xfff4e4, band = null, snow = false, units = [], vents = [], hatch = null, posts = true, liveParent = null, puddles = []}) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
   const cope = own(snow ? 0xffffff : coping), wallM = own(wall), steel = own(0x8a93a3, {metalness: 0.5, roughness: 0.4}), dark = own(0x2a2d3c);
-  RW.box(w, 0.24, d, own(0xfff4e4), cx, y0 + 0.12, cz, {r: 0.05});
+  RW.box(w, 0.24, d, own(base), cx, y0 + 0.12, cz, {r: 0.05});
   RW.box(w - 0.4, 0.05, d - 0.4, own(0xffffff, {map: gravelTex(snow), roughness: 0.95}), cx, y0 + 0.265, cz, {r: 0.02});
   for (const [pw, pd, px, pz] of [[w, 0.22, cx, z0 + 0.11], [w, 0.22, cx, z1 - 0.11], [0.22, d, x0 + 0.11, cz], [0.22, d, x1 - 0.11, cz]]) {
     RW.box(pw, 0.42, pd, wallM, px, y0 + 0.45, pz, {r: 0.03}); RW.box(pw + 0.04, 0.07, pd + 0.06, cope, px, y0 + 0.69, pz, {r: 0.02});

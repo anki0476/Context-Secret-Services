@@ -154,6 +154,7 @@ export function createTownsperson(look = {}) {
   if (look.beard) { mesh(head, new THREE.SphereGeometry(0.26, 24, 16), felt(0xfbf8f2), 0, -0.2, 0.12, {s: [1.1, 1.0, 0.8]}); mesh(head, new THREE.CapsuleGeometry(0.035, 0.16, 4, 8), felt(0xfbf8f2), 0, -0.1, 0.31, {r: [0, 0, Math.PI / 2]}); }
   if (look.santaHat) { mesh(head, new THREE.ConeGeometry(0.3, 0.55, 24), felt(0xc8243e), 0.05, 0.47, -0.06, {r: [-0.35, 0, -0.25]}); mesh(head, new THREE.TorusGeometry(0.31, 0.06, 10, 32), felt(0xfbf8f2), 0, 0.24, -0.02, {r: [Math.PI / 2 - 0.15, 0, 0]}); mesh(head, new THREE.SphereGeometry(0.075, 12, 10), felt(0xfbf8f2), 0.2, 0.68, -0.25); }
   const motion = createMotion({root, hips, chest, neck, head, arms, legs, eyes, brace: !!look.brace});
+  if (look.eyesClosed) eyes.forEach(e => e.scale.set(1, 0.12, 1)); // a still figure (never animated)
   root.userData.rig = {hips, chest, neck, head, arms, legs};
   return {object: root, motion};
 }
@@ -230,4 +231,11 @@ export const LOOKS = {
   dana: {name: 'Dana Holt', hair: 'bob', blazer: true, lanyard: true, sleeves: 'long', trousers: true, colors: {tee: 0x2f7f7a, teeDark: 0x225f5c, denim: 0x2a2d3c, red: 0x1c1416, redDark: 0x110c0d, skin: 0x8d5a3c, skinShade: 0x7a4b31, blush: 0xa86a52, slipper: 0x2a2d3c}},
   manager: {name: 'Mr Okafor', hair: 'slick', blazer: true, bowtie: 0xffd46c, sleeves: 'long', trousers: true, colors: {tee: 0x8f2f45, teeDark: 0x6e2234, denim: 0x2a2d3c, red: 0x2a1f1c, redDark: 0x1a1312, skin: 0x7a4b31, skinShade: 0x6a4029, blush: 0x9a5a44, slipper: 0x1a1a1d}},
   nadia: {name: 'Nadia', hair: 'pony', lanyard: true, sleeves: true, colors: {tee: 0xffd46c, teeDark: 0xe8b84a, denim: 0x5a7fb0, red: 0xe0813a, redDark: 0xb85e2a, skin: 0xe8c09a, skinShade: 0xd6a983, blush: 0xf0a08a}},
+  // Case 007 — original designs (no resemblance to any game character). Both Jasons share one face; the one who
+  // stayed inside wears the facility's mint scrubs, the one sent home wears his own clothes.
+  jason: {name: 'Jason', hair: 'slick', sleeves: 'long', trousers: true, colors: {tee: 0x5b6478, teeDark: 0x485066, denim: 0x34407a, red: 0x3a2a22, redDark: 0x2a1e18, skin: 0xd9a77e, skinShade: 0xc4916a, blush: 0xd88a74, slipper: 0x2a2d3c}},
+  jasonScrubs: {name: 'Jason (scrubs)', hair: 'slick', sleeves: true, trousers: true, colors: {tee: 0x9fd8c8, teeDark: 0x7fbfae, denim: 0x9fd8c8, red: 0x3a2a22, redDark: 0x2a1e18, skin: 0xd9a77e, skinShade: 0xc4916a, blush: 0xd88a74, slipper: 0xe8eef0}},
+  lucia: {name: 'Lucia', hair: 'pony', sleeves: 'long', trousers: true, scarf: 0xe4b45c, colors: {tee: 0xb8482e, teeDark: 0x96391f, denim: 0x2a2d3c, red: 0x2a1a14, redDark: 0x1a100c, skin: 0xb07a55, skinShade: 0x9a6744, blush: 0xc47a5e, slipper: 0x1a1a1d}},
+  halden: {name: 'Dr Royce Halden', hair: 'slick', coat: 0xf2f2ee, glasses: 0x2a2d3c, tie: 0x2f5a6a, sleeves: 'long', trousers: true, colors: {tee: 0xe8ecef, teeDark: 0xd4dade, denim: 0x3a3f4c, red: 0x9aa0a8, redDark: 0x7d838c, skin: 0xe8c4a4, skinShade: 0xd4ae8c, blush: 0xe8a08e, slipper: 0x1a1a1d}},
+  ortiz: {name: 'Ortiz', hair: 'cap', capColor: 0x24304a, lanyard: true, sleeves: true, trousers: true, colors: {tee: 0x34407a, teeDark: 0x26305c, denim: 0x24304a, red: 0x1c1416, redDark: 0x110c0d, skin: 0x8d5a3c, skinShade: 0x7a4b31, blush: 0xa86a52, slipper: 0x1a1a1d}},
 };

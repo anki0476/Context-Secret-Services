@@ -7,6 +7,7 @@ const loaders = {
   'case-004': () => import('./case-004/index.js'),
   'case-005': () => import('./case-005/index.js'),
   'case-006': () => import('./case-006/index.js'),
+  'case-007': () => import('./case-007/index.js'),
 };
 // Fallbacks: if a case's bundle fails to load, or its 3D scene fails to build (main.js flags it and
 // reloads), the frozen fallback version is used instead. Same case id, so progress and boards are shared.

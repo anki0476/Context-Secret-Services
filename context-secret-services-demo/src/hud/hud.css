@@ -4,7 +4,7 @@
    Young Serif headings, Fredoka body, Jost small caps. Matches the Daily News
    post, Chief Marlowe's briefing and the launch screen.
    ========================================================================== */
-:root{--k-ink:#6a4626;--k-ink-2:#8c6a48;--k-line:#8b6440;--k-paper:#f8efd2;--k-paper-2:#ecdfb8;--k-paper-3:#f2e4bd;
+:root{--k-ink:#6a4626;--k-ink-2:#76563a;--k-line:#8b6440;--k-paper:#f8efd2;--k-paper-2:#ecdfb8;--k-paper-3:#f2e4bd;
   --k-coral:#e8805f;--k-coral-d:#b5543c;--k-butter:#fdd96b;--k-butter-d:#e7b149;--k-teal:#3aa8a2;--k-teal-d:#25706f;
   --k-serif:'Young Serif',Georgia,serif;--k-round:'Fredoka Variable','Trebuchet MS',sans-serif;--k-ui:'Jost Variable','Trebuchet MS',sans-serif}
 

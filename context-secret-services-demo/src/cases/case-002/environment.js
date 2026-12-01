@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HOUSE, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, glassMat, rbox, cylG, blobG, coneG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 
 // Vice palette (the case's trend look), worn in bright daylight: Sunset Pink, Vice Cyan,
@@ -128,10 +129,10 @@ export function buildRentDay(scene, renderer) {
   live(photo, new THREE.TorusGeometry(0.055, 0.012, 8, 20), mat(0x8a9aa8, {metalness: 0.5}), P.sink.x, FLOOR_Y + K.h - 0.7, K.z, {rx: Math.PI / 2});
   live(photo, cylG(0.09, 0.09, 0.012, 20), mat(0x5c7d8a, {transparent: true, opacity: 0.55, roughness: 0.1}), P.sink.x + 0.05, FLOOR_Y + 0.245, K.z + 0.08);
   // upper cabinets, fridge with the discharge note, toolbox, kitchen clutter
-  for (let i = 0; i < 3; i++) W.box(0.8, 0.75, 0.42, mat(C.mint), K.x - 1.0 + i * 1.0 + (i === 0 ? -0.4 : 0.4), FLOOR_Y + 2.95, HOUSE.minZ + 0.32, {r: 0.04});
+  for (let i = 0; i < 3; i++) Props.wallCabinet(W.at(K.x - 1.0 + i * 1.0 + (i === 0 ? -0.4 : 0.4), FLOOR_Y + 2.95, HOUSE.minZ + 0.32), {w: 0.8, h: 0.75, d: 0.42, color: C.mint});
   const F = P.fridge;
-  W.box(0.85, 2.55, 0.8, mat(0xffc58a), F.x, FLOOR_Y + 1.275, F.z, {r: 0.14});
-  W.box(0.86, 0.04, 0.82, mat(0xe8964f), F.x, FLOOR_Y + 1.7, F.z); W.box(0.05, 0.5, 0.06, metal, F.x + 0.33, FLOOR_Y + 2.1, F.z + 0.42, {r: 0.02}); W.box(0.05, 0.6, 0.06, metal, F.x + 0.33, FLOOR_Y + 1.15, F.z + 0.42, {r: 0.02});
+  Props.fridge(W.at(F.x, FLOOR_Y, F.z), {w: 0.85, h: 2.55, d: 0.8, color: 0xffc58a});
+
   const note = label('DISCHARGE\nDistal radius fx (L)\nCast 6 wks · no lifting', {w: 0.42, h: 0.5, bg: '#ffffff', fg: '#3d4a55', size: 0.5, radius: 0.04, family: '"Jost Variable", sans-serif', weight: 500});
   note.position.set(F.x - 0.08, FLOOR_Y + 2.08, F.z + 0.405); note.rotation.z = 0.04; root.add(note);
   W.box(0.09, 0.11, 0.03, mat(C.butter), F.x - 0.08, FLOOR_Y + 2.34, F.z + 0.42, {r: 0.02}); // pineapple magnet
@@ -164,12 +165,12 @@ export function buildRentDay(scene, renderer) {
 
   // --- Living room -----------------------------------------------------------------------------
   const S = P.sofa, sofa = W.at(S.x, FLOOR_Y, S.z);
-  sofa.box(S.w, 0.42, S.d, mat(0x9d5ee6), 0, 0.29, 0, {r: 0.12}); sofa.box(S.w, 0.62, 0.26, mat(0x8a4bd6), 0, 0.68, -0.32, {r: 0.12});
-  for (const s of [-1, 1]) sofa.box(0.24, 0.52, S.d, mat(0x8a4bd6), s * (S.w / 2 - 0.1), 0.45, 0, {r: 0.1});
-  sofa.box(0.95, 0.14, 0.62, mat(0xb27cf2), -0.5, 0.56, 0.05, {r: 0.07, rz: 0.06}); sofa.box(0.95, 0.12, 0.62, mat(0xb27cf2), 0.5, 0.55, 0.05, {r: 0.07});
+  Props.sofa(sofa, {w: S.w, d: S.d, color: 0x8a4bd6, cushion: 0xb27cf2});
+
+
   sofa.box(0.07, 0.015, 0.14, dark, -0.4, 0.5, 0.33, {ry: 0.4, r: 0.01}); // phone peeking out under the cushion
   sofa.box(0.4, 0.3, 0.12, mat(V.cyan), 0.85, 0.75, -0.12, {rz: -0.2, r: 0.08});
-  const ct = W.at(P.coffee.x, FLOOR_Y, P.coffee.z); ct.box(1.2, 0.08, 0.6, wood, 0, 0.55, 0, {r: 0.03}); for (const [x, z] of [[-0.5, -0.22], [0.5, -0.22], [-0.5, 0.22], [0.5, 0.22]]) ct.cyl(0.03, 0.03, 0.52, woodDark, x, 0.26, z, {n: 8});
+  const ct = W.at(P.coffee.x, FLOOR_Y, P.coffee.z); Props.coffeeTable(ct, {w: 1.2, d: 0.6, h: 0.59, wood: 0x8a5a3a});
   ct.cyl(0.04, 0.04, 0.1, mat(0xffffff), -0.3, 0.64, 0.05, {n: 10}); ct.box(0.18, 0.03, 0.06, dark, 0.15, 0.6, -0.05, {r: 0.01});
   W.box(3.2, 0.015, 2.0, mat(V.peach), 0.3, FLOOR_Y + 0.006, -3.0, {r: 0.04}); // rug
   W.box(0.5, 2.0, 0.35, wood, 2.15, FLOOR_Y + 1.0, -4.55, {r: 0.04}); for (let k = 0; k < 4; k++) W.box(0.46, 0.04, 0.32, woodDark, 2.15, FLOOR_Y + 0.4 + k * 0.45, -4.52); for (let k = 0; k < 9; k++) W.box(0.06, 0.32, 0.22, mat([V.pink, V.cyan, V.peach, V.purple][k % 4]), 1.98 + (k % 5) * 0.08, FLOOR_Y + 0.6 + Math.floor(k / 5) * 0.45, -4.5);

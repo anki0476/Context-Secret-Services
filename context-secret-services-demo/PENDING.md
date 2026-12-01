@@ -2,14 +2,20 @@
 
 ## Added 2026-11-28
 - [x] **Christmas music for Case 5**: done 2026-11-28 ("Snow on the Ledger", Case 5 only).
-- [ ] **Sound effects for interactions**: opening crates, drawers, lockers and lids, plus picking up evidence, doors, the camera shutter and UI clicks. Respect the mute setting and reduced-motion/quiet preferences.
+- [x] **Sound effects**: done 2026-12-01 (synthesised, no audio files: crates, lockers, parcels, evidence pickup and filing, doors, shutter, button ticks, wrong/solve; toggle in Settings and the pause menu).
 - [x] **Detective of the Day / Week / Month / Year**: built 2026-11-28 (points per first solve, four Reddit leaderboards, daily crowning with user flair, panel in Leaderboards). Still to check on Reddit: the crowning job, and that the app may set user flair (it needs to be a moderator).
 - [ ] **Reusable 3D NPC models**: separate, reusable character models (body types, outfits, accessories, idle animations) shared across cases, instead of one-off builds.
 - [ ] **Indie-game polish for the 3D environments**: lighting, materials, props, set dressing, small animations and ambient life in every case, so each scene looks like a real indie game (bright diorama style, never moody). First pass done 2026-11-28: streets, roofs, shrubs, puddles, Case 1 quay and café. Second pass done 2026-11-28: passers-by, birds, chimney smoke (Case 5), warm wall lamps in Cases 3–5. Still possible later: per-room lighting and more interior props.
 - [x] **Better Chief Marlowe briefings**: done 2026-11-28 (Cases 1–4 rewritten in Case 5's 8-part structure; Case 6 was already detailed).
 
+## Added 2026-12-01
+- [x] **Case 7 "The Man Who Came Back"** built from the user's script (GTA VI clone theory, original sci-fi case). Moody night lighting by the user's choice. User playtested 2026-12-01 (look and feel approved).
+- [x] **Detailed props library** (`src/environment/props.js`): Case 7 now uses detailed furniture and equipment. Now also used in Cases 2–6 (Case 1 was already detailed).
+
 ## Still open from before
-- [ ] Commit and upload Cases 5 and 6 for playtesting (upload only, no publishing)
+- [x] Commit Cases 5 and 6 and push to GitHub (done 2026-11-30, branch v2-indie-rebuild; the two audio files stay local until rights are confirmed)
+- [ ] Commit Case 7 and the props library
+- [ ] Upload Cases 5, 6 and 7 to Reddit for playtesting (upload only, no publishing)
 - [ ] Cat detective model (user to supply)
 - [ ] Mobile refinements
 - [ ] Testing on Reddit (posting reports as the user, the gallery, Cases 2–6 as real posts)
@@ -17,7 +23,6 @@
 - [ ] Case 1 true-size and roof consistency
 - [ ] Release plan (batches of 5 cases, one per day)
 - [ ] Old version cleanup
-- [ ] Push to GitHub
 - [ ] README, Devpost write-up, video, final rules check
 
 ## Future vision (put this in the Devpost submission and README)
@@ -47,6 +52,6 @@
 - [ ] Reddit: check the community gallery and the leaderboards on real posts
 - [ ] Fallback system: test the automatic switch to the lite version on a real Reddit post
 - [ ] Build: the main bundle is over Vite's chunk-size warning; split each case into its own chunk
-- [ ] Accessibility pass: keyboard play, reduced motion, captions for evidence audio, colour contrast
-- [ ] Write the next batch of cases from the user's storylines (Cases 7+) for the daily schedule
+- [x] Accessibility pass: done 2026-12-01 (full keyboard controls + H controls card, screen-reader announcements for nearby objects, named dialogs, focus ring, darker secondary text, live captions on Case 3's recording). Still worth a real screen-reader test.
+- [ ] Write the next batch of cases from the user's storylines (Cases 8+) for the daily schedule
 - [ ] Scheduler: confirm the daily case rotation runs on time in the real subreddit
