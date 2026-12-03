@@ -64,3 +64,24 @@ export function applyRecolor(material, key, look) {
   material.customProgramCacheKey = () => `rc-${key}-${n}`;
   material.needsUpdate = true;
 }
+
+// A uniform: every clothing pixel below the neck repainted one colour (nurse's scrubs, a doctor's whites). The
+// neck cut uses the mesh's own height, so eyes, brows and hair are never touched. match picks the clothes:
+// 'dark' = near-black, unsaturated (a black suit); 'clothes' = the young woman's pink top and grey trousers.
+export function applyUniform(mesh, {color, match, below = 0.62}) {
+  const g = mesh.geometry, mat = mesh.material; if (!g || !mat) return;
+  g.computeBoundingBox(); const bb = g.boundingBox, cut = bb.min.y + (bb.max.y - bb.min.y) * below;
+  const c = new THREE.Color(color), u = {unCol: {value: new THREE.Vector3(c.r, c.g, c.b)}, unCut: {value: cut}};
+  const test = match === 'dark' ? 'h.z<0.42 && h.y<0.45' : '((h.x>0.93||h.x<0.03) && h.y>0.3 && h.z>0.4) || (h.y<0.28 && h.z>0.12 && h.z<0.62)';
+  mat.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUnY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUnY = position.y;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vUnY; uniform vec3 unCol; uniform float unCut;
+      vec3 un_hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      if (vUnY < unCut) { vec3 h = un_hsv(pow(max(diffuseColor.rgb,0.0),vec3(1./2.2))); if (${test}) diffuseColor.rgb = unCol * (0.88 + 0.25 * h.z); }`);
+  };
+  mat.customProgramCacheKey = () => `un-${match}-${cut.toFixed(3)}`;
+  mat.needsUpdate = true;
+}

@@ -40,6 +40,7 @@ export const PLACES = {
   host:     {x: 0.95, z: -0.45, rotation: -0.95},      // Jason (returned), on the walkway behind the platform, torch in hand
   lucia:    {x: -2.55, z: 1.95, rotation: 2.4},       // she found the body this morning
   halden:   {x: 0.55, z: -3.75, rotation: 0.2},       // Dr Royce Halden, facility director, in the observation room
+  nurse:    {x: -5.55, z: 1.5, rotation: -2.6},       // the night nurse, in Recovery and Return
   ortiz:    {x: -4.05, z: -3.2, rotation: -0.4},      // night guard, security office
   // chamber room
   chamber:  {x: -2.35, z: -0.35},                     // the duplication chamber
@@ -72,7 +73,7 @@ const wallRects = WALLS.map(([x0, z0, x1, z1]) => [Math.min(x0, x1) - 0.1 - pad,
 const box = (x, z, w, d, p = 0.3) => [x - w / 2 - p, x + w / 2 + p, z - d / 2 - p, z + d / 2 + p];
 export const COLLIDERS = {
   circles: [
-    [PLACES.host.x, PLACES.host.z, 0.38], [PLACES.lucia.x, PLACES.lucia.z, 0.38], [PLACES.halden.x, PLACES.halden.z, 0.38], [PLACES.ortiz.x, PLACES.ortiz.z, 0.38],
+    [PLACES.host.x, PLACES.host.z, 0.38], [PLACES.lucia.x, PLACES.lucia.z, 0.38], [PLACES.halden.x, PLACES.halden.z, 0.38], [PLACES.ortiz.x, PLACES.ortiz.z, 0.38], [PLACES.nurse.x, PLACES.nurse.z, 0.38],
     [PLACES.chamber.x, PLACES.chamber.z, 0.75],
     ...PLACES.tanks.map(([x, z]) => [x, z, 0.6]),
   ],

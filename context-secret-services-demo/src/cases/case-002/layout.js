@@ -85,7 +85,7 @@ export const COLLIDERS = {
 
 export const CAMERAS = {
   // The landlord's phone shot from the counter: the finger on the floor, Dee over it, the red puddle behind.
-  photo: {pos: [-2.55, 2.75, -4.55], target: [-4.9, 0.62, -1.6], fov: 38},
+  photo: {pos: [-2.55, 2.75, -4.3], target: [-4.9, 0.62, -1.6], fov: 38},
   home: {pos: [12.5, 13.2, 16.5], target: [0, 0.6, -0.4]},
   // Photo reveal pulls back to here: high over the front garden, looking into the cut-away house.
   reveal: {pos: [2.25, 3.25, -1.25]},  // pull back inside the house, under the roof, across every room
@@ -100,3 +100,5 @@ export const CLUE_TARGETS = {
 };
 
 export const CONTAINERS = ['sink-trap', 'prop-box'];
+
+export const HOST_NPC = 'dee'; // Dee is the owner's sculpted model, swapped in for the built-in tenant

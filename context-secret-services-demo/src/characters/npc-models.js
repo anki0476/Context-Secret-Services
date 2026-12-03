@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {characterAnimation} from '../character-animation.js';
-import {applyRecolor, lookFor} from './npc-recolor.js';
+import {applyRecolor, applyUniform, lookFor} from './npc-recolor.js';
 import {applyVariety} from './npc-variety.js';
 let copies = 0; // each new copy gets the next look, so crowds vary
 
@@ -18,6 +18,9 @@ export const NPC_MODELS = {
   floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 2)
   jasonGown: {url: '/models/npc-jason-gown.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7: the original Jason, in the facility's gown
   lucia: {url: '/models/npc-lucia.glb', height: 2.25, recolor: false, variety: false}, // Case 7's Lucia (unrigged: a still figure)
+  nurse: {url: '/models/npc-young-woman.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, uniform: {color: 0x3d7cc9, match: 'clothes', below: 0.72}}, // Case 7's nurse: the young woman in blue scrubs
+  doctor: {url: '/models/ceo.glb', height: 2.4, recolor: false, variety: false, uniform: {color: 0xf6f6f2, match: 'dark', below: 0.71}}, // Case 7's Dr Halden: the CEO model, dressed all in white
+  dee: {url: '/models/npc-case2-lady.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, cast: 0xf4f1ea}, // Case 2's Dee Marsh: the white arm cast is part of her story
   djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
@@ -30,8 +33,8 @@ export const crowdModel = i => CROWD_MODELS[((i % CROWD_MODELS.length) + CROWD_M
 const cache = new Map(), loader = new GLTFLoader();
 const load = key => {
   const def = NPC_MODELS[key]; if (!def) return Promise.resolve(null);
-  if (!cache.has(key)) cache.set(key, loader.loadAsync(def.url).catch(() => null));
-  return cache.get(key);
+  if (!cache.has(def.url)) cache.set(def.url, loader.loadAsync(def.url).catch(() => null));
+  return cache.get(def.url);
 };
 
 // A fresh copy of a model: its own skeleton, matte materials, standing on y = 0, scaled to the given height.
@@ -48,9 +51,18 @@ async function buildInstance(key, height, seed) {
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(scene), h = box.max.y - box.min.y;
   const k = (height || NPC_MODELS[key].height || 2.35) / (h || 1); scene.scale.multiplyScalar(k); scene.position.y -= box.min.y * k;
-  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); } } });
+  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); if (NPC_MODELS[key].uniform) applyUniform(o, NPC_MODELS[key].uniform); } } });
   const holder = new THREE.Group(); holder.add(scene);
   if (NPC_MODELS[key].variety !== false) applyVariety(holder, key, seed); // height, build and an accessory per copy
+  if (NPC_MODELS[key].cast) { // a plaster cast over the whole right forearm, wrist to elbow
+    holder.updateMatrixWorld(true); let hand = null, fore = null; holder.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) hand = o; if (o.isBone && /RightForeArm$/.test(o.name)) fore = o; });
+    if (hand && fore) { const ws = fore.getWorldScale(new THREE.Vector3()).y || 1, H = holder.scale.y * (height || NPC_MODELS[key].height || 2.35), g = new THREE.Group(); fore.add(g); g.scale.setScalar(1 / ws);
+      const hp = fore.worldToLocal(hand.getWorldPosition(new THREE.Vector3())).multiplyScalar(ws), len = hp.length();
+      g.position.copy(hp.clone().multiplyScalar(0.5 / ws)); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hp.clone().normalize());
+      const cm = new THREE.MeshStandardMaterial({color: NPC_MODELS[key].cast, roughness: 0.95});
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.042, H * 0.05, len * 1.02, 18), cm); c.castShadow = true; g.add(c);
+      for (const y of [-0.5, 0.5]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), cm); cap.scale.set(H * (y > 0 ? 0.042 : 0.05), H * 0.02, H * (y > 0 ? 0.042 : 0.05)); cap.position.y = y * len * 1.02; g.add(cap); } }
+  }
   if (NPC_MODELS[key].brace) { // a wrist brace on the right forearm, just above the hand (follows the arm)
     holder.updateMatrixWorld(true); let hand = null, fore = null; holder.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) hand = o; if (o.isBone && /RightForeArm$/.test(o.name)) fore = o; });
     if (hand && fore) { const H = holder.scale.y * (height || NPC_MODELS[key].height || 2.35), g = new THREE.Group(); fore.add(g); g.scale.setScalar(1 / (fore.getWorldScale(new THREE.Vector3()).y || 1));
@@ -59,7 +71,7 @@ async function buildInstance(key, height, seed) {
       g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hp.clone().normalize());
       const m = new THREE.MeshStandardMaterial({color: NPC_MODELS[key].brace, roughness: 0.8});
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(H * 0.05, H * 0.044, H * 0.15, 18), m));
-      for (const y of [-0.045, 0.045]) { const band = new THREE.Mesh(new THREE.TorusGeometry(H * 0.05, H * 0.008, 6, 20), new THREE.MeshStandardMaterial({color: 0xf6f3ee, roughness: 0.6})); band.rotation.x = Math.PI / 2; band.position.y = y * H; g.add(band); }
+      for (const y of (NPC_MODELS[key].cast ? [] : [-0.045, 0.045])) { const band = new THREE.Mesh(new THREE.TorusGeometry(H * 0.05, H * 0.008, 6, 20), new THREE.MeshStandardMaterial({color: 0xf6f3ee, roughness: 0.6})); band.rotation.x = Math.PI / 2; band.position.y = y * H; g.add(band); }
       
       g.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
   }

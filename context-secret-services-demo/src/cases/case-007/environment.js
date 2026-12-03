@@ -252,7 +252,8 @@ export function buildAnnex(scene, renderer) {
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o2 => { if (o2.isMesh) o2.castShadow = true; }); return {g, ...a}; };
   const cast = {
     lucia: useNpcModel(actor(LOOKS.lucia, P.lucia.x, P.lucia.z, P.lucia.rotation), 'lucia'),
-    halden: actor(LOOKS.halden, P.halden.x, P.halden.z, P.halden.rotation),
+    halden: useNpcModel(actor(LOOKS.halden, P.halden.x, P.halden.z, P.halden.rotation), 'doctor'),
+    nurse: useNpcModel(actor({...LOOKS.lucia, name: 'Nurse'}, P.nurse.x, P.nurse.z, P.nurse.rotation), 'nurse'),
     ortiz: actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation),
   };
   // the body: Jason in scrubs, lying on the platform, covered to the chin, eyes closed. Never animated.
@@ -268,7 +269,7 @@ export function buildAnnex(scene, renderer) {
     copy: [useNpcModel(actor(LOOKS.jasonScrubs, -1.2, 1.3, 0.6), 'jasonGown'), useNpcModel(actor(LOOKS.jason, -3.75, 0.5, Math.PI / 2), 'floralMan')],
     escort: [useNpcModel(bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), 'floralMan', {onReady: (B, inst) => { const b = new THREE.Mesh(rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc)); b.position.set(0.32, 0.85, 0.08); inst.object.add(b); }}), actor(LOOKS.ortiz, -3.95, 3.45, 1.4), {g: van}],
     records: [useNpcModel(hold(actor(LOOKS.jasonScrubs, 5.0, 0.2, 0.4)), 'jasonGown')],
-    hold: [hold(actor(LOOKS.halden, 0.5, -2.05, 0))],
+    hold: [useNpcModel(hold(actor(LOOKS.halden, 0.5, -2.05, 0)), 'doctor')],
     final: [useNpcModel(actor(LOOKS.jason, -2.9, 3.55, 1.25), 'floralMan'), useNpcModel(actor(LOOKS.lucia, -2.25, 3.2, 1.0), 'lucia')],
   };
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;
