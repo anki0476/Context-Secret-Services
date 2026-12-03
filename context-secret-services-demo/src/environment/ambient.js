@@ -6,7 +6,7 @@
 // It never touches clue objects or colliders, and the world hides it for photo moments and stills.
 import * as THREE from 'three';
 import {createTownsperson, LOOKS} from '../characters/townsfolk.js';
-import {useNpcModel, crowdModel} from '../characters/npc-models.js';
+import {useNpcModel, crowdModel, winterModel} from '../characters/npc-models.js';
 
 const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
 const CROWD = [
@@ -26,7 +26,7 @@ export function createAmbient(scene, cfg = {}) {
     const p = createTownsperson(look), g = new THREE.Group();
     g.scale.setScalar(w.scale ?? 0.88); g.add(p.object); root.add(g);
     p.object.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    if (!cfg.winter) useNpcModel(p, crowdModel(i + (w.seed || 0))); // passers-by are the sculpted models
+    useNpcModel(p, cfg.winter ? winterModel(i + (w.seed || 0)) : crowdModel(i + (w.seed || 0))); // passers-by are the sculpted models
     const rig = p.object.userData.rig, hipY = rig?.hips.position.y ?? 0, len = w.x1 - w.x0, speed = w.speed ?? 0.55 + (i % 3) * 0.08;
     let s = (w.start ?? (0.2 + i * 0.37)) * len * 2, phase = i * 1.3;
     parts.push((t, dt, reduced) => {

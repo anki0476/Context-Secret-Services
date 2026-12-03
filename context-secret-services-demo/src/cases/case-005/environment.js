@@ -10,7 +10,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from 
 import * as Props from '../../environment/props.js';
 import {street as buildStreet, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
-import {useNpcModel, crowdModel} from '../../characters/npc-models.js';
+import {useNpcModel, crowdModel, winterModel} from '../../characters/npc-models.js';
 
 const C = {
   snow: 0xf3f7fc, snowShade: 0xdbe6f2, wallIn: 0xf6e7cc, wood: 0xb4723f, woodDark: 0x7a4a2a, woodLight: 0xd29a62, stucco: 0xe9d3b4, brick: 0xb5573f,
@@ -237,8 +237,9 @@ export function buildSantaHall(scene, renderer) {
   };
   const guestLooks = [{...LOOKS.mara, scarf: C.cranberry}, {...LOOKS.leon, scarf: C.evergreen}, {...LOOKS.nadia, scarf: C.cranberry}, {...LOOKS.eli, brace: false, jersey: false, sleeves: 'long', scarf: C.gold}];
   const guests = P.guests.map(([x, z, ry], i) => actor({...guestLooks[i % guestLooks.length], name: 'Guest'}, x, z, ry));
-  guests.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, crowdModel(i)); }); // most of the crowd are sculpted models, mixed
+  guests.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, winterModel(i)); }); // most of the crowd are sculpted models, mixed
   const street = [[-2.9, 3.4, 0.4, LOOKS.nadia], [4.6, 3.3, -0.6, LOOKS.mara], [5.4, -0.9, -1.6, LOOKS.leon]].map(([x, z, ry, look]) => actor({...look, scarf: C.cranberry, name: 'Passer-by'}, x, z, ry));
+  street.forEach((a, i) => useNpcModel(a, winterModel(i + 1))); // the people outside in the snow, bundled up
   // posed copies for the photo and the reenactment
   const holdBox = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.85, 0, s === 'L' ? -0.25 : 0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const bx = group(r.chest, 0, 0.02, 0.48); bx.scale.setScalar(1.7); bx.rotation.x = 0.5; watchBox(bx); return a; };
   const reach = (a, side = 'R') => { const r = a.object.userData.rig; r.arms[side].shoulder.rotation.set(-1.25, side === 'R' ? -0.2 : 0.2, side === 'R' ? -0.1 : 0.1); r.arms[side].elbow.rotation.set(-0.25, 0, 0); return a; };

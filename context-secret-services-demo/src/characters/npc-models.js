@@ -6,16 +6,21 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {characterAnimation} from '../character-animation.js';
 import {applyRecolor, lookFor} from './npc-recolor.js';
+import {applyVariety} from './npc-variety.js';
 let copies = 0; // each new copy gets the next look, so crowds vary
 
 export const NPC_MODELS = {
   youngMan: {url: '/models/npc-young-man.glb', height: 2.35},                         // base 1: young man, casual
   youngWoman: {url: '/models/npc-young-woman.glb', height: 2.3, borrow: 'youngMan'},   // base 2: young woman, casual
   youngMan2: {url: '/models/npc-young-man-2.glb', height: 2.35, borrow: 'youngMan'},   // base 8: second young man
-  santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
+  winterGirl: {url: '/models/npc-winter-girl.glb', height: 2.3, borrow: 'youngMan'},   // winter coat, ginger hair, Nordic sweater
+  santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
 // The order crowds draw sculpted models in, so a crowd mixes them instead of repeating one.
-export const CROWD_MODELS = ['youngMan', 'youngWoman', 'youngMan2'];
+export const CROWD_MODELS = ['youngMan', 'youngWoman', 'youngMan2', 'winterGirl'];
+// Winter scenes (Case 5) draw mostly bundled-up people.
+export const WINTER_MODELS = ['winterGirl', 'youngWoman', 'winterGirl', 'youngMan'];
+export const winterModel = i => WINTER_MODELS[((i % WINTER_MODELS.length) + WINTER_MODELS.length) % WINTER_MODELS.length];
 export const crowdModel = i => CROWD_MODELS[((i % CROWD_MODELS.length) + CROWD_MODELS.length) % CROWD_MODELS.length];
 const cache = new Map(), loader = new GLTFLoader();
 const load = key => {
@@ -33,15 +38,16 @@ export async function npcInstance(key, height, seed = copies++) {
   const k = (height || NPC_MODELS[key].height || 2.35) / (h || 1); scene.scale.multiplyScalar(k); scene.position.y -= box.min.y * k;
   scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); } } });
   const holder = new THREE.Group(); holder.add(scene);
+  if (NPC_MODELS[key].variety !== false) applyVariety(holder, key, seed); // height, build and an accessory per copy
   // Models exported without real animation (a one-frame pose) borrow another model's clips: the rigs share the
-  // same 24 bones, only the names differ ("mixamorig:Hips" vs "Hips"), so tracks are renamed to match. Hip
-  // translation is dropped so the borrowed walk stays in place at this model's own scale.
+  // same 24 bones, only the names differ ("mixamorig:Hips" vs "Hips"), so tracks are renamed to match. Only
+  // rotations are copied (positions and scales stay this model's own), so the walk fits any body.
   let clips = gltf.animations.filter(a => a.duration > 0.1);
   const def = NPC_MODELS[key];
   if (!clips.length && def.borrow) {
     const donor = await load(def.borrow), names = new Set(); scene.traverse(o => names.add(o.name));
     const rename = n => { const [node, prop] = [n.slice(0, n.lastIndexOf('.')), n.slice(n.lastIndexOf('.') + 1)]; const bare = node.replace(/^mixamorig:?/, ''); const hit = names.has(node) ? node : names.has(bare) ? bare : names.has('mixamorig' + bare) ? 'mixamorig' + bare : null; return hit ? `${hit}.${prop}` : null; };
-    clips = (donor?.animations || []).map(c => { const tracks = c.tracks.filter(t => !/Hips\.position$/.test(t.name)).map(t => { const n = rename(t.name); if (!n) return null; const t2 = t.clone(); t2.name = n; return t2; }).filter(Boolean); return new THREE.AnimationClip(c.name, c.duration, tracks); });
+    clips = (donor?.animations || []).map(c => { const tracks = c.tracks.filter(t => /\.quaternion$/.test(t.name) && !/headfront|HeadTop_End|_end\./i.test(t.name)) /* rotations only: bone lengths differ between models, so copied positions or extra face bones would stretch the mesh */.map(t => { const n = rename(t.name); if (!n) return null; const t2 = t.clone(); t2.name = n; return t2; }).filter(Boolean); return new THREE.AnimationClip(c.name, c.duration, tracks); });
   }
   const motion = characterAnimation({scene, animations: clips});
   return {object: holder, motion};

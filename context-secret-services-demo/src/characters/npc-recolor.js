@@ -9,11 +9,16 @@ export const RECOLOR_RULES = {
   youngMan:  [{hue: [205, 248], sat: 0.40, val: [0.18, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
   youngWoman:[{hue: [340, 367], sat: 0.38, val: [0.42, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
   youngMan2: [{hue: [338, 372], sat: 0.50, val: [0.30, 1.0], role: 'shirt'}, {hue: [192, 238], sat: 0.28, val: [0.15, 1.0], role: 'trousers'}],
+  winterGirl:[{hue: [200, 245], sat: 0.45, val: [0.0, 0.5], role: 'coat'}, {hue: [8, 34], sat: 0.6, val: [0.45, 1.0], role: 'gingerHair'}, {hue: [100, 150], sat: 0.25, val: [0.1, 1.0], role: 'sweater'}],
 };
 // Palettes: a shirt is a new hue; hair is a hue/saturation/brightness change from the painted dark brown.
 const SHIRTS = [0, 55, 95, 150, 185, 230, 270, 315, 340, 205, 125, 45];
 // painted hair is dark brown (~25°): brown, black, auburn, golden blonde, grey, chestnut
 const HAIR = [{h: 0, s: 1, v: 1}, {h: 0, s: 0.55, v: 0.45}, {h: -12, s: 1.4, v: 1.5}, {h: 13, s: 0.85, v: 2.5}, {h: 0, s: 0.08, v: 2.3}, {h: -5, s: 1.2, v: 1.3}];
+// winter coats stay dark (a hue change at the painted navy's brightness); ginger hair has its own palette
+const COATS = [220, 350, 140, 280, 25, 190, 0];
+const GINGER = [{h: 0, s: 1, v: 1}, {h: 0, s: 0.75, v: 0.42}, {h: 0, s: 0.4, v: 0.18}, {h: 14, s: 0.65, v: 1.12}, {h: -10, s: 1.05, v: 0.8}];
+const SWEATERS = [130, 0, 210, 45, 290, 170];
 const TROUSERS = [{h: 215, s: 1, v: 1}, {h: 30, s: 0.5, v: 1.1}, {h: 0, s: 0.05, v: 0.7}, {h: 100, s: 0.5, v: 0.9}, {h: 260, s: 0.6, v: 0.9}];
 
 // Choose a look for copy number `seed`: spreads shirts and hair so neighbours rarely match.
@@ -22,6 +27,9 @@ export function lookFor(key, seed) {
   return rules.map((r, i) => {
     if (r.role === 'shirt') return {mode: 'hue', h: SHIRTS[(seed * 5 + i * 3 + key.length) % SHIRTS.length], s: 1, v: 1};
     if (r.role === 'hair') { const c = HAIR[(seed * 7 + 1) % HAIR.length]; return {mode: 'shift', ...c}; }
+    if (r.role === 'coat') return {mode: 'hue', h: COATS[(seed * 3) % COATS.length], s: 1, v: 1};
+    if (r.role === 'gingerHair') { const c = GINGER[(seed * 2 + 1) % GINGER.length]; return {mode: 'shift', ...c}; }
+    if (r.role === 'sweater') return {mode: 'hue', h: SWEATERS[(seed * 5 + 2) % SWEATERS.length], s: 1, v: 1};
     const c = TROUSERS[(seed * 3 + 2) % TROUSERS.length]; return {mode: 'hue', ...c};
   });
 }
