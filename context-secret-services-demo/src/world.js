@@ -62,6 +62,13 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  }).catch(()=>{});
  // The returning CEO, built procedurally to match the cat and the diorama.
  const ceo=(caseDef.createHost||createHostCEO)();host.clear();host.add(ceo.object);hostMotion=ceo.motion;
+ // A case can swap its host for a sculpted model (layout.HOST_MODEL), sized to the procedural host's height.
+ // Unrigged models get a gentle breathing sway instead of skeletal animation.
+ if(caseDef.layout.HOST_MODEL){const hb=new THREE.Box3().setFromObject(ceo.object),targetH=hb.max.y-hb.min.y;loader.loadAsync(caseDef.layout.HOST_MODEL).then(g=>{const m=g.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!(h>0.01))return;const k=(caseDef.layout.HOST_HEIGHT||targetH||2.4)/h;m.scale.multiplyScalar(k);m.position.y-=b.min.y*k;
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(0.6,o.material.roughness??0.8);o.material.needsUpdate=true;}}});
+  const pivot=new THREE.Group();pivot.add(m);host.clear();host.add(pivot);let t=0;
+  hostMotion=g.animations.length?characterAnimation(g):{update(dt,_s,o={}){t+=Math.min(dt,0.05);if(o.reducedMotion){pivot.scale.set(1,1,1);pivot.rotation.set(0,0,0);return;}const br=Math.sin(t*1.6)*0.006;pivot.scale.set(1+br*0.5,1+br,1+br*0.5);pivot.rotation.z=Math.sin(t*0.5)*0.012;pivot.rotation.y=Math.sin(t*0.33)*0.05;},inspect(){},reset(){}};
+ }).catch(()=>{});}
  // Each case can size its characters to its own architecture (layout.CHARACTER_SCALE).
  detective.scale.setScalar(CHARACTER_SCALE);host.scale.setScalar(CHARACTER_SCALE);
  // Photo moments: the case may hide its on-site character (e.g. when they are the masked figure in the photo).

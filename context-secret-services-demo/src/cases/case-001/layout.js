@@ -14,6 +14,9 @@ export const TERRACE = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 
 export const DETECTIVE_START = {x: -3.6, z: 2.8, rotation: 2.3};
 
+// The returning CEO is the owner's sculpted model (public/models/ceo.glb), swapped in for the procedural host.
+export const HOST_MODEL = '/models/ceo.glb';
+
 export const PLACES = {
   dessertTable: {x: 0.2, z: -2.25, w: 3.05, d: 1.16, h: 1.13},
   cake:         {x: -0.05, z: -2.1},
