@@ -17,6 +17,7 @@ export const NPC_MODELS = {
   eli: {url: '/models/npc-eli.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false, brace: 0x26335a}, // Case 3's Eli: the wrist brace is a clue
   floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 2)
   jasonGown: {url: '/models/npc-jason-gown.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7: the original Jason, in the facility's gown
+  lucia: {url: '/models/npc-lucia.glb', height: 2.25, recolor: false, variety: false}, // Case 7's Lucia (unrigged: a still figure)
   djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };

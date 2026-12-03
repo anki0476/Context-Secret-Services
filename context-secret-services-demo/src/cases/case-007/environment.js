@@ -251,7 +251,7 @@ export function buildAnnex(scene, renderer) {
   const S2 = 0.88;
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o2 => { if (o2.isMesh) o2.castShadow = true; }); return {g, ...a}; };
   const cast = {
-    lucia: actor(LOOKS.lucia, P.lucia.x, P.lucia.z, P.lucia.rotation),
+    lucia: useNpcModel(actor(LOOKS.lucia, P.lucia.x, P.lucia.z, P.lucia.rotation), 'lucia'),
     halden: actor(LOOKS.halden, P.halden.x, P.halden.z, P.halden.rotation),
     ortiz: actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation),
   };
@@ -259,8 +259,6 @@ export function buildAnnex(scene, renderer) {
   const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; useNpcModel(p, 'jasonGown', {height: 2.35}); return outer; }; // the original Jason: same face, facility gown
   const body = group(root, 0, 0, 0);
   body.add(lying(PL.x - 0.05, PL.z));
-  live(body, rbox(1.55, 0.32, 0.84, 0.14), new THREE.MeshStandardMaterial({color: 0xf2f2ee, roughness: 0.95}), PL.x + 0.28, FLOOR_Y + 0.84, PL.z);
-  live(body, rbox(0.5, 0.1, 0.66, 0.05), new THREE.MeshStandardMaterial({color: 0xe8eef0, roughness: 0.95}), PL.x + 0.95, FLOOR_Y + 0.72, PL.z); // the sheet's fold over the feet
   // posed copies for the reveal
   const hold = a => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.1, 0, -0.1); r.arms.R.elbow.rotation.set(-0.5, 0, 0); return a; };
   const bag = a => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(0.1, 0, -0.15); const b = group(r.arms.R.hand, 0, -0.16, 0.02); live(b, rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc), 0, 0, 0); return a; };
@@ -271,7 +269,7 @@ export function buildAnnex(scene, renderer) {
     escort: [useNpcModel(bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), 'floralMan', {onReady: (B, inst) => { const b = new THREE.Mesh(rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc)); b.position.set(0.32, 0.85, 0.08); inst.object.add(b); }}), actor(LOOKS.ortiz, -3.95, 3.45, 1.4), {g: van}],
     records: [useNpcModel(hold(actor(LOOKS.jasonScrubs, 5.0, 0.2, 0.4)), 'jasonGown')],
     hold: [hold(actor(LOOKS.halden, 0.5, -2.05, 0))],
-    final: [useNpcModel(actor(LOOKS.jason, -2.9, 3.55, 1.25), 'floralMan'), actor(LOOKS.lucia, -2.25, 3.2, 1.0)],
+    final: [useNpcModel(actor(LOOKS.jason, -2.9, 3.55, 1.25), 'floralMan'), useNpcModel(actor(LOOKS.lucia, -2.25, 3.2, 1.0), 'lucia')],
   };
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;
   const realFor = {copy: ['lucia'], escort: ['lucia'], records: ['lucia'], hold: ['halden', 'lucia'], final: ['lucia']}, bodyHiddenFor = ['copy', 'escort', 'records', 'hold'];
