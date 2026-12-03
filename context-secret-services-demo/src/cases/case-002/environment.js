@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HOUSE, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, glassMat, rbox, cylG, blobG, coneG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
+import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
+import {useNpcModel} from '../../characters/npc-models.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 
 // Vice palette (the case's trend look), worn in bright daylight: Sunset Pink, Vice Cyan,
@@ -324,9 +326,13 @@ export function buildRentDay(scene, renderer) {
 
   batch.flush(root);
 
-  function setPhotoMoment(on) { photo.visible = on; trapLid.visible = !on; finger.visible = !on;  }
+  // The landlord, by his toolbox: the owner's sculpted model. He took the photo, so he's not in it.
+  const LL = P.landlord, llG = group(root, LL.x, FLOOR_Y - 0.08, LL.z, LL.rotation); llG.scale.setScalar(0.88);
+  const landlord = createTownsperson({...LOOKS.manager, name: 'Mr Varga'}); llG.add(landlord.object); useNpcModel(landlord, 'floralMan');
+  function setPhotoMoment(on) { photo.visible = on; trapLid.visible = !on; finger.visible = !on; llG.visible = !on; }
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
+    landlord.motion.update(dt, 0, {reducedMotion: reduced, look: ctx.state === 'investigate' ? ctx.player : null});
     const p = ctx.player, inside = p && p.x > HOUSE.minX && p.x < HOUSE.maxX && p.z > HOUSE.minZ && p.z < HOUSE.maxZ + 0.05;
     // Constraint: the roof is always on, and lifts only while the detective is inside the house.
     const hide = !!inside;

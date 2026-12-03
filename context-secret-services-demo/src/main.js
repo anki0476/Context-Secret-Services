@@ -7,6 +7,7 @@ import {createGamePanels} from './game-panels.js';
 import {createTitleScreen} from './title-screen.js';
 import {startSoundtrack, setSoundtrack} from './soundtrack.js';
 import {sfx, materialOf, installUiSounds} from './sfx.js';
+import {npcModelsSettled} from './characters/npc-models.js';
 import {createCaseCinematic} from './case-cinematic.js';
 import {createPhotoLoader} from './photo-loader.js';
 import './style.css';
@@ -231,7 +232,7 @@ try {
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
   world.env?.setToast?.(toast);
   world.ready.then(() => { try { caseDef.onReady?.({world, found}); } catch (e) { console.error(e); } });
-  world.ready.then(() => { assetsReady = true; introSnapshot(); }).catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
+  world.ready.then(() => npcModelsSettled()).then(() => { assetsReady = true; introSnapshot(); }) /* the photo waits for sculpted NPCs (max 5 s) */.catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
 } catch (error) {
   console.error(error);
   // A broken full case falls back to its frozen version (once per session), otherwise show the error.

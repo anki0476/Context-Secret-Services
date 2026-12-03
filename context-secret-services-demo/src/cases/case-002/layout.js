@@ -40,6 +40,7 @@ export const PLACES = {
   counter:  {x: -3.9, z: -4.5, w: 3.0, d: 0.9, h: 1.28},
   sink:     {x: -4.6, z: -4.5},
   toolbox:  {x: -5.25, z: -3.25},
+  landlord: {x: -5.7, z: -2.2, rotation: 0.9},        // Mr Varga, the landlord, by his toolbox (he took the photo)
   host:     {x: -4.05, z: -1.98, rotation: 2.62},  // Dee, facing the sink (and the photo)
   sofa:     {x: 0.3, z: -4.35, w: 2.4, d: 0.9},
   coffee:   {x: 0.3, z: -2.4},
@@ -65,6 +66,7 @@ const wallRects = [...WALLS, ...FENCE].map(([x0, z0, x1, z1]) => [Math.min(x0, x
 export const COLLIDERS = {
   circles: [
     [PLACES.host.x, PLACES.host.z, 0.5],
+    [PLACES.landlord.x, PLACES.landlord.z, 0.38],
     [PLACES.pool.x, PLACES.pool.z, PLACES.pool.r + pad],
     [PLACES.toilet.x, PLACES.toilet.z, 0.6],
     [PLACES.palm.x, PLACES.palm.z, 0.7],

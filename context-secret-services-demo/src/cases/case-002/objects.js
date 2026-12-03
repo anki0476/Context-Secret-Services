@@ -4,7 +4,13 @@ import {PLACES as P, LOT} from './layout.js';
 const object = (id, name, x, z, y = .7, radius = .25, clue = null, note = 'Nothing here explains the photograph.') => ({id, name, x, z, y, radius, clue, note});
 const area = (id, name, bounds, y, note) => ({...object(id, name, (bounds[0] + bounds[1]) / 2, (bounds[2] + bounds[3]) / 2, y, 0, null, note), bounds});
 
+const person = (id, name, x, z, y, lines) => ({...object(id, name, x, z, y, .42), talk: found => (lines.find(l => (l.after || []).every(c => found.has(c))) || lines[lines.length - 1]).text});
+
 export const objects = [
+  person('landlord', 'Mr Varga, the landlord', P.landlord.x, P.landlord.z, 2.9, [
+    {after: ['tag'], text: '“A shop sticker? I didn’t look that closely. I was busy dropping my wrench.” He rubs the back of his neck. “It looked real enough to me.”'},
+    {text: '“I came to fix a sink. I pulled the trap apart and there it was.” He shudders. “She laughed, took it off me, paid the rent and said ‘Round Seven’. I took a photo. Everyone took a photo after that.”'},
+  ]),
   // Evidence.
   object('sink-trap', 'Sink trap', P.sink.x, P.sink.z + 0.25, 1.15, .45, 'tag'),
   object('sofa', 'Sofa', P.sofa.x - 0.3, P.sofa.z, 1.5, 1.0, 'chat'),

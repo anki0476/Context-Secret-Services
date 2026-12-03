@@ -8,7 +8,7 @@ export function epilogue({world, reduced}) {
   const E = story.epilogue;
   const view = s => world.renderView({pos: s.pos, target: s.target, fov: s.fov || 46, photo: !!s.photo, hideHost: !s.photo, setup: s.stage ? (on => world.env?.setStage?.(on ? s.stage : null)) : undefined});
   const slides = [
-    {src: view({pos: [0.9, 2.1, 2.3], target: [-2.4, 1.0, 0.4], stage: 'copy'}), time: '23:41', text: 'The chamber opens. Two Jasons: one wakes in Recovery and Return, the other is still on the platform. The console writes it down: returned, and retained.'},
+    {src: view({pos: [2.1, 2.3, 2.25], target: [-2.6, 1.1, 0.35], fov: 52, stage: 'copy'}), time: '23:41', text: 'The chamber opens. Two Jasons: one wakes in Recovery and Return, the other is still on the platform. The console writes it down: returned, and retained.'},
     {src: view({pos: [1.2, 2.0, 2.8], target: [-3.2, 1.0, 3.4], stage: 'escort'}), time: '23:52', text: 'One Jason, in his own clothes and holding his belongings bag, is put in the transport and driven through the gate.'},
     {src: view({pos: [4.2, 2.1, 2.2], target: [5.0, 1.0, 0.0], stage: 'records'}), time: '00:03', text: 'The other, in scrubs, finds the records room and the ledger: five people before him, all “retained”. He talks into a recorder, then writes home.'},
     {src: view({pos: [-1.6, 2.4, -2.4], target: [0.6, 1.3, -1.4], stage: 'hold'}), time: '00:14', text: 'A chlorine alarm in section C. He asks to be let out. At console 1, Dr Halden presses HOLD, and walks away.'},

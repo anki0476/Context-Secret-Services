@@ -36,6 +36,9 @@ export const FENCE = [[-6.4, -4.6, -0.2, -4.6], [-6.4, -4.6, -6.4, 2.4], [-6.4, 
 
 export const DETECTIVE_START = {x: 0.9, z: 3.85, rotation: Math.PI};
 
+// Eli is the owner's sculpted basketball player (with the wrist brace), swapped in for the built-in hooper.
+export const HOST_NPC = 'eli';
+
 export const PLACES = {
   host:      {x: 1.85, z: 3.05, rotation: 0.5},     // Eli on the side-entrance landing
   hoop:      {x: -3.3, z: -4.35},

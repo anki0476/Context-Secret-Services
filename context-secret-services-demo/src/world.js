@@ -14,6 +14,7 @@ import {createClueBeacons,createWalkMarker} from './environment/clue-beacons.js'
 import {findPath} from './pathfinding.js';
 import {createAmbient} from './environment/ambient.js';
 import {sfx} from './sfx.js';
+import {npcInstance} from './characters/npc-models.js';
 
 const C={stone:0x737ac3,tile:0xe9d5f2,wall:0xbfc6f5,teal:0x108d9c,dark:0x254b54,wood:0xa97350,cream:0xffe8b5,pink:0xf297a1,green:0x329b52,lightgreen:0x99d946,gold:0xe6b66b};
 export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onViewChange,reducedMotion=()=>false}){
@@ -64,6 +65,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  const ceo=(caseDef.createHost||createHostCEO)();host.clear();host.add(ceo.object);hostMotion=ceo.motion;
  // A case can swap its host for a sculpted model (layout.HOST_MODEL), sized to the procedural host's height.
  // Unrigged models get a gentle breathing sway instead of skeletal animation.
+ if(caseDef.layout.HOST_NPC){const hb=new THREE.Box3().setFromObject(ceo.object);npcInstance(caseDef.layout.HOST_NPC,(hb.max.y-hb.min.y)||2.35).then(inst=>{if(!inst)return;host.clear();host.add(inst.object);const keep=hostMotion;hostMotion={update:(dt,s,o)=>inst.motion.update(dt,s,o),inspect(){},reset(){}};}).catch(()=>{});}
  if(caseDef.layout.HOST_MODEL){const hb=new THREE.Box3().setFromObject(ceo.object),targetH=hb.max.y-hb.min.y;loader.loadAsync(caseDef.layout.HOST_MODEL).then(g=>{const m=g.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!(h>0.01))return;const k=(caseDef.layout.HOST_HEIGHT||targetH||2.4)/h;m.scale.multiplyScalar(k);m.position.y-=b.min.y*k;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(0.6,o.material.roughness??0.8);o.material.needsUpdate=true;}}});
   const pivot=new THREE.Group();pivot.add(m);host.clear();host.add(pivot);let t=0;

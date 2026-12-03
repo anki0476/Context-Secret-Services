@@ -9,6 +9,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture} from '../../en
 import {puddleGeo, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import * as Props from '../../environment/props.js';
+import {useNpcModel} from '../../characters/npc-models.js';
 
 const C = {
   night: 0x0f1424, concrete: 0x5a606c, concreteDark: 0x3e434e, wet: 0x2c3240, cream: 0xe9e2cf, mint: 0x8fcfbf, mintDeep: 0x5fa597,
@@ -255,7 +256,7 @@ export function buildAnnex(scene, renderer) {
     ortiz: actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation),
   };
   // the body: Jason in scrubs, lying on the platform, covered to the chin, eyes closed. Never animated.
-  const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; return outer; };
+  const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; useNpcModel(p, 'jasonGown', {height: 2.35}); return outer; }; // the original Jason: same face, facility gown
   const body = group(root, 0, 0, 0);
   body.add(lying(PL.x - 0.05, PL.z));
   live(body, rbox(1.55, 0.32, 0.84, 0.14), new THREE.MeshStandardMaterial({color: 0xf2f2ee, roughness: 0.95}), PL.x + 0.28, FLOOR_Y + 0.84, PL.z);
@@ -266,11 +267,11 @@ export function buildAnnex(scene, renderer) {
   const van = group(root, 3.4, FLOOR_Y, 4.05, Math.PI); // out of the escort shot's frame, by the gate { const v = van; live(v, rbox(2.6, 1.2, 1.3, 0.16), m(0xe8ecef), 0, 0.95, 0); live(v, rbox(0.9, 0.85, 1.26, 0.16), m(0xe8ecef), -1.6, 0.78, 0); live(v, rbox(0.6, 0.45, 1.28, 0.08), mat(0x6f86b8, {roughness: 0.1, metalness: 0.4}), -1.7, 1.0, 0); live(v, rbox(2.62, 0.16, 1.32, 0.04), m(C.teal), 0, 0.6, 0); for (const [x, z] of [[-1.5, -0.62], [0.9, -0.62], [-1.5, 0.62], [0.9, 0.62]]) live(v, new THREE.CylinderGeometry(0.26, 0.26, 0.18, 16), m(0x1a1a1d), x, 0.27, z, {rx: Math.PI / 2}); }
   const stage = {
     photo: [],
-    copy: [actor(LOOKS.jasonScrubs, -1.2, 1.3, 0.6), actor(LOOKS.jason, -3.75, 0.5, Math.PI / 2)],
-    escort: [bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), actor(LOOKS.ortiz, -3.95, 3.45, 1.4), {g: van}],
-    records: [hold(actor(LOOKS.jasonScrubs, 5.0, 0.2, 0.4))],
+    copy: [useNpcModel(actor(LOOKS.jasonScrubs, -1.2, 1.3, 0.6), 'jasonGown'), useNpcModel(actor(LOOKS.jason, -3.75, 0.5, Math.PI / 2), 'floralMan')],
+    escort: [useNpcModel(bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), 'floralMan', {onReady: (B, inst) => { const b = new THREE.Mesh(rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc)); b.position.set(0.32, 0.85, 0.08); inst.object.add(b); }}), actor(LOOKS.ortiz, -3.95, 3.45, 1.4), {g: van}],
+    records: [useNpcModel(hold(actor(LOOKS.jasonScrubs, 5.0, 0.2, 0.4)), 'jasonGown')],
     hold: [hold(actor(LOOKS.halden, 0.5, -2.05, 0))],
-    final: [actor(LOOKS.jason, -2.9, 3.55, 1.25), actor(LOOKS.lucia, -2.25, 3.2, 1.0)],
+    final: [useNpcModel(actor(LOOKS.jason, -2.9, 3.55, 1.25), 'floralMan'), actor(LOOKS.lucia, -2.25, 3.2, 1.0)],
   };
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;
   const realFor = {copy: ['lucia'], escort: ['lucia'], records: ['lucia'], hold: ['halden', 'lucia'], final: ['lucia']}, bodyHiddenFor = ['copy', 'escort', 'records', 'hold'];

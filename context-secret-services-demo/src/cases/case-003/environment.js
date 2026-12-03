@@ -11,6 +11,7 @@ import {mat, rbox, cylG, blobG, Batch, Ctx, live, group, label, canvasTexture, c
 import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
+import {useNpcModel} from '../../characters/npc-models.js';
 import {createCourtLoop} from './court-audio.js';
 
 const C = {
@@ -324,15 +325,15 @@ export function buildHussParty(scene, renderer) {
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o => { if (o.isMesh) o.castShadow = true; }); return {g, ...a}; };
   const cast = {
     mara: actor(LOOKS.mara, P.mara.x, P.mara.z, P.mara.rotation),
-    leon: actor(LOOKS.leon, P.leon.x, P.leon.z, P.leon.rotation, P.leon.y),
+    leon: useNpcModel(actor(LOOKS.leon, P.leon.x, P.leon.z, P.leon.rotation, P.leon.y), 'djLeon'), // the owner's sculpted DJ
     nadia: actor(LOOKS.nadia, P.nadia.x, P.nadia.z, P.nadia.rotation),
   };
   for (const [x, z] of [[P.mara.x, P.mara.z], [P.nadia.x, P.nadia.z]]) contact(root, x, z, 0.9, 0.9, 0.4);
   // Reenactment stills: posed copies, shown only while a still is rendered.
   const pose = (a, fn) => { const r = a.object.userData.rig; fn(r); return a; };
   const stage = {
-    court: [pose(actor(LOOKS.eli, -5.15, 0.85, 2.3), r => { r.head.rotation.set(0.35, 0, 0); })],
-    foyer: [actor(LOOKS.eli, 0.85, 0.35, -1.45), pose(actor(LOOKS.nadia, 1.05, -0.35, -0.6), r => { r.arms.L.shoulder.rotation.set(-1.0, 0.3, 0.2); r.arms.L.elbow.rotation.set(-0.6, 0, 0); r.arms.R.shoulder.rotation.set(-1.0, -0.3, -0.2); r.arms.R.elbow.rotation.set(-0.6, 0, 0); })],
+    court: [useNpcModel(pose(actor(LOOKS.eli, -5.15, 0.85, 2.3), r => { r.head.rotation.set(0.35, 0, 0); }), 'eli')],
+    foyer: [useNpcModel(actor(LOOKS.eli, 0.85, 0.35, -1.45), 'eli'), pose(actor(LOOKS.nadia, 1.05, -0.35, -0.6), r => { r.arms.L.shoulder.rotation.set(-1.0, 0.3, 0.2); r.arms.L.elbow.rotation.set(-0.6, 0, 0); r.arms.R.shoulder.rotation.set(-1.0, -0.3, -0.2); r.arms.R.elbow.rotation.set(-0.6, 0, 0); })],
     bay: [pose(actor(LOOKS.mara, 2.35, -3.25, -1.45), r => { for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-1.25, 0, s === 'L' ? 0.15 : -0.15); r.arms[s].elbow.rotation.set(-0.35, 0, 0); } r.chest.rotation.x = 0.18; })],
     final: [],
   };

@@ -14,6 +14,10 @@ export const NPC_MODELS = {
   youngWoman: {url: '/models/npc-young-woman.glb', height: 2.3, borrow: 'youngMan'},   // base 2: young woman, casual
   youngMan2: {url: '/models/npc-young-man-2.glb', height: 2.35, borrow: 'youngMan'},   // base 8: second young man
   winterGirl: {url: '/models/npc-winter-girl.glb', height: 2.3, borrow: 'youngMan'},   // winter coat, ginger hair, Nordic sweater
+  eli: {url: '/models/npc-eli.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false, brace: 0x26335a}, // Case 3's Eli: the wrist brace is a clue
+  floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 2)
+  jasonGown: {url: '/models/npc-jason-gown.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7: the original Jason, in the facility's gown
+  djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
 // The order crowds draw sculpted models in, so a crowd mixes them instead of repeating one.
@@ -30,7 +34,14 @@ const load = key => {
 };
 
 // A fresh copy of a model: its own skeleton, matte materials, standing on y = 0, scaled to the given height.
-export async function npcInstance(key, height, seed = copies++) {
+// Every instance being built, so the newspaper photo can wait until sculpted models are in place.
+const pending = new Set();
+export async function npcModelsSettled(timeoutMs = 5000) {
+  const all = Promise.allSettled([...pending]).then(() => new Promise(r => setTimeout(r, 30)));
+  return Promise.race([all, new Promise(r => setTimeout(r, timeoutMs))]);
+}
+export function npcInstance(key, height, seed = copies++) { const p = buildInstance(key, height, seed); pending.add(p); p.finally(() => pending.delete(p)); return p; }
+async function buildInstance(key, height, seed) {
   const gltf = await load(key); if (!gltf) return null;
   const scene = cloneSkinned(gltf.scene);
   scene.updateMatrixWorld(true);
@@ -39,6 +50,18 @@ export async function npcInstance(key, height, seed = copies++) {
   scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); } } });
   const holder = new THREE.Group(); holder.add(scene);
   if (NPC_MODELS[key].variety !== false) applyVariety(holder, key, seed); // height, build and an accessory per copy
+  if (NPC_MODELS[key].brace) { // a wrist brace on the right forearm, just above the hand (follows the arm)
+    holder.updateMatrixWorld(true); let hand = null, fore = null; holder.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) hand = o; if (o.isBone && /RightForeArm$/.test(o.name)) fore = o; });
+    if (hand && fore) { const H = holder.scale.y * (height || NPC_MODELS[key].height || 2.35), g = new THREE.Group(); fore.add(g); g.scale.setScalar(1 / (fore.getWorldScale(new THREE.Vector3()).y || 1));
+      const hp = fore.worldToLocal(hand.getWorldPosition(new THREE.Vector3())).multiplyScalar(fore.getWorldScale(new THREE.Vector3()).y || 1);
+      g.position.copy(hp.clone().multiplyScalar(0.62 / (fore.getWorldScale(new THREE.Vector3()).y || 1))); // a forearm brace, clearly bigger than a sweatband
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hp.clone().normalize());
+      const m = new THREE.MeshStandardMaterial({color: NPC_MODELS[key].brace, roughness: 0.8});
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(H * 0.05, H * 0.044, H * 0.15, 18), m));
+      for (const y of [-0.045, 0.045]) { const band = new THREE.Mesh(new THREE.TorusGeometry(H * 0.05, H * 0.008, 6, 20), new THREE.MeshStandardMaterial({color: 0xf6f3ee, roughness: 0.6})); band.rotation.x = Math.PI / 2; band.position.y = y * H; g.add(band); }
+      
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+  }
   // Models exported without real animation (a one-frame pose) borrow another model's clips: the rigs share the
   // same 24 bones, only the names differ ("mixamorig:Hips" vs "Hips"), so tracks are renamed to match. Only
   // rotations are copied (positions and scales stay this model's own), so the walk fits any body.
@@ -48,6 +71,16 @@ export async function npcInstance(key, height, seed = copies++) {
     const donor = await load(def.borrow), names = new Set(); scene.traverse(o => names.add(o.name));
     const rename = n => { const [node, prop] = [n.slice(0, n.lastIndexOf('.')), n.slice(n.lastIndexOf('.') + 1)]; const bare = node.replace(/^mixamorig:?/, ''); const hit = names.has(node) ? node : names.has(bare) ? bare : names.has('mixamorig' + bare) ? 'mixamorig' + bare : null; return hit ? `${hit}.${prop}` : null; };
     clips = (donor?.animations || []).map(c => { const tracks = c.tracks.filter(t => /\.quaternion$/.test(t.name) && !/headfront|HeadTop_End|_end\./i.test(t.name)) /* rotations only: bone lengths differ between models, so copied positions or extra face bones would stretch the mesh */.map(t => { const n = rename(t.name); if (!n) return null; const t2 = t.clone(); t2.name = n; return t2; }).filter(Boolean); return new THREE.AnimationClip(c.name, c.duration, tracks); });
+  }
+  // Standing still, a borrowing model keeps its own legs and spine (another rig's rotations bend them oddly) and
+  // takes only the arms from the borrowed walk, averaged into a relaxed arms-down pose: an "Idle" clip.
+  if (def.borrow && !clips.some(c => /^idle/i.test(c.name))) {
+    const walk = clips.find(c => /^walk/i.test(c.name));
+    if (walk) {
+      const arm = /(Shoulder|Arm|ForeArm|Hand)\.quaternion$/;
+      const tracks = walk.tracks.filter(t => arm.test(t.name)).map(t => { const n = t.times.length, out = new Float32Array(4), v = t.values; for (let k = 0; k < n; k++) { let sg = 1; if (k) { let d = 0; for (let c = 0; c < 4; c++) d += v[c] * v[k * 4 + c]; sg = d < 0 ? -1 : 1; } for (let c = 0; c < 4; c++) out[c] += sg * v[k * 4 + c] / n; } const l = Math.hypot(...out) || 1; for (let c = 0; c < 4; c++) out[c] /= l; const t2 = t.clone(); t2.times = new Float32Array([0]); t2.values = out; return t2; });
+      clips = [...clips, new THREE.AnimationClip('Idle', 1, tracks)];
+    }
   }
   const motion = characterAnimation({scene, animations: clips});
   return {object: holder, motion};
@@ -60,7 +93,7 @@ export async function npcInstance(key, height, seed = copies++) {
 export function useNpcModel(person, key, options = {}) {
   // match the replaced figure's height in its parent's space, so case-specific scaling still applies
   const ob = new THREE.Box3().setFromObject(person.object), ps = person.object.parent ? person.object.parent.getWorldScale(new THREE.Vector3()).y : 1;
-  const height = (ob.max.y - ob.min.y) / (ps || 1);
+  const height = options.height ?? (ob.max.y - ob.min.y) / (ps || 1); // a lying figure passes its standing height
   npcInstance(key, height > 0.5 ? height * (NPC_MODELS[key]?.heightScale || 1) : undefined).then(inst => {
     if (!inst || !person.object.parent) return;
     const parent = person.object.parent, old = person.object;
@@ -71,13 +104,24 @@ export function useNpcModel(person, key, options = {}) {
     inst.object.userData.rig = old.userData.rig;
     person.object = inst.object; person.sculpted = true;
     const bones = {}; inst.object.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
+    bones.__root = inst.object;
     options.onReady?.(bones, inst);
     // A pose is applied on top of a fixed base: every limb is restored to its snapshot first, so the pose's
     // rotations never pile up frame after frame (some bones aren't reset by the animation).
-    inst.motion.update(0, 0, {}); const base = Object.values(bones).map(b => [b, b.quaternion.clone()]);
+    inst.motion.update(0, 0, {}); const base = Object.values(bones).filter(b => b.isBone).map(b => [b, b.quaternion.clone()]);
     const applyPose = () => { if (!options.pose) return; for (const [b, q] of base) b.quaternion.copy(q); options.pose(bones); };
     const m = person.motion; m.update = (dt, speed, opts = {}) => { if (options.pose) applyPose(); else inst.motion.update(dt, speed, opts); };
     applyPose();
   });
   return person;
+}
+
+// Turn a bone about the character's own left-right axis (so a pose works whichever way the character faces).
+// `root` is the model's holder (the object useNpcModel puts in the scene).
+const _ax = new THREE.Vector3(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+export function turnBone(bone, angle, root, axis = [1, 0, 0]) {
+  if (!bone || !root) return;
+  root.getWorldQuaternion(_q); _ax.set(...axis).applyQuaternion(_q);
+  bone.parent.getWorldQuaternion(_pq); _ax.applyQuaternion(_pq.invert()).normalize();
+  bone.quaternion.premultiply(_q.setFromAxisAngle(_ax, angle));
 }
