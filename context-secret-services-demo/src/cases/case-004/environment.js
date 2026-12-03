@@ -10,6 +10,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canop
 import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
+import {useNpcModel, crowdModel} from '../../characters/npc-models.js';
 
 const C = {
   teal: 0x2f7f7a, tealDark: 0x225f5c, burgundy: 0x8f2f45, burgundyDark: 0x6e2234, brass: 0xe4b45c, cream: 0xfff3de, terrazzo: 0xf1e6d2,
@@ -281,6 +282,7 @@ export function buildOrpheum(scene, renderer) {
   const guestLooks = [LOOKS.nadia, LOOKS.leon, LOOKS.mara, LOOKS.eli, LOOKS.nadia, LOOKS.leon, LOOKS.mara];
   const flashes = [];
   const guests = P.guests.map(([x, z, ry], i) => { const a = actor({...guestLooks[i], brace: false, jersey: false, sweatband: false, name: 'Guest'}, x, z, ry); const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.3, 0, -0.1); r.arms.R.elbow.rotation.set(-0.9, 0, 0); const ph = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.01), new THREE.MeshStandardMaterial({color: 0x222222, emissive: 0xffffff, emissiveIntensity: 0})); r.arms.R.hand.add(ph); ph.position.set(0, -0.05, 0.06); flashes.push(ph); return a; });
+  guests.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, crowdModel(i)); }); // most of the crowd are sculpted models, mixed
   const stageY = ST.h;
   const pose = (a, fn) => { fn(a.object.userData.rig); return a; };
   const holdNecklace = (a, x = 0.0, y = -0.06, z = 0.06) => { const n = group(a.object.userData.rig.arms.L.hand, x, y, z); live(n, new THREE.TorusGeometry(0.09, 0.012, 6, 24, Math.PI * 1.2), brass, 0, -0.06, 0, {rz: Math.PI}); live(n, new THREE.SphereGeometry(0.03, 12, 10), mat(C.blue, {metalness: 0.4, roughness: 0.15}), 0, -0.15, 0); return a; };

@@ -6,6 +6,7 @@
 // It never touches clue objects or colliders, and the world hides it for photo moments and stills.
 import * as THREE from 'three';
 import {createTownsperson, LOOKS} from '../characters/townsfolk.js';
+import {useNpcModel, crowdModel} from '../characters/npc-models.js';
 
 const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
 const CROWD = [
@@ -25,6 +26,7 @@ export function createAmbient(scene, cfg = {}) {
     const p = createTownsperson(look), g = new THREE.Group();
     g.scale.setScalar(w.scale ?? 0.88); g.add(p.object); root.add(g);
     p.object.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    if (!cfg.winter) useNpcModel(p, crowdModel(i + (w.seed || 0))); // passers-by are the sculpted models
     const rig = p.object.userData.rig, hipY = rig?.hips.position.y ?? 0, len = w.x1 - w.x0, speed = w.speed ?? 0.55 + (i % 3) * 0.08;
     let s = (w.start ?? (0.2 + i * 0.37)) * len * 2, phase = i * 1.3;
     parts.push((t, dt, reduced) => {
@@ -32,7 +34,7 @@ export function createAmbient(scene, cfg = {}) {
       s = (s + dt * speed) % (len * 2); phase += dt * speed * 6.2;
       const fwd = s < len, x = fwd ? w.x0 + s : w.x1 - (s - len);
       g.position.set(x, w.y ?? 0, w.z + (fwd ? -0.18 : 0.18)); g.rotation.y = fwd ? Math.PI / 2 : -Math.PI / 2;
-      p.motion.update(dt, 0, {reducedMotion: reduced});
+      p.motion.update(dt, 0, {reducedMotion: reduced, worldSpeed: reduced ? 0 : speed});
       if (!rig || reduced) return;
       const sw = Math.sin(phase), sw2 = Math.sin(phase + Math.PI);
       rig.legs.L.hip.rotation.x = sw * 0.5; rig.legs.R.hip.rotation.x = sw2 * 0.5;

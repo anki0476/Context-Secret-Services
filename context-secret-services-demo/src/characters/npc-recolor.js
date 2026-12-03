@@ -1,0 +1,58 @@
+// Per-character recolouring for sculpted NPCs. Their clothes and hair are painted into one texture, so a small
+// shader picks out a colour range (e.g. "the blue shirt": hue 205–245°, saturated) and re-tints just those
+// pixels for this copy of the model. Skin sits in a different range and is left alone.
+import * as THREE from 'three';
+
+// What can be recoloured on each model: up to two regions, as sRGB hue range (degrees, may wrap past 360),
+// minimum saturation and a value (brightness) range.
+export const RECOLOR_RULES = {
+  youngMan:  [{hue: [205, 248], sat: 0.40, val: [0.18, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
+  youngWoman:[{hue: [340, 367], sat: 0.38, val: [0.42, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
+  youngMan2: [{hue: [338, 372], sat: 0.50, val: [0.30, 1.0], role: 'shirt'}, {hue: [192, 238], sat: 0.28, val: [0.15, 1.0], role: 'trousers'}],
+};
+// Palettes: a shirt is a new hue; hair is a hue/saturation/brightness change from the painted dark brown.
+const SHIRTS = [0, 55, 95, 150, 185, 230, 270, 315, 340, 205, 125, 45];
+// painted hair is dark brown (~25°): brown, black, auburn, golden blonde, grey, chestnut
+const HAIR = [{h: 0, s: 1, v: 1}, {h: 0, s: 0.55, v: 0.45}, {h: -12, s: 1.4, v: 1.5}, {h: 13, s: 0.85, v: 2.5}, {h: 0, s: 0.08, v: 2.3}, {h: -5, s: 1.2, v: 1.3}];
+const TROUSERS = [{h: 215, s: 1, v: 1}, {h: 30, s: 0.5, v: 1.1}, {h: 0, s: 0.05, v: 0.7}, {h: 100, s: 0.5, v: 0.9}, {h: 260, s: 0.6, v: 0.9}];
+
+// Choose a look for copy number `seed`: spreads shirts and hair so neighbours rarely match.
+export function lookFor(key, seed) {
+  const rules = RECOLOR_RULES[key] || [];
+  return rules.map((r, i) => {
+    if (r.role === 'shirt') return {mode: 'hue', h: SHIRTS[(seed * 5 + i * 3 + key.length) % SHIRTS.length], s: 1, v: 1};
+    if (r.role === 'hair') { const c = HAIR[(seed * 7 + 1) % HAIR.length]; return {mode: 'shift', ...c}; }
+    const c = TROUSERS[(seed * 3 + 2) % TROUSERS.length]; return {mode: 'hue', ...c};
+  });
+}
+
+export function applyRecolor(material, key, look) {
+  const rules = RECOLOR_RULES[key]; if (!rules || !material?.map) return;
+  const u = {};
+  rules.forEach((r, i) => {
+    u[`rcHue${i}`] = {value: new THREE.Vector2(r.hue[0] / 360, r.hue[1] / 360)}; u[`rcSV${i}`] = {value: new THREE.Vector3(r.sat, r.val[0], r.val[1])};
+    const L = look[i] || {mode: 'shift', h: 0, s: 1, v: 1};
+    u[`rcTo${i}`] = {value: new THREE.Vector4(L.h / 360, L.s, L.v, L.mode === 'hue' ? 1 : 0)};
+  });
+  const n = rules.length;
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, u);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      ${rules.map((_, i) => `uniform vec2 rcHue${i}; uniform vec3 rcSV${i}; uniform vec4 rcTo${i};`).join('\n')}
+      vec3 rc_rgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);float e=1.0e-10;return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x);}
+      vec3 rc_hsv2rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
+      vec3 rc_apply(vec3 lin, vec2 hr, vec3 sv, vec4 to){
+        vec3 srgb=pow(max(lin,0.0),vec3(1./2.2)); vec3 h=rc_rgb2hsv(srgb);
+        float hue=h.x; if(hr.y>1.0 && hue<hr.y-1.0) hue+=1.0;
+        float inHue=smoothstep(hr.x-0.02,hr.x+0.01,hue)*(1.0-smoothstep(hr.y-0.01,hr.y+0.02,hue));
+        float w=inHue*smoothstep(sv.x-0.08,sv.x+0.04,h.y)*smoothstep(sv.y-0.04,sv.y+0.02,h.z)*(1.0-smoothstep(sv.z-0.02,sv.z+0.04,h.z));
+        if(w<0.001) return lin;
+        vec3 n=h; if(to.w>0.5){ n.x=fract(to.x + (hue-(hr.x+hr.y)*0.5)*0.35); } else { n.x=fract(h.x+to.x); }
+        n.y=clamp(h.y*to.y,0.0,1.0); n.z=clamp(h.z*to.z,0.0,1.0);
+        return mix(lin, pow(rc_hsv2rgb(n),vec3(2.2)), w);
+      }`).replace('#include <map_fragment>', `#include <map_fragment>
+      ${rules.map((_, i) => `diffuseColor.rgb = rc_apply(diffuseColor.rgb, rcHue${i}, rcSV${i}, rcTo${i});`).join('\n')}`);
+  };
+  material.customProgramCacheKey = () => `rc-${key}-${n}`;
+  material.needsUpdate = true;
+}

@@ -10,6 +10,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from 
 import * as Props from '../../environment/props.js';
 import {street as buildStreet, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
+import {useNpcModel, crowdModel} from '../../characters/npc-models.js';
 
 const C = {
   snow: 0xf3f7fc, snowShade: 0xdbe6f2, wallIn: 0xf6e7cc, wood: 0xb4723f, woodDark: 0x7a4a2a, woodLight: 0xd29a62, stucco: 0xe9d3b4, brick: 0xb5573f,
@@ -217,15 +218,26 @@ export function buildSantaHall(scene, renderer) {
   // --- People ----------------------------------------------------------------------------------------
   const S2 = 0.88;
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o2 => { if (o2.isMesh) o2.castShadow = true; }); return {g, ...a}; };
+  // The owner's sculpted Santa replaces the built-in one, in all three of his poses. Bones are turned about the
+  // character's own left-right axis, so the pose works whichever way he faces.
+  const santaPose = {
+    sit: B => { turn(B.LeftUpLeg, -1.5); turn(B.RightUpLeg, -1.5); turn(B.LeftLeg, 1.5); turn(B.RightLeg, 1.5); turn(B.LeftArm, -0.35); turn(B.RightArm, -0.35); turn(B.LeftForeArm, -0.5); turn(B.RightForeArm, -0.5); },
+    reach: B => { turn(B.RightArm, -1.3); turn(B.RightForeArm, -0.2); },
+    carry: B => { turn(B.LeftArm, -0.85); turn(B.RightArm, -0.85); turn(B.LeftForeArm, -0.9); turn(B.RightForeArm, -0.9); },
+  };
+  const _ax = new THREE.Vector3(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+  function turn(bone, angle) { if (!bone) return; bone.parent.updateWorldMatrix(true, false); let r = bone; while (r.parent && !r.userData.npcRoot) r = r.parent; r.getWorldQuaternion(_q); _ax.set(1, 0, 0).applyQuaternion(_q); bone.parent.getWorldQuaternion(_pq); _ax.applyQuaternion(_pq.invert()).normalize(); bone.quaternion.premultiply(_q.setFromAxisAngle(_ax, angle)); }
+  const sculptedSanta = (a, pose) => useNpcModel(a, 'santa', {pose: santaPose[pose], onReady: (B, inst) => { inst.object.userData.npcRoot = true; if (pose === 'carry') { live(inst.object, rbox(0.22, 0.16, 0.18, 0.02), m(C.blue), -0.16, 1.32, 0.42); live(inst.object, rbox(0.2, 0.14, 0.16, 0.02), m(C.burgundy), 0.17, 1.36, 0.42); } }});
   const sit = (a, drop = 0.36) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.legs[s].hip.rotation.x = -1.45; r.legs[s].knee.rotation.x = 1.45; } a.g.position.y -= drop; return a; };
   const cast = {
     hana: actor(LOOKS.hana, P.hana.x, P.hana.z, P.hana.rotation),
-    santa: sit(actor(LOOKS.santa, P.santa.x, P.santa.z, P.santa.rotation), 0.3),
+    santa: sit(sculptedSanta(actor(LOOKS.santa, P.santa.x, P.santa.z, P.santa.rotation), 'sit'), 0.3),
     nora: actor(LOOKS.nora, P.nora.x, P.nora.z, P.nora.rotation),
     coatcheck: actor(LOOKS.coatcheck, P.coatcheck.x, P.coatcheck.z, P.coatcheck.rotation),
   };
   const guestLooks = [{...LOOKS.mara, scarf: C.cranberry}, {...LOOKS.leon, scarf: C.evergreen}, {...LOOKS.nadia, scarf: C.cranberry}, {...LOOKS.eli, brace: false, jersey: false, sleeves: 'long', scarf: C.gold}];
   const guests = P.guests.map(([x, z, ry], i) => actor({...guestLooks[i % guestLooks.length], name: 'Guest'}, x, z, ry));
+  guests.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, crowdModel(i)); }); // most of the crowd are sculpted models, mixed
   const street = [[-2.9, 3.4, 0.4, LOOKS.nadia], [4.6, 3.3, -0.6, LOOKS.mara], [5.4, -0.9, -1.6, LOOKS.leon]].map(([x, z, ry, look]) => actor({...look, scarf: C.cranberry, name: 'Passer-by'}, x, z, ry));
   // posed copies for the photo and the reenactment
   const holdBox = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.85, 0, s === 'L' ? -0.25 : 0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const bx = group(r.chest, 0, 0.02, 0.48); bx.scale.setScalar(1.7); bx.rotation.x = 0.5; watchBox(bx); return a; };
@@ -233,9 +245,9 @@ export function buildSantaHall(scene, renderer) {
   const carryTwo = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.9, 0, s === 'L' ? 0.25 : -0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const p1 = group(r.chest, -0.15, -0.15, 0.42), p2 = group(r.chest, 0.17, -0.12, 0.42); live(p1, rbox(0.22, 0.16, 0.18, 0.02), m(C.blue), 0, 0, 0); live(p2, rbox(0.2, 0.14, 0.16, 0.02), m(C.burgundy), 0, 0, 0); return a; };
   const C14 = {x: P.cubbies.x - P.cubbies.w / 2 + cw / 2 + 6 * cw, y: FLOOR_Y + 0.3 + 1 * 0.48};
   const stage = {
-    photo: [holdBox(sit(actor(LOOKS.hana, -2.3, -2.55, 0.55))), reach(actor(LOOKS.santa, -1.5, -2.85, -1.2))],
+    photo: [holdBox(sit(actor(LOOKS.hana, -2.3, -2.55, 0.55))), reach(sculptedSanta(actor(LOOKS.santa, -1.5, -2.85, -1.2), 'reach'))],
     noraCubby: [reach(actor(LOOKS.nora, C14.x + 0.35, P.cubbies.z + 0.8, Math.PI + 0.5), 'L')],
-    santaCollect: [carryTwo(actor(LOOKS.santa, C14.x - 0.1, P.cubbies.z + 0.8, 0.3))],
+    santaCollect: [carryTwo(sculptedSanta(actor(LOOKS.santa, C14.x - 0.1, P.cubbies.z + 0.8, 0.3), 'carry'))],
     final: [actor(LOOKS.hana, -3.5, -2.6, 0.95), actor(LOOKS.nora, -2.9, -2.95, 0.15)],
   };
   const parcel14 = group(root, C14.x, C14.y + 0.02, P.cubbies.z + 0.33); live(parcel14, rbox(0.22, 0.16, 0.18, 0.02), m(C.burgundy), 0.06, 0.08, 0); live(parcel14, rbox(0.2, 0.18, 0.18, 0.02), m(C.blue), -0.14, 0.09, 0); stage.noraCubby.push({g: parcel14});
