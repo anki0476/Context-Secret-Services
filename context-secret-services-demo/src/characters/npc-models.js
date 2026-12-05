@@ -51,8 +51,11 @@ async function buildInstance(key, height, seed) {
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(scene), h = box.max.y - box.min.y;
   const k = (height || NPC_MODELS[key].height || 2.35) / (h || 1); scene.scale.multiplyScalar(k); scene.position.y -= box.min.y * k;
-  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); if (NPC_MODELS[key].uniform) applyUniform(o, NPC_MODELS[key].uniform); } } });
+  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = true; o.userData.cullPad = true; if (o.material) { o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); if (NPC_MODELS[key].recolor !== false) applyRecolor(o.material, key, lookFor(key, seed)); if (NPC_MODELS[key].uniform) applyUniform(o, NPC_MODELS[key].uniform); } } });
   const holder = new THREE.Group(); holder.add(scene);
+  // Frustum culling for skinned meshes: a bind-pose bounding sphere, padded for swinging limbs, so off-screen
+  // characters cost nothing to draw. Rendering also stamps the time, so their animation can sleep (below).
+  scene.traverse(o => { if (o.isMesh && o.userData.cullPad) { if (o.isSkinnedMesh) { o.computeBoundingSphere(); o.boundingSphere.radius *= 1.6; } else { o.geometry.computeBoundingSphere(); } o.onBeforeRender = () => { holder.userData.seenAt = performance.now(); }; } });
   if (NPC_MODELS[key].variety !== false) applyVariety(holder, key, seed); // height, build and an accessory per copy
   if (NPC_MODELS[key].cast) { // a plaster cast over the whole right forearm, wrist to elbow
     holder.updateMatrixWorld(true); let hand = null, fore = null; holder.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) hand = o; if (o.isBone && /RightForeArm$/.test(o.name)) fore = o; });
@@ -123,7 +126,10 @@ export function useNpcModel(person, key, options = {}) {
     // rotations never pile up frame after frame (some bones aren't reset by the animation).
     inst.motion.update(0, 0, {}); const base = Object.values(bones).filter(b => b.isBone).map(b => [b, b.quaternion.clone()]);
     const applyPose = () => { if (!options.pose) return; for (const [b, q] of base) b.quaternion.copy(q); options.pose(bones); };
-    const m = person.motion; m.update = (dt, speed, opts = {}) => { if (options.pose) applyPose(); else inst.motion.update(dt, speed, opts); };
+    // Animation LOD: a character nobody has seen for a moment (off screen or hidden) skips its skeleton update,
+    // then catches up in one step when it comes back into view.
+    let owed = 0; const m = person.motion;
+    m.update = (dt, speed, opts = {}) => { if (options.pose) { applyPose(); return; } if (performance.now() - (inst.object.userData.seenAt || 0) > 250 && inst.object.userData.seenAt) { owed = Math.min(1, owed + dt); return; } inst.motion.update(dt + owed, speed, opts); owed = 0; };
     applyPose();
   });
   return person;

@@ -170,12 +170,13 @@ function introSnapshot() {
     let row = frame.querySelector('.news-extras'); if (!row) { row = document.createElement('div'); row.className = 'news-extras'; $('photo-area').after(row); }
     row.replaceChildren(...extras.map((cam, i) => { const f = document.createElement('figure'); const img = document.createElement('img'); img.alt = story.newspaper.extraAlts?.[i] || ''; img.src = world.renderView({pos: cam.pos, target: cam.target, fov: cam.fov || 34, w: 420, h: 280, setup: on => world.env?.setStage?.(on ? cam.stage : null)}); const c = document.createElement('figcaption'); c.textContent = story.newspaper.captions[i]; f.append(img, c); return f; }));
   }
-  photoLoader.show(world.renderPhoto(r.width, r.height)).then(() => { $('enter').disabled = false; if (nested && !opened) enter(); }).catch(() => { $('enter').disabled = true; if (nested && !opened) { $('enter').disabled = false; enter(); } });
+  const photo = world.renderPhoto(r.width, r.height); if (!nested) world.sleep(); // nothing live behind the newspaper: a feed post costs nothing until it's opened
+  photoLoader.show(photo).then(() => { $('enter').disabled = false; if (nested && !opened) enter(); }).catch(() => { $('enter').disabled = true; if (nested && !opened) { $('enter').disabled = false; enter(); } });
 }
 async function enter(event) {
   if (opened || !world || !assetsReady || $('enter').disabled) return;
   if (!nested && redditContext && event?.isTrusted && getWebViewMode() === 'inline') { requestExpandedMode(event, 'game', {title: 'Context Secret Services'}); return; }
-  startSoundtrack(); opened = true; $('enter').disabled = true;
+  world.wake(); startSoundtrack(); opened = true; $('enter').disabled = true;
   try {
     document.querySelector('.launch-loading')?.remove();
     await cinematic.play(async () => {
@@ -232,7 +233,7 @@ try {
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
   world.env?.setToast?.(toast);
   world.ready.then(() => { try { caseDef.onReady?.({world, found}); } catch (e) { console.error(e); } });
-  world.ready.then(() => npcModelsSettled()).then(() => { assetsReady = true; introSnapshot(); }) /* the photo waits for sculpted NPCs (max 5 s) */.catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
+  world.ready.then(() => npcModelsSettled()).then(() => world.prewarm()) /* compile every shader now, so nothing hitches mid-game */.then(() => { assetsReady = true; introSnapshot(); }) /* the photo waits for sculpted NPCs (max 5 s) */.catch(error => { console.error(error); assetsReady = true; introSnapshot(); toast('Character assets could not load. Reload to retry.'); });
 } catch (error) {
   console.error(error);
   // A broken full case falls back to its frozen version (once per session), otherwise show the error.

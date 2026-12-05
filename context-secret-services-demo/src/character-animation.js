@@ -7,9 +7,12 @@ export const CALICO_WALK_SPEED = .32 / (.62 * .8) * 1.3;
 const findClip = (gltf, re) => gltf.animations.find(a => re.test(a.name));
 
 // A neutral standing pose from a walk cycle: the average of every key in each track (quaternions are
-// sign-aligned and normalised), so the legs land straight under the body instead of mid-stride.
+// sign-aligned and normalised).
+// Legs are left out: an averaged stride bends the knees, so standing legs fall back to the model's own straight
+// rest pose (the mixer blends unkeyed weight back to the bind pose).
+const LEG = /((UpLeg|Leg|Foot|ToeBase|Toe_End)\.(quaternion|position)|Hips\.position)$/i;
 function standingClip(clip) {
-  const tracks = clip.tracks.map(track => {
+  const tracks = clip.tracks.filter(t => !LEG.test(t.name)).map(track => {
     const size = track.getValueSize(), n = track.times.length, out = new Float32Array(size), v = track.values;
     const quat = track instanceof THREE.QuaternionKeyframeTrack;
     for (let k = 0; k < n; k++) {
@@ -63,7 +66,7 @@ export function characterAnimation(gltf) {
     inspect() { if (gesture) return; gesture = true; gestureTime = 0; inspection?.reset().setEffectiveWeight(0).play(); },
     reset() { amount = 0; runAmt = 0; gesture = false; gestureTime = 0; turn = 0; inspection?.stop(); walk.time = 0; idle.time = 0; if (run) run.time = 0; },
     update(dt, speed = 0, options = {}) {
-      dt = Math.min(Math.max(dt, 0), .05); elapsed += dt;
+      dt = Math.min(Math.max(dt, 0), .1); elapsed += dt;
       const actualSpeed = options.worldSpeed ?? speed * walkSpeed;
       amount = THREE.MathUtils.damp(amount, THREE.MathUtils.clamp(actualSpeed / (walkSpeed * 0.35), 0, 1), 14, dt);
       runAmt = run ? THREE.MathUtils.damp(runAmt, THREE.MathUtils.clamp((actualSpeed - walkSpeed * 1.25) / (walkSpeed * 0.6), 0, 1), 8, dt) : 0;
