@@ -13,6 +13,8 @@ export const UNITS_PER_METRE = 1.45;
 export const FLOOR_Y = 0.08;
 export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.4, maxZ: 4.2};
+// The pavement and road out front: the detective can wander onto them.
+export const STREET_BOUNDS = {minX: -12, maxX: 12, minZ: 4.1, maxZ: 13.1};
 export const CHARACTER_SCALE = 0.88;
 export const DOOR_H = 2.75;
 

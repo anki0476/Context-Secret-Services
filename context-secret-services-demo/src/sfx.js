@@ -28,12 +28,21 @@ export const sfx = {
   // UI: a soft wooden tick (rate-limited so a burst of buttons doesn't rattle)
   click() { const now = performance.now(); if (now - lastClick < 40) return; lastClick = now; play(t => { tone(1750, t, {type: 'triangle', d: 0.03, peak: 0.08}); noise(t, {d: 0.015, peak: 0.05, f: 4000, q: 2}); }); },
   tab() { play(t => tone(1300, t, {type: 'triangle', d: 0.04, peak: 0.07, to: 1500})); },
-  // a person talks / a toast arrives
-  blip(chief = false) { play(t => { tone(chief ? 520 : 880, t, {type: 'sine', d: 0.09, peak: 0.08}); tone(chief ? 780 : 1320, t + 0.06, {type: 'sine', d: 0.12, peak: 0.06}); }); },
+  // a person talks / a toast arrives: two soft woodblock taps (not a rising sine, which sounds like a phone assistant)
+  blip(chief = false) { play(t => { const f = chief ? 520 : 760; for (const [dt, k] of [[0, 1], [0.075, 0.84]]) { tone(f * k, t + dt, {type: 'sine', d: 0.05, peak: 0.07}); tone(f * k * 2.76, t + dt, {type: 'sine', d: 0.02, peak: 0.02}); } }); },
   // looking closely at something ordinary
   inspect() { play(t => noise(t, {d: 0.12, peak: 0.08, f: 900, to: 2200, q: 0.8})); },
-  // picking up a piece of evidence: a bright two-note chime
-  pickup() { play(t => { tone(1047, t, {type: 'triangle', d: 0.25, peak: 0.14}); tone(1568, t + 0.08, {type: 'triangle', d: 0.35, peak: 0.12}); noise(t, {d: 0.06, peak: 0.04, f: 6000, q: 1}); }); },
+  // finding a piece of evidence: an evidence card flicked out, then a woody marimba "plunk-plink-plunk"
+  // (minor, falling then resolving), with a faint brush of a magnifier glint. Deliberately not a rising chime.
+  pickup() {
+    play(t => {
+      noise(t, {d: 0.09, peak: 0.1, f: 2200, to: 5200, q: 0.7}); // card snapped out of a sleeve
+      const mar = (f, at, p) => { tone(f, at, {type: 'sine', a: 0.002, d: 0.28, peak: p}); tone(f * 4, at, {type: 'sine', a: 0.001, d: 0.05, peak: p * 0.35}); tone(f * 10, at, {type: 'sine', a: 0.001, d: 0.015, peak: p * 0.12}); };
+      mar(587, t + 0.07, 0.16); mar(440, t + 0.17, 0.14); mar(523, t + 0.27, 0.15); // D5, A4, C5
+      tone(196, t + 0.07, {type: 'triangle', d: 0.35, peak: 0.06}); // a low pluck underneath for weight
+      noise(t + 0.3, {d: 0.18, peak: 0.025, f: 7500, q: 2}); // glint
+    });
+  },
   // filing it: paper swish, then the folder stamp
   file() { play(t => { noise(t, {d: 0.18, peak: 0.12, f: 1500, to: 5000, q: 0.7}); tone(140, t + 0.2, {type: 'sine', d: 0.12, peak: 0.25, to: 70}); noise(t + 0.2, {d: 0.05, peak: 0.12, type: 'lowpass', f: 900}); }); },
   // a stubborn container gets a knock or a tug

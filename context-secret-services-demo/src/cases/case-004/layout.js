@@ -14,6 +14,8 @@ export const UNITS_PER_METRE = 1.45;
 export const FLOOR_Y = 0.08;
 export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.4, maxZ: 4.2};
+// The pavement and road out front: the detective can wander onto them.
+export const STREET_BOUNDS = {minX: -12, maxX: 12, minZ: 4.1, maxZ: 13.1};
 export const CHARACTER_SCALE = 0.88;
 export const DOOR_H = 2.75;
 
@@ -108,7 +110,7 @@ export const CAMERAS = {
   reveal: {pos: [1.9, 3.0, 2.0]},
   // The two smaller front-page photos (rendered from the same set): THE HANDOVER, THE OPEN DISPLAY.
   extras: [
-    {stage: 'spy', pos: [3.9, 2.25, -0.4], target: [5.9, 1.8, -1.15], fov: 34},
+    {stage: 'spy', pos: [3.55, 2.5, -0.3], target: [5.9, 2.0, -1.15], fov: 34},
     {stage: 'bat', pos: [3.7, 2.25, 1.9], target: [5.65, 1.75, 0.9], fov: 36},
   ],
   // The full production frame: the same shot, uncropped.

@@ -226,6 +226,7 @@ try {
     reducedMotion: reduced,
     caseDef,
   });
+  if (import.meta.env.DEV) window.__game = world; // dev-only handle for playtest scripts
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
   world.env?.setToast?.(toast);
   world.ready.then(() => { try { caseDef.onReady?.({world, found}); } catch (e) { console.error(e); } });

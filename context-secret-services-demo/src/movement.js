@@ -2,11 +2,13 @@ import * as case001 from './cases/case-001/layout.js';
 // Ground-plane collision proxies come from the active case layout and
 // already include room for the detective's body.
 export let WALK_BOUNDS = case001.WALK_BOUNDS;
-let circles = case001.COLLIDERS.circles, rectangles = case001.COLLIDERS.rectangles, version = 0;
-export function useMovementLayout(layout) { WALK_BOUNDS = layout.WALK_BOUNDS; circles = layout.COLLIDERS.circles; rectangles = layout.COLLIDERS.rectangles; version++; }
+let STREET = null, circles = case001.COLLIDERS.circles, rectangles = case001.COLLIDERS.rectangles, version = 0;
+export function useMovementLayout(layout) { WALK_BOUNDS = layout.WALK_BOUNDS; STREET = layout.STREET_BOUNDS || null; circles = layout.COLLIDERS.circles; rectangles = layout.COLLIDERS.rectangles; version++; }
 export const layoutVersion = () => version;
+// The pavement and road in front of the lot (cases that have one): walkable, at the street's own height.
+export const onStreet=(x,z)=>!!STREET&&x>STREET.minX&&x<STREET.maxX&&z>STREET.minZ&&z<STREET.maxZ;
 export function canStand(x,z){
-  if(x<WALK_BOUNDS.minX||x>WALK_BOUNDS.maxX||z<WALK_BOUNDS.minZ||z>WALK_BOUNDS.maxZ)return false;
+  if((x<WALK_BOUNDS.minX||x>WALK_BOUNDS.maxX||z<WALK_BOUNDS.minZ||z>WALK_BOUNDS.maxZ)&&!onStreet(x,z))return false;
   if(circles.some(([cx,cz,r])=>(x-cx)**2+(z-cz)**2<r*r))return false;
   return !rectangles.some(([left,right,back,front])=>x>left&&x<right&&z>back&&z<front);
 }

@@ -14,6 +14,8 @@ export const UNITS_PER_METRE = 1.45;
 export const FLOOR_Y = 0.08;
 export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.45, maxZ: 4.2};
+// The pavement and road out front: the detective can wander onto them.
+export const STREET_BOUNDS = {minX: -12, maxX: 12, minZ: 4.1, maxZ: 13.3};
 
 // House shell and interior walls: [x0, z0, x1, z1] centre-lines (axis-aligned), thickness 0.2.
 export const HOUSE = {minX: -6.6, maxX: 2.6, minZ: -4.95, maxZ: 0.6, wallH: 1.25, backWallH: 3.4};

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {moveOnTerrace,cameraRelativeMovement} from './movement.js';
+import {moveOnTerrace,cameraRelativeMovement,WALK_BOUNDS,canStand,onStreet} from './movement.js';
 import {createCalicoDetective} from './characters/calico-detective.js';
 import {createHostCEO} from './characters/host-ceo.js';
 import {createClueBeacons,createWalkMarker} from './environment/clue-beacons.js';
@@ -129,6 +129,24 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
   if(paused||state!=='investigate'||document.hidden){slowFor=fastFor=0;return;}
   ema+=(ms-ema)*0.1;if(ema>21){slowFor+=ms;fastFor=0;if(slowFor>800){setScale(drs-0.05);slowFor=0;}}else if(ema<17.5){fastFor+=ms;slowFor=0;if(fastFor>2500&&drs<1){setScale(drs+0.05);fastFor=0;}}else{slowFor=fastFor=0;}}
  function fullRes(fn){return(...a)=>{const k=drs;if(k<1){renderer.setPixelRatio(FULL);width=0;}renderer.shadowMap.needsUpdate=true;try{return fn(...a);}finally{if(k<1){renderer.setPixelRatio(FULL*k);width=0;}renderer.shadowMap.needsUpdate=true;}};}
+ // Climbing: when the cat walks into something low (a crate, a step, a bench), it checks the real surface ahead
+ // with a downward ray and hops up onto it; off the far side it drops back down. Walls and tall furniture still
+ // block. People are never climbable.
+ const STEP=.55,downRay=new THREE.Raycaster(),_down=new THREE.Vector3(0,-1,0),_from=new THREE.Vector3();let climbY=0,climbVis=0;
+ const isPerson=o=>{for(let n=o;n;n=n.parent){if(n.userData?.rig||n.isSkinnedMesh||n===detective||n===host)return true;}return false;};
+ function surfaceAt(x,z,fromAbove){if(!env?.root)return .08;_from.set(x,fromAbove?8:.08+climbY+STEP+.35,z);downRay.set(_from,_down);downRay.far=_from.y+1.5;const hit=downRay.intersectObject(env.root,true).find(h=>h.object.visible&&h.object.isMesh&&!isPerson(h.object)&&h.face&&(fromAbove||h.face.normal.y>-.2));return hit?hit.point.y:.08;}
+// Step-up climbing (and the street's lower ground): the cat hops onto anything low enough (STEP) that a collider
+// would otherwise block, walks along it, and drops back down. Walls and tall furniture still stop it. From
+// above, the first thing a ray meets is the real top of whatever is there, so tall things can't be "climbed".
+function climbMove(pos,dx,dz,next){
+  const want={x:pos.x+dx,z:pos.z+dz},blocked=Math.hypot(next.x-want.x,next.z-want.z)>1e-4,inside=p=>p.x>WALK_BOUNDS.minX&&p.x<WALK_BOUNDS.maxX&&p.z>WALK_BOUNDS.minZ&&p.z<WALK_BOUNDS.maxZ;
+  if(blocked&&(inside(want)||onStreet(want.x,want.z))){const top=surfaceAt(want.x,want.z,true)-.08;if(top<=climbY+STEP&&top>climbY-.8){climbY=top;return want;}}
+  if(next.x===pos.x&&next.z===pos.z)return next;
+  if(Math.abs(climbY)<.01&&inside(next))return next; // ordinary floor: nothing to check
+  const top=surfaceAt(next.x,next.z,!inside(next))-.08;
+  if(top<=climbY+STEP){climbY=Math.max(-.8,top);return next;}
+  return {x:pos.x,z:pos.z};
+}
  // The loop sleeps while nothing on screen needs it (behind the newspaper, in a feed post, in a hidden tab).
  function sleep(){if(asleep)return;asleep=true;cancelAnimationFrame(raf);}
  function wake(){if(!asleep)return;asleep=false;lastFrame=lastTick=performance.now();renderer.shadowMap.needsUpdate=true;tick();}
@@ -141,7 +159,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
    if(walk){let wp=walk.points[0],dx=wp.x-detective.position.x,dz=wp.z-detective.position.z,d=Math.hypot(dx,dz);if(d<.12&&walk.points.length>1){walk.points.shift();wp=walk.points[0];dx=wp.x-detective.position.x;dz=wp.z-detective.position.z;d=Math.hypot(dx,dz);}if(d<.08){walk.onArrive?.();walk=null;walkMarker.arrive();direction={x:0,z:0};}else{const slow=walk.points.length===1?Math.min(1,d/.35):1;direction={x:dx/d*Math.max(.35,slow),z:dz/d*Math.max(.35,slow)};}}
    if(now<inspectingUntil){direction={x:0,z:0};locomotion.reset();}
    const delta=locomotion.step(direction,dt);
-   const next=moveOnTerrace(detective.position,delta.dx,delta.dz);
+   const next=climbMove(detective.position,delta.dx,delta.dz,moveOnTerrace(detective.position,delta.dx,delta.dz));
    actualSpeed=dt>0?Math.hypot(next.x-detective.position.x,next.z-detective.position.z)/dt:0;
    detective.position.x=next.x;detective.position.z=next.z;
    const look=now<inspectingUntil&&inspectionTarget?{x:inspectionTarget.x-next.x,z:inspectionTarget.z-next.z}:direction;
@@ -150,13 +168,13 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  const walking=actualSpeed>.02;
  if(characterMotion)characterMotion.update(dt,0,{worldSpeed:actualSpeed,turnRate,reducedMotion:reducedMotion()});
  hostMotion?.update(dt,0,{reducedMotion:reducedMotion(),look:state==='investigate'?detective.position:null});
- if(!riggedDetective&&walking){stride+=dt*10;detective.position.y=.08+(reducedMotion()?0:Math.abs(Math.sin(stride))*.035);movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i]+(reducedMotion()?0:Math.sin(stride)*(i%2?1:-1)*.22);});}
- else{detective.position.y=.08;movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i];});}
+ climbVis=THREE.MathUtils.damp(climbVis,climbY,climbY>climbVis?14:9,dt);if(!riggedDetective&&walking){stride+=dt*10;detective.position.y=climbVis+.08+(reducedMotion()?0:Math.abs(Math.sin(stride))*.035);movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i]+(reducedMotion()?0:Math.sin(stride)*(i%2?1:-1)*.22);});}
+ else{detective.position.y=.08+climbVis;movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i];});}
  env.update(t,reducedMotion(),{player:detective.position,state});ambient?.update(t,dt,reducedMotion());{const B=caseDef.layout.HALL||caseDef.layout.HOUSE;if(B&&state==='investigate'){const p=detective.position,inB=p.x>B.minX&&p.x<B.maxX&&p.z>B.minZ&&p.z<B.maxZ;if(inBuilding!==null&&inB!==inBuilding)sfx.door(inB);inBuilding=inB;}}updateContainers(dt);
  pov.update(dt);
  beacons.update(performance.now(),state==='investigate'&&!paused);walkMarker.update(performance.now());renderer.render(scene,camera);if(!ready){ready=true;onReady?.();}}
  detective.visible=false;renderOverview=fullRes(renderOverview);renderView=fullRes(renderView);snapshot=fullRes(snapshot);renderPhoto=fullRes(renderPhoto);tick();
- return {sleep,wake,prewarm(){return renderer.compileAsync?renderer.compileAsync(scene,camera).catch(()=>{}):Promise.resolve(renderer.compile(scene,camera));},pickGround,walkTo,cancelWalk(){walk=null;walkMarker.hide();},setReveal,frameQuad,get revealT(){return revealT;},projectTarget(id){return project(id);},inspectObject(item){inspectionTarget=item;inspectingUntil=performance.now()+(reducedMotion()?0:650);locomotion.reset();characterMotion?.inspect();return new Promise(resolve=>setTimeout(resolve,reducedMotion()?0:600));},openContainer,nudgeContainer,resetContainers,togglePOV(){return pov.request(!pov.active);},get firstPerson(){return pov.active;},get switchingView(){return pov.transitioning;},nearby(){const items=nearbyObjects(detective.position);return pov.active?items.filter(item=>projectPoint(item.x,item.y,item.z).visible).sort((a,b)=>{const pa=projectPoint(a.x,a.y,a.z),pb=projectPoint(b.x,b.y,b.z);return Math.hypot(pa.x-width/2,pa.y-height/2)-Math.hypot(pb.x-width/2,pb.y-height/2);}):items;},nearTarget,projectObject(item){return projectPoint(item.fallback?detective.position.x:item.x,item.y,item.fallback?detective.position.z:item.z);},revealClues(found){lensUntil=performance.now()+LENS_DURATION;beacons.reveal(found);},resetLens(){lensUntil=0;},setPaused(value){paused=value;if(value)pov.release();if(value){nearRing.visible=false;beacons.hide();}if(value){input.x=0;input.y=0;locomotion.reset();}controls.enabled=!value&&state==='investigate'&&!transition&&!pov.active&&!pov.transitioning;},resetInvestigation(){pov.reset();locomotion.reset();characterMotion?.reset();inspectingUntil=0;inspectionTarget=null;walk=null;input.x=0;input.y=0;detective.position.set(DETECTIVE_START.x,.08,DETECTIVE_START.z);detective.rotation.y=DETECTIVE_START.rotation;start({instant:true});},ready:assetsReady,renderOverview,renderPhoto,snapshot,renderView,get env(){return env;},start,returnPhoto,resume,home,rotate,visit,project,resize,setMovement,get state(){return state;},get photoURL(){return photoURL;},get renderer(){return renderer;},get camera(){return camera;},get controls(){return controls;},get detective(){return detective;},dispose(){cancelAnimationFrame(raf);pov.dispose();controls.dispose();environment.dispose();renderer.dispose();}};
+ return {surfaceAt,sleep,wake,prewarm(){return renderer.compileAsync?renderer.compileAsync(scene,camera).catch(()=>{}):Promise.resolve(renderer.compile(scene,camera));},pickGround,walkTo,cancelWalk(){walk=null;walkMarker.hide();},setReveal,frameQuad,get revealT(){return revealT;},projectTarget(id){return project(id);},inspectObject(item){inspectionTarget=item;inspectingUntil=performance.now()+(reducedMotion()?0:650);locomotion.reset();characterMotion?.inspect();return new Promise(resolve=>setTimeout(resolve,reducedMotion()?0:600));},openContainer,nudgeContainer,resetContainers,togglePOV(){return pov.request(!pov.active);},get firstPerson(){return pov.active;},get switchingView(){return pov.transitioning;},nearby(){const items=nearbyObjects(detective.position);return pov.active?items.filter(item=>projectPoint(item.x,item.y,item.z).visible).sort((a,b)=>{const pa=projectPoint(a.x,a.y,a.z),pb=projectPoint(b.x,b.y,b.z);return Math.hypot(pa.x-width/2,pa.y-height/2)-Math.hypot(pb.x-width/2,pb.y-height/2);}):items;},nearTarget,projectObject(item){return projectPoint(item.fallback?detective.position.x:item.x,item.y,item.fallback?detective.position.z:item.z);},revealClues(found){lensUntil=performance.now()+LENS_DURATION;beacons.reveal(found);},resetLens(){lensUntil=0;},setPaused(value){paused=value;if(value)pov.release();if(value){nearRing.visible=false;beacons.hide();}if(value){input.x=0;input.y=0;locomotion.reset();}controls.enabled=!value&&state==='investigate'&&!transition&&!pov.active&&!pov.transitioning;},resetInvestigation(){pov.reset();locomotion.reset();characterMotion?.reset();inspectingUntil=0;inspectionTarget=null;walk=null;input.x=0;input.y=0;climbY=climbVis=0;detective.position.set(DETECTIVE_START.x,.08,DETECTIVE_START.z);detective.rotation.y=DETECTIVE_START.rotation;start({instant:true});},ready:assetsReady,renderOverview,renderPhoto,snapshot,renderView,get env(){return env;},start,returnPhoto,resume,home,rotate,visit,project,resize,setMovement,get state(){return state;},get photoURL(){return photoURL;},get renderer(){return renderer;},get camera(){return camera;},get controls(){return controls;},get detective(){return detective;},dispose(){cancelAnimationFrame(raf);pov.dispose();controls.dispose();environment.dispose();renderer.dispose();}};
 }
 
 

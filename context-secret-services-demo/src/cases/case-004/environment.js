@@ -10,7 +10,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canop
 import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
-import {useNpcModel, crowdModel} from '../../characters/npc-models.js';
+import {useNpcModel, crowdModel, turnBone} from '../../characters/npc-models.js';
 
 const C = {
   teal: 0x2f7f7a, tealDark: 0x225f5c, burgundy: 0x8f2f45, burgundyDark: 0x6e2234, brass: 0xe4b45c, cream: 0xfff3de, terrazzo: 0xf1e6d2,
@@ -291,7 +291,11 @@ export function buildOrpheum(scene, renderer) {
     // THE EXIT (newspaper main photo): the necklace going inside the burglar's coat, eyes off-frame
     thief: [pose(holdNecklace(actor(LOOKS.robertThief, 5.3, 0.15, -1.85, stageY)), r => { r.arms.L.shoulder.rotation.set(-0.55, 0.6, 0.4); r.arms.L.elbow.rotation.set(-1.6, 0.4, 0); r.head.rotation.set(0.05, 0.6, 0); })],
     // THE HANDOVER: the spy accepts the necklace across the table
-    spy: [pose(holdNecklace(actor(LOOKS.robertSpy, 6.05, -1.15, -Math.PI / 2, stageY)), reach)],
+    // (the owner's sculpted spy model, arms relaxed: the necklace stays in his left hand)
+    spy: [useNpcModel(actor(LOOKS.robertSpy, 6.05, -1.15, -Math.PI / 2, stageY), 'robertSpy', {
+      onReady: (B, inst) => { const n = group(inst.object, 0, 0, 0); live(n, new THREE.TorusGeometry(0.09, 0.012, 6, 24, Math.PI * 1.2), brass, 0, -0.06, 0, {rz: Math.PI}); live(n, new THREE.SphereGeometry(0.03, 12, 10), mat(C.blue, {metalness: 0.4, roughness: 0.15}), 0, -0.15, 0); B.__necklace = n; },
+      pose: B => { const n = B.__necklace, h = B.LeftHand; if (n && h) { B.__root.updateMatrixWorld(true); n.position.copy(B.__root.worldToLocal(h.getWorldPosition(new THREE.Vector3()))); n.scale.setScalar(1 / (B.__root.getWorldScale(new THREE.Vector3()).y || 1)); } },
+    })],
     // THE OPEN DISPLAY: the vigilante beside the open staging stand
     bat: [pose(actor(LOOKS.robertBat, 5.8, 1.0, -1.15, stageY), r => { r.head.rotation.set(0.05, 0.25, 0); })],
     pullback: [], display: [], celiaCabinet: [], celiaCase: [], celiaPoint: [], clipping: [], final: [],
