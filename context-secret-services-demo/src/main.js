@@ -10,6 +10,7 @@ import {sfx, materialOf, installUiSounds} from './sfx.js';
 import {npcModelsSettled} from './characters/npc-models.js';
 import {createCaseCinematic} from './case-cinematic.js';
 import {createPhotoLoader} from './photo-loader.js';
+import {fillNewspaper, fillExtras} from './newspaper-render.js';
 import './style.css';
 import '@fontsource/young-serif/latin-400.css';
 import '@fontsource-variable/fredoka/wght.css';
@@ -22,7 +23,7 @@ import {caseLogic} from './case.js';
 import {objects, distanceToObject, useObjects} from './exploration.js';
 import {useMovementLayout} from './movement.js';
 import {loadCase, markCaseBroken} from './cases/index.js';
-import {DEFAULT_CASE, pad3} from './cases/catalog.js';
+import {DEFAULT_CASE, caseMeta, pad3} from './cases/catalog.js';
 import {getCase, startCase, submitSolve, getLeaderboard, getDetectives, subscribe} from './api.js';
 import {BOARD_LABELS, grade as gradeFor, formatTime} from './progress-core.js';
 import {createHud, flyCard} from './hud/hud.js';
@@ -32,7 +33,12 @@ import {createReveal} from './hud/reveal.js';
 const $ = id => document.getElementById(id);
 async function boot() {
 // ---------------------------------------------------------------- which case is this post?
-const info = await getCase().catch(() => ({caseId: DEFAULT_CASE, streak: {current: 0, best: 0}}));
+// The post itself names its case (Reddit hands every post its postData; the full-screen view passes it in the
+// address). That always wins, so a failed or slow server call can never turn a post into Case 001.
+const postCase = [redditContext?.postData?.caseId, new URLSearchParams(location.search).get('case')].find(id => typeof id === 'string' && caseMeta(id));
+const info = await getCase().catch(() => ({caseId: postCase || DEFAULT_CASE, streak: {current: 0, best: 0}}));
+if (postCase && info.caseId !== postCase) Object.assign(info, {caseId: postCase, solved: false, result: null});
+if (!info.day) info.day = Number(redditContext?.postData?.day) || Number(new URLSearchParams(location.search).get('day')) || null;
 setCommunityCase(info.caseId, Boolean(info.solved));
 const caseDef = await loadCase(info.caseId);
 const story = caseDef.story, {clues, theories} = story, caseRiddle = story.riddle;
@@ -41,16 +47,7 @@ const {canReconstruct, evaluateTheory} = caseLogic(story);
 useObjects(caseDef.objects); useContainers(caseDef.layout.CONTAINERS); useMovementLayout(caseDef.layout); useArtwork(story.artwork); useBeats(caseDef.beats, {get world() { return world; }, get found() { return found; }});
 const caseLabel = `Case ${pad3(story.number)} · ${story.title}`;
 // The newspaper post: today's tagline, headline and day number.
-document.querySelector('.news-flash').textContent = story.newspaper.flash;
-document.querySelector('.news-kicker').textContent = story.newspaper.kicker;
-{ const h1 = document.querySelector('.front-story h1'), parts = story.newspaper.headlineParts;
-  if (parts) { h1.replaceChildren(...parts.map(p => { const s = document.createElement('span'); s.className = p.interrupt ? 'news-line news-interrupt' : 'news-line'; s.textContent = p.interrupt || p; return s; })); h1.setAttribute('aria-label', story.newspaper.headline); }
-  else if (story.newspaper.headlineRich) { h1.replaceChildren(...story.newspaper.headlineRich.map(p => { if (typeof p === 'string') return document.createTextNode(p); const em = document.createElement('em'); em.className = 'news-em'; em.textContent = p.em; if (!p.quoted) return em; const w = document.createElement('span'); w.className = 'news-nowrap'; w.append('“', em, '”'); return w; })); h1.setAttribute('aria-label', story.newspaper.headline); }
-  else h1.textContent = story.newspaper.headline; }
-if (story.newspaper.subhead) { const sub = document.createElement('p'); sub.className = 'news-sub'; sub.textContent = story.newspaper.subhead; document.querySelector('.front-story h1').after(sub); }
-document.querySelector('.edition').innerHTML = `Day <b>${info.day || story.number}</b>`;
-document.querySelector('.edition').setAttribute('aria-label', `Day ${info.day || story.number}`);
-$('snapshot').alt = story.newspaper.photoAlt;
+fillNewspaper(story.newspaper, {day: info.day, number: story.number});
 document.title = `Context Secret Services — ${story.title}`;
 // The full-screen game view opens straight into the slideshow: the player already saw the newspaper in the feed.
 if (new URLSearchParams(location.search).has('landscape-player')) { document.body.classList.add('direct-launch'); const card = document.createElement('div'); card.className = 'launch-loading'; card.setAttribute('role', 'status'); card.innerHTML = `<div class="launch-card"><span class="launch-stamp">Case ${pad3(story.number)}</span><b>Opening the case file…</b><i></i></div>`; document.body.append(card); }
@@ -162,13 +159,12 @@ const photoLoader = createPhotoLoader($('photo-area'), $('snapshot'), $('loading
 function introSnapshot() {
   if (!assetsReady) return;
   const r = $('photo-area').getBoundingClientRect();
+  // The full-screen game (nested) never shows the newspaper: render the photo the reveal needs and go straight in.
+  if (nested) { world.renderPhoto(Math.max(r.width, 640), Math.max(r.height, 420)); $('enter').disabled = false; if (!opened) enter(); return; }
   $('news-backdrop').src = world.renderOverview(1280, 800);
   const extras = caseDef.layout.CAMERAS?.extras;
   if (extras && story.newspaper.captions) {
-    const frame = $('photo-frame'); frame.classList.add('news-triple');
-    let cap = $('photo-area').querySelector('.news-cap'); if (!cap) { cap = document.createElement('span'); cap.className = 'news-cap'; $('photo-area').append(cap); } cap.textContent = story.newspaper.captions[extras.length];
-    let row = frame.querySelector('.news-extras'); if (!row) { row = document.createElement('div'); row.className = 'news-extras'; $('photo-area').after(row); }
-    row.replaceChildren(...extras.map((cam, i) => { const f = document.createElement('figure'); const img = document.createElement('img'); img.alt = story.newspaper.extraAlts?.[i] || ''; img.src = world.renderView({pos: cam.pos, target: cam.target, fov: cam.fov || 34, w: 420, h: 280, setup: on => world.env?.setStage?.(on ? cam.stage : null)}); const c = document.createElement('figcaption'); c.textContent = story.newspaper.captions[i]; f.append(img, c); return f; }));
+    fillExtras(story.newspaper, extras.map(cam => world.renderView({pos: cam.pos, target: cam.target, fov: cam.fov || 34, w: 420, h: 280, setup: on => world.env?.setStage?.(on ? cam.stage : null)})));
   }
   const photo = world.renderPhoto(r.width, r.height); if (!nested) world.sleep(); // nothing live behind the newspaper: a feed post costs nothing until it's opened
   photoLoader.show(photo).then(() => { $('enter').disabled = false; if (nested && !opened) enter(); }).catch(() => { $('enter').disabled = true; if (nested && !opened) { $('enter').disabled = false; enter(); } });

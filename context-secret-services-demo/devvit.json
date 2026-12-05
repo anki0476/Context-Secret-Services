@@ -5,7 +5,7 @@
     "dir": "dist-devvit",
     "entrypoints": {
       "default": {
-        "entry": "index.html",
+        "entry": "splash.html",
         "height": "tall"
       },
       "game": {

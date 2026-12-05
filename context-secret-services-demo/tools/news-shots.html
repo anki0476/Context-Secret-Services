@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>News shots (dev)</title>
+<style>body{margin:0;background:#111;color:#eee;font:14px system-ui}iframe{width:1280px;height:800px;border:0;display:block}#log{padding:8px;white-space:pre}</style></head>
+<body><div id="log">Rendering newspaper photographs…</div><script type="module">
+// Dev-only (npm run dev, then open /tools/news-shots.html[?case=case-002]): renders every case's newspaper
+// photographs from its live scene and saves them to public/news/ for the light feed page (splash.html).
+// Re-run it whenever a case's photo scene changes.
+import {CATALOG} from '/src/cases/catalog.js';
+const log = m => { document.getElementById('log').textContent += '\n' + m; };
+const save = (name, body) => fetch(`/__save-news?name=${name}`, {method: 'POST', body}).then(r => { if (!r.ok) throw Error(name); });
+const toJpeg = (url, q = 0.86) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); res(c.toDataURL('image/jpeg', q)); }; i.onerror = rej; i.src = url; });
+const only = new URLSearchParams(location.search).get('case');
+for (const {id} of CATALOG.filter(c => !only || c.id === only)) {
+  const f = document.createElement('iframe'); f.src = `/tools/scene.html?case=${id}`; document.body.append(f);
+  const w = f.contentWindow;
+  await new Promise(r => { const t = setInterval(() => { if (w.__ready) { clearInterval(t); r(); } }, 200); });
+  await new Promise(r => setTimeout(r, 9000)); // sculpted NPCs and textures settle
+  const W = w.__world, story = (await import(`/src/cases/${id}/story.js`)).default, layout = await import(`/src/cases/${id}/layout.js`);
+  W.renderPhoto(1200, 780); // first render warms shaders and cut-aways
+  await save(`${id}.jpg`, await toJpeg(W.renderPhoto(1200, 780)));
+  await save(`${id}-bg.jpg`, W.renderOverview(1280, 800));
+  const extras = (layout.CAMERAS?.extras && story.newspaper.captions) ? layout.CAMERAS.extras : [];
+  for (const [i, cam] of extras.entries()) await save(`${id}-x${i}.jpg`, W.renderView({pos: cam.pos, target: cam.target, fov: cam.fov || 34, w: 840, h: 560, setup: on => W.env?.setStage?.(on ? cam.stage : null)}));
+  await save(`${id}.json`, JSON.stringify({...story.newspaper, extras: extras.length}));
+  log(`${id}: photo, backdrop${extras.length ? `, ${extras.length} extra` : ''}, text`);
+  W.dispose?.(); f.remove();
+}
+log('Done.'); window.__done = true;
+</script></body></html>

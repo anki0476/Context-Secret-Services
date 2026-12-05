@@ -30,6 +30,8 @@ async function currentCase() {
   const fromData = context.postData?.caseId;
   if (typeof fromData === 'string' && caseMeta(fromData)) return fromData;
   if (context.postId) { const mapped = await redis.get(K.post(context.postId)); if (mapped && caseMeta(mapped)) return mapped; }
+  // Last resort for posts made without postData: the title names the case ("… Case 005: …"). Remembered once found.
+  if (context.postId) { try { const post = await reddit.getPostById(context.postId); const m = /Case\s+(\d{3})/i.exec(post?.title || ''); const id = m && `case-${m[1]}`; if (id && caseMeta(id)) { await redis.set(K.post(context.postId), id); return id; } } catch (e) { console.error('case from title failed', e); } }
   return DEFAULT_CASE;
 }
 const caseFrom = id => (typeof id === 'string' && caseMeta(id) ? id : null);

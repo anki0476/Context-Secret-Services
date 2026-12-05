@@ -4,7 +4,7 @@
 - [x] **Christmas music for Case 5**: done 2026-11-28 ("Snow on the Ledger", Case 5 only).
 - [x] **Sound effects**: done 2026-12-01 (synthesised, no audio files: crates, lockers, parcels, evidence pickup and filing, doors, shutter, button ticks, wrong/solve; toggle in Settings and the pause menu).
 - [x] **Detective of the Day / Week / Month / Year**: built 2026-11-28 (points per first solve, four Reddit leaderboards, daily crowning with user flair, panel in Leaderboards). Still to check on Reddit: the crowning job, and that the app may set user flair (it needs to be a moderator).
-- [ ] **Reusable 3D NPC models**: separate, reusable character models (body types, outfits, accessories, idle animations) shared across cases, instead of one-off builds.
+- [x] **Reusable 3D NPC models** (done 2026-12-03/04: the owner's Meshy models, recoloured and varied per copy, named characters in Cases 1, 2, 3, 5, 7): separate, reusable character models (body types, outfits, accessories, idle animations) shared across cases, instead of one-off builds.
 - [ ] **Indie-game polish for the 3D environments**: lighting, materials, props, set dressing, small animations and ambient life in every case, so each scene looks like a real indie game (bright diorama style, never moody). First pass done 2026-11-28: streets, roofs, shrubs, puddles, Case 1 quay and café. Second pass done 2026-11-28: passers-by, birds, chimney smoke (Case 5), warm wall lamps in Cases 3–5. Still possible later: per-room lighting and more interior props.
 - [x] **Better Chief Marlowe briefings**: done 2026-11-28 (Cases 1–4 rewritten in Case 5's 8-part structure; Case 6 was already detailed).
 
@@ -14,12 +14,12 @@
 
 ## Still open from before
 - [x] Commit Cases 5 and 6 and push to GitHub (done 2026-11-30, branch v2-indie-rebuild; the two audio files stay local until rights are confirmed)
-- [ ] Commit Case 7 and the props library
-- [ ] Upload Cases 5, 6 and 7 to Reddit for playtesting (upload only, no publishing)
-- [ ] Cat detective model (user to supply)
-- [ ] Mobile refinements
+- [x] Commit Case 7 and the props library
+- [x] Upload Cases 5, 6 and 7 to Reddit for playtesting (latest: v0.0.25, 2026-12-05)
+- [x] Cat detective model (Meshy model in the game; standing legs fixed 2026-12-05)
+- [ ] Mobile refinements (2026-12-05: clue card, case file and tools tray fit a sideways phone; awaiting the user's phone test)
 - [ ] Testing on Reddit (posting reports as the user, the gallery, Cases 2–6 as real posts)
-- [ ] Phone performance and code-splitting
+- [ ] Phone performance and code-splitting (performance pass done 2026-12-05, awaiting phone test; code-splitting still open)
 - [ ] Case 1 true-size and roof consistency
 - [ ] Release plan (batches of 5 cases, one per day)
 - [ ] Old version cleanup
@@ -38,6 +38,10 @@
 - [ ] The next day, use the moderator menu "Crown detectives now" and check that the Day title shows in the panel
 - [ ] Check the winner's user flair appears (the app must be a subreddit moderator), and that a former winner's flair is removed
 - [ ] Decide on a fairer tie-break (currently alphabetical by username)
+
+## Feed posts (2026-12-05)
+- Feed posts now show `splash.html`: a static newspaper with pre-rendered photos (`public/news/`), no 3D. The game loads only after Investigate.
+- [ ] Whenever a case's newspaper scene changes (or a new case is added), run `npm run dev` and open `/tools/news-shots.html` (or `?case=case-00N`) to re-render its photos and text.
 
 ## Known bugs and loose ends
 - [ ] Case 6: check in live play that the new rooftop and Fan Night sign lift away with the roof when the cat goes inside

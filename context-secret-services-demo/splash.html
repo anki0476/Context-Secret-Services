@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#101f28"><title>Context Secret Services</title></head>
+<body>
+<!-- The post as it appears in the subreddit feed: just the newspaper front page, no 3D. The game itself loads
+     only when the player taps Investigate (game.html, Reddit's expanded view), so scrolling the feed stays light. -->
+<div id="app">
+  <section id="intro" class="intro news-intro" aria-label="Daily News front page">
+    <img id="news-backdrop" alt="" aria-hidden="true">
+    <div class="news-wash" aria-hidden="true"></div>
+    <article class="newspaper">
+      <span class="paper-stack" aria-hidden="true"></span>
+      <header class="news-masthead"><h2 class="news-title">DAILY NEWS</h2><div class="edition" aria-label="Day 1">Day <b>1</b></div></header>
+      <nav class="news-sections" aria-hidden="true">City life - Editorial - Politics - Business - Horoscope - Food - Lifestyle</nav>
+      <div class="news-columns">
+        <aside class="news-sidebar" aria-hidden="true"><i class="bar"></i><i class="lines"></i><i class="bar short"></i><i class="lines"></i><i class="bar"></i><i class="lines"></i></aside>
+        <div class="front-story">
+          <p class="news-breaking"><span class="news-flash">Breaking</span><span class="news-kicker"></span></p>
+          <h1></h1>
+          <figure id="photo-frame" class="news-photograph"><div id="photo-area"><img id="snapshot" alt=""><div id="loading" role="status">Developing the photograph…</div></div><figcaption>A fictional case &middot; not a real news report</figcaption></figure>
+        </div>
+        <aside class="news-sidebar" aria-hidden="true"><i class="bar"></i><i class="lines"></i><i class="bar short"></i><i class="lines"></i><i class="bar"></i><i class="lines"></i></aside>
+      </div>
+      <div class="investigate-dock"><button id="enter" class="pop-button" disabled>Investigate</button></div>
+    </article>
+  </section>
+</div>
+<script type="module" src="/src/splash.js"></script>
+</body></html>
