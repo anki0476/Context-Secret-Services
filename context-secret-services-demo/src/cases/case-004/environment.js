@@ -289,7 +289,10 @@ export function buildOrpheum(scene, renderer) {
   const reach = r => { r.arms.L.shoulder.rotation.set(-1.15, 0.2, 0.15); r.arms.L.elbow.rotation.set(-0.35, 0, 0); };
   const stage = {
     // THE EXIT (newspaper main photo): the necklace going inside the burglar's coat, eyes off-frame
-    thief: [pose(holdNecklace(actor(LOOKS.robertThief, 5.3, 0.15, -1.85, stageY)), r => { r.arms.L.shoulder.rotation.set(-0.55, 0.6, 0.4); r.arms.L.elbow.rotation.set(-1.6, 0.4, 0); r.head.rotation.set(0.05, 0.6, 0); })],
+    thief: [useNpcModel(pose(holdNecklace(actor(LOOKS.robertThief, 5.3, 0.15, -1.85, stageY)), r => { r.arms.L.shoulder.rotation.set(-0.55, 0.6, 0.4); r.arms.L.elbow.rotation.set(-1.6, 0.4, 0); r.head.rotation.set(0.05, 0.6, 0); }), 'robertThief', {
+      // the model is a still figure with its arms down: the necklace dangles from its left hand (measured from the mesh)
+      onReady: (B, inst) => { const n = group(inst.object, 0.5, 1.24, 0.02); live(n, new THREE.TorusGeometry(0.09, 0.012, 6, 24, Math.PI * 1.2), brass, 0, -0.06, 0, {rz: Math.PI}); live(n, new THREE.SphereGeometry(0.03, 12, 10), mat(C.blue, {metalness: 0.4, roughness: 0.15}), 0, -0.15, 0); },
+    })],
     // THE HANDOVER: the spy accepts the necklace across the table
     // (the owner's sculpted spy model, arms relaxed: the necklace stays in his left hand)
     spy: [useNpcModel(actor(LOOKS.robertSpy, 6.05, -1.15, -Math.PI / 2, stageY), 'robertSpy', {

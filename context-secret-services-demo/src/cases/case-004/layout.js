@@ -105,7 +105,7 @@ export const COLLIDERS = {
 
 export const CAMERAS = {
   // THE EXIT: Robert in the burglar's coat on the little stage, the necklace going inside his coat.
-  photo: {pos: [3.2, 2.2, 1.2], target: [5.3, 1.75, 0.15], fov: 34},
+  photo: {pos: [2.9, 2.45, 1.55], target: [5.3, 1.95, 0.15], fov: 40},
   home: {pos: [11.6, 13.2, 16.9], target: [-0.4, 0.6, -0.6]},
   reveal: {pos: [1.9, 3.0, 2.0]},
   // The two smaller front-page photos (rendered from the same set): THE HANDOVER, THE OPEN DISPLAY.
@@ -130,3 +130,5 @@ export const CLUE_TARGETS = {
 };
 
 export const CONTAINERS = ['lx07'];
+
+export const HOST_NPC = 'robertCasual'; // Robert as himself (the owner's model), swapped in for the built-in figure

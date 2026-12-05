@@ -23,6 +23,8 @@ export const NPC_MODELS = {
   dee: {url: '/models/npc-case2-lady.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, cast: 0xf4f1ea}, // Case 2's Dee Marsh: the white arm cast is part of her story
   robertSpy: {url: '/models/npc-robert-spy.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4: Robert dressed as the spy
   robertBat: {url: '/models/npc-robert-bat.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4: Robert dressed as the caped bat hero
+  robertThief: {url: '/models/npc-robert-thief.glb', height: 2.35, recolor: false, variety: false}, // Case 4: Robert as the thief (unrigged still figure, decimated to ~36k tris)
+  robertCasual: {url: '/models/npc-robert-casual.glb', height: 2.35, recolor: false, variety: false}, // Case 4's host: Robert as himself, in a green shirt (unrigged still figure, decimated)
   djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
