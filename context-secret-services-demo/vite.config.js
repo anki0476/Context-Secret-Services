@@ -23,5 +23,7 @@ const saveNews = {
 const page = p => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
   plugins: [saveNews],
+  // Identifies this build: the safe-tier fallback (src/device-tier.js) is per build, so each upload retries full quality.
+  define: {__BUILD_ID__: JSON.stringify(Date.now().toString(36))},
   build: {rollupOptions: {input: {main: page('./index.html'), game: page('./game.html'), splash: page('./splash.html'), characters: page('./characters.html')}}},
 });

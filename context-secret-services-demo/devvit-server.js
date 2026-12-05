@@ -189,6 +189,14 @@ async function route(req, res, url) {
     } catch (e) { return json(res, 200, {ok: false, reason: 'failed'}); }
   }
 
+  // Field telemetry from players' devices (src/telemetry.js): boot stages, GPU limits, frame times, errors.
+  // Logged only, for `npx devvit logs`; no personal data is sent or stored.
+  if (method === 'POST' && path === '/api/telemetry') {
+    let body = {}; try { body = await readBody(req); } catch {}
+    console.log('[telemetry]', JSON.stringify(body).slice(0, 8000));
+    return json(res, 200, {ok: true});
+  }
+
   if (method === 'GET' && path === '/api/investigations') {
     const postId = context.postId;
     if (!/^t3_[a-z0-9]+$/.test(postId || '')) return json(res, 400, {error: 'Open this case inside Reddit.'});

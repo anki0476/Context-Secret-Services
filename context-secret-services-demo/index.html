@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#101f28"><meta name="description" content="Step inside a misleading photograph. A playable 3D detective concept for Context Secret Services."><title>Context Secret Services</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b343b'/%3E%3Ccircle cx='27' cy='26' r='14' stroke='%23f3bc78' stroke-width='6' fill='none'/%3E%3Cpath d='M38 37L51 50' stroke='%23f3bc78' stroke-width='7'/%3E%3C/svg%3E"></head>
-<body>
+<body class="direct-launch">
 <div id="app">
   <div id="scene-shell"><canvas id="world" aria-label="Interactive three-dimensional investigation scene"></canvas><div id="markers"></div></div>
   <header class="topbar"><a href="./" class="brand" aria-label="Context Secret Services home"><img class="game-logo game-logo-transparent" src="/branding/logo-transparent-560.png" alt="Context Secret Services" width="1680" height="945"></a><div class="top-actions"></div></header>
@@ -34,6 +34,10 @@
   
   <div id="portrait-note">This case has a wider view in landscape. You can keep playing here.</div>
   <div id="fatal" hidden><h2>The 3D scene couldn’t start.</h2><p>This demo needs WebGL. Try a browser with hardware acceleration enabled.</p><button onclick="location.reload()">Try again</button></div>
-</div><script type="module" src="/src/main.js"></script>
+</div>
+<!-- Part of the first paint, so opening the full-screen game never shows a blank screen or a stray newspaper while the
+     case loads. main.js fills in the case number, and removes the card for the plain page (dev, no landscape player). -->
+<div class="launch-loading" role="status"><div class="launch-card"><span class="launch-stamp"></span><b>Opening the case file…</b><i></i></div></div>
+<script type="module" src="/src/main.js"></script>
 </body></html>
 

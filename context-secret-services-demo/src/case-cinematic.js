@@ -16,7 +16,7 @@ const SLIDES = [
 const HOLD = 4200;
 
 // The same opening is used for pointer, keyboard, and photograph activation.
-export function createCaseCinematic({app, reducedMotion}) {
+export function createCaseCinematic({app, reducedMotion, onStage}) {
   const panel = document.createElement('section');
   panel.id = 'case-cinematic';
   panel.hidden = true;
@@ -92,23 +92,27 @@ export function createCaseCinematic({app, reducedMotion}) {
     if(running)return;running=true;ready=false;exitRequested=false;
     app.inert=true;document.body.classList.add('cinematic-active');
     panel.classList.toggle('cinema-reduced',reducedMotion());panel.classList.remove('is-ready');status.textContent='Loading';skip.disabled=true;
+    let items=[],revealing=false;
     try{
       await aperture(true);
       panel.hidden=false;
-      const items=await readyArtwork();
-      if(items.length)showSlide(items,0);
-      const prepared=Promise.resolve().then(prepareScene).then(()=>{
-        ready=true;status.textContent='Ready';panel.classList.add('is-ready');skip.disabled=false;skip.focus();
-      });
-      // Start rendering the room behind the artwork; no invented loading percentage.
-      await prepared;
+      // Never sit on a black screen: give the artwork a moment, then open onto it (or onto the logo and "Loading"
+      // if it's still on its way) and prepare the 3D room behind it. A slow phone used to wait here with the
+      // iris shut until the art had decoded AND the room had rendered, which looked like a dead black screen.
+      const artwork=readyArtwork().then(list=>{items=list;if(list.length&&!revealing)showSlide(list,0);return list;});
+      await Promise.race([artwork,new Promise(r=>setTimeout(r,900))]);
       await aperture(false);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); // the opened panel paints before the heavy work
+      onStage?.('cinematic-open');
+      await Promise.resolve().then(prepareScene); // render the room behind the artwork; no invented loading percentage
+      ready=true;status.textContent='Ready';panel.classList.add('is-ready');skip.disabled=false;skip.focus();
       let index=0;
       while(!exitRequested){
         await new Promise(resolve=>{const timer=setTimeout(done,items.length?HOLD:500);function done(){clearTimeout(timer);wake=null;resolve();}wake=done;});
         if(exitRequested||index+1>=items.length)break;
         showSlide(items,++index);
       }
+      revealing=true;
       await aperture(true);
       beforeReveal();
       panel.hidden=true;

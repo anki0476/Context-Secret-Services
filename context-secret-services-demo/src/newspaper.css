@@ -105,9 +105,13 @@ body.direct-launch #intro.news-intro{visibility:hidden}
 .launch-loading{position:fixed;inset:0;z-index:950;display:grid;place-items:center;background:#1a2430}
 .launch-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;background:#f8efd2;border:3px solid #8b6440;border-radius:18px;box-shadow:0 5px 0 #0000004d;color:#6a4626;font:500 17px/1.2 'Fredoka Variable',sans-serif}
 .launch-stamp{padding:4px 10px;border:2px solid #b5543c;border-radius:6px;color:#b5543c;font:600 11px/1 'Jost Variable',sans-serif;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-2deg)}
-.launch-card i{width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8805f 0 30%,#ecdfb8 30%);background-size:200% 100%;animation:launch-bar 1.1s ease-in-out infinite alternate}
-@keyframes launch-bar{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.launch-card i{animation:none}}
+.launch-stamp:empty{visibility:hidden}.launch-stamp:empty::before{content:'\a0'} /* holds its height until the case number arrives */
+/* The bar animates a transform only, so it runs on the compositor and keeps moving while the main thread is busy
+   building the room or compiling shaders (seconds on a phone): a frozen bar would look like a hung game. */
+.launch-card i{position:relative;overflow:hidden;width:120px;height:6px;border-radius:3px;background:#ecdfb8}
+.launch-card i::before{content:'';position:absolute;top:0;bottom:0;left:0;width:60%;border-radius:3px;background:#e8805f;transform-origin:0 50%;will-change:transform;animation:launch-bar 1.1s ease-in-out infinite alternate}
+@keyframes launch-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.launch-card i::before{animation:none;transform:scaleX(.5)}}
 
 /* Headline with a typographic interruption (Case 003: "HUSSS HUSSS HUSSS"). */
 .front-story h1 .news-line { display: block; }

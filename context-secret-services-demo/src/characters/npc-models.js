@@ -3,7 +3,7 @@
 // townsperson first; the sculpted model replaces it as soon as it has loaded, keeping position and pose.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fitTextures} from '../texture-budget.js';
+import {fitTextures, modelUrl} from '../device-tier.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {characterAnimation} from '../character-animation.js';
 import {applyRecolor, applyUniform, lookFor} from './npc-recolor.js';
@@ -38,8 +38,9 @@ export const crowdModel = i => CROWD_MODELS[((i % CROWD_MODELS.length) + CROWD_M
 const cache = new Map(), loader = new GLTFLoader();
 const load = key => {
   const def = NPC_MODELS[key]; if (!def) return Promise.resolve(null);
-  if (!cache.has(def.url)) cache.set(def.url, loader.loadAsync(def.url).then(g => fitTextures(g.scene).then(() => g)).catch(() => null));
-  return cache.get(def.url);
+  const url = modelUrl(def.url); // the phone copy (512 px textures) on mobile tiers
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(url).catch(() => url === def.url ? null : loader.loadAsync(def.url)).then(g => g && fitTextures(g.scene).then(() => g)).catch(() => null));
+  return cache.get(url);
 };
 
 // A fresh copy of a model: its own skeleton, matte materials, standing on y = 0, scaled to the given height.
@@ -127,6 +128,7 @@ export function useNpcModel(person, key, options = {}) {
     const bones = {}; inst.object.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
     bones.__root = inst.object;
     options.onReady?.(bones, inst);
+    dispatchEvent(new Event('css:scene-changed')); // a paused scene draws one fresh frame with the new figure
     // A pose is applied on top of a fixed base: every limb is restored to its snapshot first, so the pose's
     // rotations never pile up frame after frame (some bones aren't reset by the animation).
     inst.motion.update(0, 0, {}); const base = Object.values(bones).filter(b => b.isBone).map(b => [b, b.quaternion.clone()]);

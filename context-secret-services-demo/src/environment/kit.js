@@ -2,7 +2,8 @@
 // canvas labels, soft contact shadows and foliage. Used by every case environment.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {QUALITY} from '../device-tier.js';
 
 export const FLOOR_Y = 0.08;
 export const COL = {
@@ -30,12 +31,16 @@ const glassMat = () => mat(COL.glass, {transparent: true, opacity: 0.32, roughne
 
 const geoCache = new Map();
 function cached(key, make) { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); }
-const rbox = (w, h, d, r) => cached(`b${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 2, Math.max(0.001, Math.min(r, w / 2.1, h / 2.1, d / 2.1))));
-const cylG = (rt, rb, h, n = 20) => cached(`c${rt},${rb},${h},${n}`, () => new THREE.CylinderGeometry(rt, rb, h, n));
-const blobG = (r, d = 2) => cached(`s${r},${d}`, () => new THREE.IcosahedronGeometry(r, d));
-const coneG = (r, h, n = 12) => cached(`k${r},${h},${n}`, () => new THREE.ConeGeometry(r, h, n));
-const torusG = (r, t) => cached(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, 8, 32));
-const latheG = (pts, n = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
+// Geometry detail follows the device tier (see device-tier.js): on phones the 3-6 cm bevels and small curves are
+// under a pixel wide, so they're built with fewer segments (a bevelled box: 300 triangles on desktop, 108 here).
+const SEG = QUALITY.bevel, CURVE = QUALITY.curve, seg = n => CURVE < 1 && n > 6 ? Math.max(6, Math.round(n * CURVE)) : n; // desktop: unchanged
+// RoundedBoxGeometry builds itself non-indexed (three.js): weld it, so each shape shares its vertices.
+const rbox = (w, h, d, r) => cached(`b${w},${h},${d},${r}`, () => mergeVertices(new RoundedBoxGeometry(w, h, d, SEG, Math.max(0.001, Math.min(r, w / 2.1, h / 2.1, d / 2.1)))));
+const cylG = (rt, rb, h, n = 20) => cached(`c${rt},${rb},${h},${seg(n)}`, () => new THREE.CylinderGeometry(rt, rb, h, seg(n)));
+const blobG = (r, d = 2) => cached(`s${r},${d}`, () => mergeVertices(new THREE.IcosahedronGeometry(r, d)));
+const coneG = (r, h, n = 12) => cached(`k${r},${h},${seg(n)}`, () => new THREE.ConeGeometry(r, h, seg(n)));
+const torusG = (r, t) => cached(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, CURVE < 1 ? 6 : 8, seg(32)));
+const latheG = (pts, n = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg(n));
 
 const tmp = new THREE.Object3D();
 function M(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
@@ -48,9 +53,14 @@ class Batch {
   constructor() { this.byMat = new Map(); }
   add(geo, material, matrix) {
     if (!material?.isMaterial) throw new Error('Batch.add: missing material for ' + geo?.type);
-    let g = geo.index ? geo.toNonIndexed() : geo.clone();
+    if (import.meta.env?.DEV) { const st = (globalThis.__batchStats ||= {}), k = geo.type || 'BufferGeometry'; st[k] = (st[k] || 0) + (geo.index ? geo.index.count : geo.attributes.position.count) / 3; }
+    // Kept indexed: corners share vertices, so a merged batch has ~3-4x fewer vertices to store and transform
+    // (main pass and shadow pass) than the old non-indexed merge, and the GPU's vertex cache works.
+    const g = geo.clone();
     for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    if (!g.index) { const n = g.attributes.position.count, idx = new (n > 65535 ? Uint32Array : Uint16Array)(n); for (let i = 0; i < n; i++) idx[i] = i; g.setIndex(new THREE.BufferAttribute(idx, 1)); }
+    g.clearGroups();
     g.applyMatrix4(matrix);
     if (!this.byMat.has(material)) this.byMat.set(material, []);
     this.byMat.get(material).push(g);

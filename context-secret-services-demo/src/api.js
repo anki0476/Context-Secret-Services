@@ -7,7 +7,7 @@ import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, 
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 
 const nested = new URLSearchParams(location.search).has('landscape-player');
-const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report)(\?|$)/;
+const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?|$)/;
 
 function relay(method, path, body) {
   return new Promise((resolve, reject) => {
