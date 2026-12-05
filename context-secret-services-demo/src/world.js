@@ -1,4 +1,4 @@
-import {nearbyObjects,LENS_DURATION,lensVisible} from './exploration.js';
+import {nearbyObjects,LENS_DURATION,lensVisible,objects as caseObjects} from './exploration.js';
 import {createPOVCamera} from './pov-camera.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {characterAnimation} from './character-animation.js';
@@ -99,7 +99,11 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  function resetContainers(){for(const c of Object.values(containers)){c.resolve?.(false);c.resolve=null;c.promise=null;c.opening=null;c.opened=false;c.pulse=null;c.lid.rotation.x=c.closed;}}
  function updateContainers(dt){for(const c of Object.values(containers)){if(c.opening!=null){c.opening+=dt;const t=Math.min(1,c.opening/(reducedMotion()?.05:.95)),e=1-Math.pow(1-t,3);c.lid.rotation.x=THREE.MathUtils.lerp(c.closed,c.open,e);if(t===1){c.opening=null;c.opened=true;c.resolve?.(true);c.resolve=null;}}else if(c.pulse!=null){c.pulse+=dt;const t=Math.min(1,c.pulse/.22);c.lid.rotation.x=c.closed-Math.sin(t*Math.PI)*(reducedMotion()?0:.065);if(t===1)c.pulse=null;}}}
 
- const targets=Object.fromEntries(Object.entries(CLUE_TARGETS).map(([id,p])=>[id,new THREE.Vector3(...p)]));
+ // Lens beacons stand on the surface the clue itself rests on (table top, shelf, bench or floor), found with a ray down
+ // from the clue's own spot, so each glow marks that clue and not the floor or the street in front of it.
+ // CLUE_TARGETS is the fallback for a clue with no object.
+ const lensRay=new THREE.Raycaster(),restingOn=(x,y,z)=>{lensRay.set(new THREE.Vector3(x,y+.15,z),_lensDown);lensRay.far=y+.4;const hit=env?.root&&lensRay.intersectObject(env.root,true).find(h=>h.object.visible&&h.object.isMesh&&h.face&&h.face.normal.y>.3);return hit?hit.point.y:.08;},_lensDown=new THREE.Vector3(0,-1,0);
+ const targets=Object.fromEntries(Object.entries(CLUE_TARGETS).map(([id,p])=>{const o=caseObjects.find(o=>o.clue===id&&Number.isFinite(o.x));const x=o?o.x:p[0],z=o?o.z:p[2];return [id,new THREE.Vector3(x,restingOn(x,o?o.y:p[1],z),z)];}));
  let lensUntil=0;const beacons=createClueBeacons(scene,targets,LENS_DURATION);const walkMarker=createWalkMarker(scene);
  const nearRing=mesh(new THREE.TorusGeometry(.45,.018,6,40),new THREE.MeshBasicMaterial({color:0xfff0cc,transparent:true,opacity:.7,depthWrite:false}));nearRing.rotation.x=-Math.PI/2;nearRing.visible=false;
  function projectPoint(x,y,z){const p=new THREE.Vector3(x,y,z).project(camera);return {x:(p.x*.5+.5)*width,y:(-.5*p.y+.5)*height,visible:p.z<1&&Math.abs(p.x)<1&&Math.abs(p.y)<1};}

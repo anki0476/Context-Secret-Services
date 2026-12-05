@@ -3,7 +3,9 @@
 // and sparkle motes drifting upward. Everything fades in and out inside the
 // lens window, so it orients the player without becoming a permanent marker.
 import * as THREE from 'three';
-const FLOOR_Y = 0.08; // shared floor height for every case
+// Each beacon is sized to mark one clue: clues often sit close together (four on one table), so a big glow would
+// light up neighbours, including ones already filed.
+const SIZE = 0.42, FLOOR_Y = 0.08; // FLOOR_Y: the walk marker's floor height
 
 const HAS_DOM = typeof document !== 'undefined';
 function tex(size, paint) {
@@ -23,7 +25,7 @@ export function createClueBeacons(scene, targets, duration = 1000) {
   const add = {transparent: true, depthWrite: false, blending: THREE.AdditiveBlending};
   const beacons = [];
   for (const [id, p] of Object.entries(targets)) {
-    const g = new THREE.Group(); g.position.set(p.x, FLOOR_Y + 0.02, p.z); g.visible = false; g.userData.clue = id; scene.add(g);
+    const g = new THREE.Group(); g.position.set(p.x, p.y + 0.02, p.z); g.scale.setScalar(SIZE); g.visible = false; g.userData.clue = id; scene.add(g);
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({...add, map: glowMap, color: 0xffd79a}));
     glow.rotation.x = -Math.PI / 2; glow.renderOrder = 40; g.add(glow);
     const ripples = [0, 1].map(() => {
@@ -36,7 +38,7 @@ export function createClueBeacons(scene, targets, duration = 1000) {
     const N = 26, pos = new Float32Array(N * 3), seeds = [];
     for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.5; seeds.push({a, r, y: Math.random(), s: 0.5 + Math.random() * 0.8}); }
     const motesGeo = new THREE.BufferGeometry(); motesGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const motes = new THREE.Points(motesGeo, new THREE.PointsMaterial({...add, map: dotMap, size: 0.16, color: 0xfff0c8, depthTest: false}));
+    const motes = new THREE.Points(motesGeo, new THREE.PointsMaterial({...add, map: dotMap, size: 0.09, color: 0xfff0c8, depthTest: false}));
     motes.renderOrder = 43; motes.frustumCulled = false; g.add(motes);
     beacons.push({g, glow, ripples, shaft, motes, pos, seeds, filed: false});
   }
