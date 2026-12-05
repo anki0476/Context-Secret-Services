@@ -56,3 +56,4 @@ npc-lucia.glb - Meshy AI (owner's paid plan), woman in tank top (unrigged); text
 npc-case2-lady.glb - Meshy AI (owner's paid plan), Case 2's Dee Marsh; textures resized to 1024 px.
 
 npc-robert-spy.glb - Meshy AI (owner's paid plan), Robert in a suit (spy); textures resized to 1024 px. Case 4.
+npc-robert-bat.glb - Meshy AI (owner's paid plan), Robert as a caped hero (bat); textures resized to 1024 px. Case 4.

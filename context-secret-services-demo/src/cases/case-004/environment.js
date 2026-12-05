@@ -297,7 +297,7 @@ export function buildOrpheum(scene, renderer) {
       pose: B => { const n = B.__necklace, h = B.LeftHand; if (n && h) { B.__root.updateMatrixWorld(true); n.position.copy(B.__root.worldToLocal(h.getWorldPosition(new THREE.Vector3()))); n.scale.setScalar(1 / (B.__root.getWorldScale(new THREE.Vector3()).y || 1)); } },
     })],
     // THE OPEN DISPLAY: the vigilante beside the open staging stand
-    bat: [pose(actor(LOOKS.robertBat, 5.8, 1.0, -1.15, stageY), r => { r.head.rotation.set(0.05, 0.25, 0); })],
+    bat: [useNpcModel(actor(LOOKS.robertBat, 5.8, 1.0, -1.15, stageY), 'robertBat')], // the caped-hero model (built-in figure until it loads)
     pullback: [], display: [], celiaCabinet: [], celiaCase: [], celiaPoint: [], clipping: [], final: [],
   };
   stage.pullback.push(...stage.thief, pose(actor(LOOKS.mira, 4.5, -0.05, 1.2), reach));

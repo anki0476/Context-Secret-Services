@@ -111,7 +111,7 @@ export const CAMERAS = {
   // The two smaller front-page photos (rendered from the same set): THE HANDOVER, THE OPEN DISPLAY.
   extras: [
     {stage: 'spy', pos: [3.55, 2.5, -0.3], target: [5.9, 2.0, -1.15], fov: 34},
-    {stage: 'bat', pos: [3.7, 2.25, 1.9], target: [5.65, 1.75, 0.9], fov: 36},
+    {stage: 'bat', pos: [3.3, 2.45, 2.25], target: [5.7, 2.0, 0.85], fov: 40},
   ],
   // The full production frame: the same shot, uncropped.
   full: {pos: [2.25, 2.6, 0.75], target: [5.3, 1.25, 0.1], fov: 58},
