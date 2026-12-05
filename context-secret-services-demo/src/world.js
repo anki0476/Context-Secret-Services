@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {fitTextures,MAX_PIXEL_RATIO} from './texture-budget.js';
 import {moveOnTerrace,cameraRelativeMovement,WALK_BOUNDS,canStand,onStreet} from './movement.js';
 import {createCalicoDetective} from './characters/calico-detective.js';
 import {createHostCEO} from './characters/host-ceo.js';
@@ -21,7 +22,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  // Full quality on every device; performance comes from not wasting work (see the frame budget below).
  // Stills read the canvas right after rendering, so the drawing buffer isn't preserved (that costs every frame).
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
- const FULL=Math.min(devicePixelRatio,2);let drs=1;renderer.setPixelRatio(FULL);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const FULL=Math.min(devicePixelRatio,MAX_PIXEL_RATIO);let drs=1;renderer.setPixelRatio(FULL);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true; // shadows are refreshed on a budget, not blindly every frame
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
  const scene=new THREE.Scene();
@@ -59,7 +60,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  // Drop-in: if an externally made cat exists at /models/calico-detective.glb (facing +Z),
  // use it instead, scaled to the cat's in-world height (2.55 units). Its Idle/Walk/Inspect
  // clips drive it when present; otherwise a gentle procedural idle keeps it alive.
- loader.loadAsync('/models/calico-detective.glb').then(gltf=>{
+ loader.loadAsync('/models/calico-detective.glb').then(g=>fitTextures(g.scene).then(()=>g)).then(gltf=>{
   const m=gltf.scene;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m),h=box.max.y-box.min.y;if(!(h>0.01))return;
   const k=2.55/h;m.scale.multiplyScalar(k);m.position.y-=box.min.y*k;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   detective.clear();detective.add(m);
@@ -70,7 +71,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  // A case can swap its host for a sculpted model (layout.HOST_MODEL), sized to the procedural host's height.
  // Unrigged models get a gentle breathing sway instead of skeletal animation.
  if(caseDef.layout.HOST_NPC){const hb=new THREE.Box3().setFromObject(ceo.object);npcInstance(caseDef.layout.HOST_NPC,(hb.max.y-hb.min.y)||2.35).then(inst=>{if(!inst)return;host.clear();host.add(inst.object);const keep=hostMotion;hostMotion={update:(dt,s,o)=>inst.motion.update(dt,s,o),inspect(){},reset(){}};}).catch(()=>{});}
- if(caseDef.layout.HOST_MODEL){const hb=new THREE.Box3().setFromObject(ceo.object),targetH=hb.max.y-hb.min.y;loader.loadAsync(caseDef.layout.HOST_MODEL).then(g=>{const m=g.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!(h>0.01))return;const k=(caseDef.layout.HOST_HEIGHT||targetH||2.4)/h;m.scale.multiplyScalar(k);m.position.y-=b.min.y*k;
+ if(caseDef.layout.HOST_MODEL){const hb=new THREE.Box3().setFromObject(ceo.object),targetH=hb.max.y-hb.min.y;loader.loadAsync(caseDef.layout.HOST_MODEL).then(g=>fitTextures(g.scene).then(()=>g)).then(g=>{const m=g.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!(h>0.01))return;const k=(caseDef.layout.HOST_HEIGHT||targetH||2.4)/h;m.scale.multiplyScalar(k);m.position.y-=b.min.y*k;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(0.6,o.material.roughness??0.8);o.material.needsUpdate=true;}}});
   const pivot=new THREE.Group();pivot.add(m);host.clear();host.add(pivot);let t=0;
   hostMotion=g.animations.length?characterAnimation(g):{update(dt,_s,o={}){t+=Math.min(dt,0.05);if(o.reducedMotion){pivot.scale.set(1,1,1);pivot.rotation.set(0,0,0);return;}const br=Math.sin(t*1.6)*0.006;pivot.scale.set(1+br*0.5,1+br,1+br*0.5);pivot.rotation.z=Math.sin(t*0.5)*0.012;pivot.rotation.y=Math.sin(t*0.33)*0.05;},inspect(){},reset(){}};

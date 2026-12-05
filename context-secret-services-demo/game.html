@@ -8,7 +8,9 @@
 </head>
 <body>
   <main id="landscape-player" aria-label="Context Secret Services landscape player">
-    <iframe id="game-frame" title="Context Secret Services game" allow="autoplay; fullscreen" src="./index.html?landscape-player=1"></iframe>
+    <iframe id="game-frame" title="Context Secret Services game" allow="autoplay; fullscreen" ></iframe>
+    <!-- no src here: landscape-player.js sets it once, with this post's case. A src in the markup made phones boot
+         a Case 1 game first and then a second game for the real case, which ran Android's WebView out of memory. -->
   </main>
   <script type="module" src="/src/landscape-player.js"></script>
 </body>

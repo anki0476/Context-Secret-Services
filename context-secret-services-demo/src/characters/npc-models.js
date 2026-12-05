@@ -3,6 +3,7 @@
 // townsperson first; the sculpted model replaces it as soon as it has loaded, keeping position and pose.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {fitTextures} from '../texture-budget.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {characterAnimation} from '../character-animation.js';
 import {applyRecolor, applyUniform, lookFor} from './npc-recolor.js';
@@ -37,7 +38,7 @@ export const crowdModel = i => CROWD_MODELS[((i % CROWD_MODELS.length) + CROWD_M
 const cache = new Map(), loader = new GLTFLoader();
 const load = key => {
   const def = NPC_MODELS[key]; if (!def) return Promise.resolve(null);
-  if (!cache.has(def.url)) cache.set(def.url, loader.loadAsync(def.url).catch(() => null));
+  if (!cache.has(def.url)) cache.set(def.url, loader.loadAsync(def.url).then(g => fitTextures(g.scene).then(() => g)).catch(() => null));
   return cache.get(def.url);
 };
 
