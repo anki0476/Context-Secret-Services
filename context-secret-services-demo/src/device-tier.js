@@ -5,6 +5,8 @@
 // model) ran out of memory or took seconds per frame on phones, which showed up as a black screen in Reddit.
 //
 //  desktop  full quality: 2x pixel ratio, 2048 shadow maps, finely bevelled geometry, 1024 px model textures.
+//           On a graphics card with headroom it also supersamples (up to 2x the screen's pixels, world.js) and
+//           filters textures at up to 16x anisotropy.
 //  mobile   the same scene built for a ~6" screen: bevels and curves with fewer segments (sub-pixel on a phone),
 //           512 px model textures (pre-baked *.m.glb), 1024 shadow maps refreshed at 12 Hz, 1.5-1.75x pixels.
 //  safe     used automatically when a previous start on this device never reached play (crash, lost GPU,
@@ -35,7 +37,7 @@ const safeHere = store.get(SAFE)?.build === BUILD;
 
 export const TIER = ['desktop', 'mobile', 'safe'].includes(forced) ? forced : safeHere ? 'safe' : MOBILE ? 'mobile' : 'desktop';
 export const QUALITY = {
-  desktop: {pixelRatio: 2, antialias: true, shadows: true, shadowMap: 2048, shadowHz: 30, drsFloor: 0.8, bevel: 2, curve: 1, textureMax: Infinity, models: ''},
+  desktop: {pixelRatio: 2, antialias: true, shadows: true, shadowMap: 2048, shadowHz: 30, drsFloor: 0.8, bevel: 2, curve: 1, textureMax: Infinity, models: '', supersample: 2, anisotropy: 16},
   mobile: {pixelRatio: memory <= 4 ? 1.5 : 1.75, antialias: true, shadows: true, shadowMap: 1024, shadowHz: 12, drsFloor: 0.8, bevel: 1, curve: 0.6, textureMax: 512, models: '.m'},
   safe: {pixelRatio: 1, antialias: false, shadows: false, shadowMap: 512, shadowHz: 4, drsFloor: 0.7, bevel: 1, curve: 0.5, textureMax: 512, models: '.m'},
 }[TIER];

@@ -8,7 +8,7 @@ const player = document.getElementById('landscape-player');
 const frame = document.getElementById('game-frame');
 // Dev convenience: pass ?case=<id> through to the game frame (local playtesting of other cases).
 // Inside Reddit the post's own case (postData) is passed the same way, so the game frame never has to guess.
-{const q=new URLSearchParams(location.search),c=q.get('case')||context?.postData?.caseId,v=q.get('variant'),d=Number(context?.postData?.day)||0;frame.src='./index.html?landscape-player=1'+(typeof c==='string'&&/^case-\d{3}$/.test(c)?'&case='+c:'')+(d?'&day='+d:'')+(v==='lite'?'&variant=lite':'');} // the one and only load of the game
+{const q=new URLSearchParams(location.search),c=q.get('case')||context?.postData?.caseId,v=q.get('variant'),d=Number(context?.postData?.day)||0;frame.src='./index.html?landscape-player=1'+(typeof c==='string'&&/^case-\d{3}$/.test(c)?'&case='+c:'')+(d?'&day='+d:'')+(v==='lite'?'&variant=lite':'')+(q.get('super')==='0'?'&super=0':'');} // the one and only load of the game
 const mobileClient = ['ANDROID', 'IOS'].includes(context?.client?.name);
 const touch = matchMedia('(pointer: coarse)');
 
