@@ -5,7 +5,7 @@
 // House style: bright and saturated, a wet street that catches the marquee. Roof lifts only when inside.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, BAY, LOT, FLOOR_Y, DOOR_H} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from '../../environment/kit.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
 import {puddleGeo} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
@@ -304,6 +304,7 @@ export function buildFanNight(scene, renderer) {
   for (const lx of [-1.2, 1.2]) { live(roofG, new THREE.CylinderGeometry(0.1, 0.13, 0.16, 12), darkR, SX + lx, SY + 0.12, SZ + 0.55); live(roofG, new THREE.ConeGeometry(0.42, 1.3, 16, 1, true), own(0xfff2c0, {transparent: true, opacity: 0.07, emissive: 0xffe2a0, emissiveIntensity: 0.6, side: THREE.DoubleSide, depthWrite: false}), SX + lx, SY + 0.85, SZ + 0.42, {rx: Math.PI + 0.25}); }
   const signLight = point(0x7dffb0, 2.5, 5, SX, SY + 1.9, SZ + 1.2);
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh && !roofMats.includes(mm.material)) { mm.material.userData.baseOp = mm.material.transparent ? mm.material.opacity : 1; roofMats.push(mm.material); } });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null};
   function applyRoof() { const k = roof.k, e = k * k * (3 - 2 * k); roofG.visible = k < 0.999; roofG.position.y = e * 1.4; for (const mm of roofMats) { const tr2 = k > 0.001; if (mm.transparent !== tr2) { mm.transparent = tr2; mm.needsUpdate = true; } mm.opacity = (mm.userData.baseOp ?? 1) * (1 - e); mm.depthWrite = k < 0.5; } upperG.visible = k < 0.999; upperG.scale.y = Math.max(0.001, 1 - e); }
 

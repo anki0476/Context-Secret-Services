@@ -113,6 +113,7 @@ async function buildInstance(key, height, seed) {
 // options.pose(bones): a pose re-applied on top of the animation every frame (sitting, reaching, carrying).
 // options.onReady(bones, inst): one-time setup once the model is in, e.g. attaching props to a hand.
 export function useNpcModel(person, key, options = {}) {
+  person.object.userData.npcPending = true; // about to be replaced by a sculpted model: not worth merging (merge-figures.js)
   // match the replaced figure's height in its parent's space, so case-specific scaling still applies
   const ob = new THREE.Box3().setFromObject(person.object), ps = person.object.parent ? person.object.parent.getWorldScale(new THREE.Vector3()).y : 1;
   const height = options.height ?? (ob.max.y - ob.min.y) / (ps || 1); // a lying figure passes its standing height

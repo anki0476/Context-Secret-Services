@@ -6,7 +6,7 @@
 // The roof and full exterior walls stay on and lift only while the detective is inside.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact} from '../../environment/kit.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
 import {street as buildStreet, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
@@ -201,6 +201,7 @@ export function buildSantaHall(scene, renderer) {
   for (let i = 0; i < 12; i++) RW.cone(0.04, 0.22 + (i % 3) * 0.08, own(0xe6f2ff, {roughness: 0.2}), x0 + 0.4 + i * ((x1 - x0 - 0.8) / 11), y0 - 0.1, z1 + 0.02, {rx: Math.PI, n: 6}); // icicles
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null};
   function applyRoof() { const k = roof.k, e = k * k * (3 - 2 * k); roofG.visible = k < 0.999; roofG.position.y = e * 1.4; for (const mm of roofMats) { const tr = k > 0.001; if (mm.transparent !== tr) { mm.transparent = tr; mm.needsUpdate = true; } mm.opacity = 1 - e; mm.depthWrite = k < 0.5; } upperG.visible = k < 0.999; upperG.scale.y = Math.max(0.001, 1 - e); }
 

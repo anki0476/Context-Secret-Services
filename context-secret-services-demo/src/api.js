@@ -9,14 +9,18 @@ import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 const nested = new URLSearchParams(location.search).has('landscape-player');
 const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?|$)/;
 
+// Some in-app web views have no crypto.randomUUID, or give the page an opaque ("null") origin, which
+// postMessage won't accept as a target; either used to make every relayed call fail there, silently.
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+export const frameTarget = () => (/^https?:\/\//.test(location.origin) ? location.origin : '*');
 function relay(method, path, body) {
   return new Promise((resolve, reject) => {
-    const requestId = crypto.randomUUID();
+    const requestId = newId();
     const done = () => { clearTimeout(timer); window.removeEventListener('message', receive); };
     const receive = e => { if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'css:api-result' || e.data.requestId !== requestId) return; done(); e.data.error ? reject(Error(e.data.error)) : resolve(e.data.data); };
     const timer = setTimeout(() => { done(); reject(Error('timeout')); }, 10000);
     window.addEventListener('message', receive);
-    parent.postMessage({type: 'css:api', requestId, method, path, body}, location.origin);
+    parent.postMessage({type: 'css:api', requestId, method, path, body}, frameTarget());
   });
 }
 async function direct(method, path, body) {

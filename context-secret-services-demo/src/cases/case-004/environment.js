@@ -6,7 +6,7 @@
 // The roof and full exterior walls stay on and lift only while the detective is inside.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
@@ -260,6 +260,7 @@ export function buildOrpheum(scene, renderer) {
     for (let k = 1; k < 5; k++) { bulb(-1.7, 0.97 + k * 0.232); bulb(1.7, 0.97 + k * 0.232); }
   }
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null};
   function applyRoof() {
     const k = roof.k, e = k * k * (3 - 2 * k);

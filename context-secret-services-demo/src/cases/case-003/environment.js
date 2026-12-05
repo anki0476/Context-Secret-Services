@@ -7,7 +7,7 @@
 // The roof and full exterior walls stay on and lift only while the detective is inside.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HALL, COURT, LOT, FLOOR_Y, DOOR_H} from './layout.js';
-import {mat, rbox, cylG, blobG, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {mat, rbox, cylG, blobG, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
@@ -310,6 +310,7 @@ export function buildHussParty(scene, renderer) {
   const ivy = [own(C.leaf1), own(C.leaf2), own(C.leaf3)];
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null};
   function applyRoof() {
     const k = roof.k, e = k * k * (3 - 2 * k);

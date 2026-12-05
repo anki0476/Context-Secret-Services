@@ -131,7 +131,7 @@ function createMotion({root, hips, chest, neck, head, arms, legs, eyes}) {
   let t = 0, blinkAt = 2.5, blink = -1, fidget = null, fidgetAt = 5, yaw = 0, pitch = 0;
   const v = new THREE.Vector3(), q = new THREE.Quaternion();
   function update(dt, _speed = 0, options = {}) {
-    dt = Math.min(Math.max(dt, 0), 0.05); t += dt;
+    dt = Math.min(Math.max(dt, 0), 0.1); // the world loop's cap: a slow frame animates in real time, not slow motion t += dt;
     const reduced = !!options.reducedMotion;
     // Breathing and a slow weight shift.
     const breathe = reduced ? 0 : Math.sin(t * 1.6) * 0.5 + 0.5, shift = reduced ? 0 : Math.sin(t * 0.5);

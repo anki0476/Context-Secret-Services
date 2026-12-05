@@ -20,7 +20,12 @@ function flush() {
   const events = queue.splice(0, 30);
   if (!enabled || batches >= 40) return;
   batches++;
-  api('POST', '/api/telemetry', {session, build: BUILD, tier: TIER, stage, events}).catch(() => {});
+  const payload = {session, build: BUILD, tier: TIER, stage, events};
+  // No report ever arrived from an iPhone through the parent-frame relay. If the relay fails, post directly with
+  // the parent frame's fetch (Devvit adds its auth there) and say why the relay failed.
+  api('POST', '/api/telemetry', payload).catch(error => {
+    try { parent.fetch?.('/api/telemetry', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...payload, relayError: String(error?.message || error).slice(0, 160)})}).catch(() => {}); } catch {}
+  });
 }
 export function report(kind, data = {}, urgent = false) {
   const e = {k: kind, t: now(), ...data};

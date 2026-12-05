@@ -242,7 +242,6 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------------------------------------------------------------- world
-// Building the room is one long synchronous task (seconds on a phone): let the loading card's case number paint first.
 // Start the slideshow first and let its panel open before the long synchronous room build.
 if (nested) { enter(); await Promise.race([panelOpen, new Promise(r => setTimeout(r, 15000))]); }
 try {

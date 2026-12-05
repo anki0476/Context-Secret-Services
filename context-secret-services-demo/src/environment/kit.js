@@ -65,8 +65,34 @@ class Batch {
     if (!this.byMat.has(material)) this.byMat.set(material, []);
     this.byMat.get(material).push(g);
   }
+  // Parts whose materials differ only in colour become one mesh: each part's colour is baked into its vertices and
+  // a white vertex-colour copy of the material draws them (the same pixels as before). A room used to be ~175
+  // meshes, one per colour; on phones every mesh costs a draw call in the main pass and another in the shadow
+  // pass, and those calls, not pixels, were what held the frame rate down. Glowing, see-through and textured-later
+  // materials keep their own meshes, untouched (some are animated, faded or sorted at runtime).
   flush(parent) {
+    const out = [], groups = new Map();
     for (const [material, list] of this.byMat) {
+      const key = colourlessKey(material);
+      if (key === null) { out.push([material, list]); continue; }
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push([material, list]);
+    }
+    for (const entries of groups.values()) {
+      if (entries.length === 1) { out.push(entries[0]); continue; }
+      const list = [];
+      for (const [material, parts] of entries) {
+        const {r, g: gr, b} = material.color;
+        for (const g of parts) {
+          const n = g.attributes.position.count, c = new Float32Array(n * 3);
+          for (let i = 0; i < n * 3; i += 3) { c[i] = r; c[i + 1] = gr; c[i + 2] = b; }
+          g.setAttribute('color', new THREE.BufferAttribute(c, 3)); list.push(g);
+        }
+      }
+      const shared = entries[0][0].clone(); shared.color.set(0xffffff); shared.vertexColors = true; shared.name = `batch (${entries.length} colours)`;
+      out.push([shared, list]);
+    }
+    for (const [material, list] of out) {
       const merged = mergeGeometries(list, false);
       list.forEach(g => g.dispose());
       const mesh = new THREE.Mesh(merged, material);
@@ -76,6 +102,22 @@ class Batch {
     }
     this.byMat.clear();
   }
+}
+// Everything about a material except its colour, or null when it must keep a mesh of its own. `physical` also
+// accepts MeshPhysicalMaterial (the figures' cloth and leather); its sheen/clearcoat/... live behind getters.
+const baseCompile = THREE.Material.prototype.onBeforeCompile;
+function colourlessKey(m, physical = false) {
+  const type = m.type === 'MeshStandardMaterial' || (physical && m.type === 'MeshPhysicalMaterial');
+  if (!type || m.transparent || m.vertexColors || m.onBeforeCompile !== baseCompile) return null;
+  if (m.emissiveIntensity > 0 && m.emissive.getHex() !== 0) return null;
+  const parts = [`alphaTest=${m.alphaTest}`];
+  if (m.isMeshPhysicalMaterial) parts.push(`physical=${m.sheen},${m.clearcoat},${m.transmission},${m.iridescence},${m.anisotropy},${m.dispersion}`);
+  for (const k of Object.keys(m).sort()) {
+    if (k === 'uuid' || k === 'name' || k === 'color' || k === 'version' || k[0] === '_') continue;
+    const v = m[k]; if (typeof v === 'function') continue;
+    parts.push(`${k}=${v?.isColor ? v.getHexString() : v?.isTexture ? v.uuid : v?.toArray ? v.toArray().join() : v && typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
+  }
+  return parts.join('|');
 }
 
 // A drawing context with its own transform, so props can be authored locally.
@@ -178,4 +220,9 @@ function shrub(ctx, x, y, z, s = 1, seed = 0) {
   if (h(4) > 0.6) { const fl = mat([0xff8fb1, 0xfff1a8, 0xffffff, 0xc9a4ff][Math.floor(h(5) * 4)]); for (let i = 0; i < 4; i++) { const a = h(70 + i) * Math.PI * 2; ctx.blob(0.045 * k, fl, x + Math.cos(a) * 0.2 * k, y + (0.15 + h(80 + i) * 0.1) * k, z + Math.sin(a) * 0.17 * k, {detail: 0}); } }
 }
 
-export {mat, glassMat, cached, rbox, cylG, blobG, coneG, torusG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub};
+// Materials an environment fades see-through while playing (the roof when the cat walks in). A see-through material
+// needs its own shader variant; world.prewarm compiles it during loading, otherwise the first walk into the
+// building froze the game while it compiled (about a second on a mid-range phone).
+const fadingMaterials = new Set();
+const fadesAtRuntime = list => { for (const m of list) fadingMaterials.add(m); return list; };
+export {mat, glassMat, cached, rbox, cylG, blobG, coneG, torusG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub, fadingMaterials, fadesAtRuntime, colourlessKey};

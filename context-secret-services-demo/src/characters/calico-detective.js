@@ -379,7 +379,7 @@ function createMotion(P) {
   function inspect() { if (!inspecting) { inspecting = true; inspectT = 0; } }
 
   function update(dt, legacySpeed = 0, options = {}) {
-    dt = Math.min(Math.max(dt, 0), 0.05);
+    dt = Math.min(Math.max(dt, 0), 0.1); // the world loop's cap: a slow frame animates in real time, not slow motion
     const reduced = !!options.reducedMotion;
     t += dt;
     const ws = options.worldSpeed ?? legacySpeed * 1.75;

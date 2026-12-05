@@ -17,7 +17,7 @@ function onReady({world}) {
   const url = world.renderView({pos: cam.pos, target: cam.target, fov: cam.fov, w: 512, h: 300, setup: on => world.env?.setStage?.(on ? cam.stage : null)});
   world.env?.setPromo?.(url);
 }
-// Background life: passers-by, birds, smoke and wall lamps (see src/environment/ambient.js).
-const AMBIENT = {walkers: [{x0: -9, x1: 9, z: 5.45, seed: 1}, {x0: -9, x1: 9, z: 5.45, start: 0.45, seed: 2}], birds: {x: 0, z: -1, y: 6.4, r: 6.5, count: 4}, sconces: [[-6.34, 1.0, -1.2, Math.PI / 2], [-6.34, 1.0, 1.4, Math.PI / 2]]};
+// Background life: passers-by, smoke and wall lamps (see src/environment/ambient.js).
+const AMBIENT = {walkers: [{x0: -9, x1: 9, z: 5.45, seed: 1}, {x0: -9, x1: 9, z: 5.45, start: 0.45, seed: 2}], sconces: [[-6.34, 1.0, -1.2, Math.PI / 2], [-6.34, 1.0, 1.4, Math.PI / 2]]};
 
 export default {story, layout, objects, buildEnvironment, createHost, beats: {frame, stands, scrub}, reconstruct, epilogue, onReady, ambient: AMBIENT};

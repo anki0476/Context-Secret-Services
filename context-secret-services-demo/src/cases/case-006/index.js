@@ -12,7 +12,7 @@ import {epilogue} from './epilogue.js';
 
 const createHost = () => createTownsperson(LOOKS.techLeon);
 const onReady = ({world, found}) => world.env?.setFound?.(found);
-// Background life: passers-by, birds, smoke and wall lamps (see src/environment/ambient.js).
-const AMBIENT = {walkers: [{x0: -9, x1: 9, z: 5.1, seed: 3}, {x0: -9, x1: 9, z: 5.1, start: 0.55}], birds: {x: 0, z: -1, y: 6.6, r: 6.5, count: 4}};
+// Background life: passers-by, smoke and wall lamps (see src/environment/ambient.js).
+const AMBIENT = {walkers: [{x0: -9, x1: 9, z: 5.1, seed: 3}, {x0: -9, x1: 9, z: 5.1, start: 0.55}]};
 
 export default {story, layout, objects, buildEnvironment, createHost, beats: {scrub, eyes, costumes, cloak}, reconstruct, epilogue, onReady, ambient: AMBIENT};

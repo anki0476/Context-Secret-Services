@@ -36,8 +36,8 @@ const safeHere = store.get(SAFE)?.build === BUILD;
 export const TIER = ['desktop', 'mobile', 'safe'].includes(forced) ? forced : safeHere ? 'safe' : MOBILE ? 'mobile' : 'desktop';
 export const QUALITY = {
   desktop: {pixelRatio: 2, antialias: true, shadows: true, shadowMap: 2048, shadowHz: 30, drsFloor: 0.8, bevel: 2, curve: 1, textureMax: Infinity, models: ''},
-  mobile: {pixelRatio: memory <= 4 ? 1.5 : 1.75, antialias: true, shadows: true, shadowMap: 1024, shadowHz: 12, drsFloor: 0.6, bevel: 1, curve: 0.6, textureMax: 512, models: '.m'},
-  safe: {pixelRatio: 1, antialias: false, shadows: false, shadowMap: 512, shadowHz: 4, drsFloor: 0.5, bevel: 1, curve: 0.5, textureMax: 512, models: '.m'},
+  mobile: {pixelRatio: memory <= 4 ? 1.5 : 1.75, antialias: true, shadows: true, shadowMap: 1024, shadowHz: 12, drsFloor: 0.8, bevel: 1, curve: 0.6, textureMax: 512, models: '.m'},
+  safe: {pixelRatio: 1, antialias: false, shadows: false, shadowMap: 512, shadowHz: 4, drsFloor: 0.7, bevel: 1, curve: 0.5, textureMax: 512, models: '.m'},
 }[TIER];
 export const MAX_PIXEL_RATIO = QUALITY.pixelRatio, TEXTURE_MAX = QUALITY.textureMax;
 

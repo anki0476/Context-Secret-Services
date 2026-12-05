@@ -5,7 +5,7 @@
 // in the story props (the hole, the puddle, the trunk), not in the art direction.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, FENCE, HOUSE, LOT, FLOOR_Y, DOOR_H} from './layout.js';
-import {mat, glassMat, rbox, cylG, blobG, coneG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub} from '../../environment/kit.js';
+import {mat, glassMat, rbox, cylG, blobG, coneG, latheG, M, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import {useNpcModel} from '../../characters/npc-models.js';
@@ -315,6 +315,7 @@ export function buildRentDay(scene, renderer) {
   const ivy = [own(C.leaf1), own(C.leaf2), own(0xa4d65d)];
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(m => { if (m.isMesh) { roofMats.push(m.material); m.material.userData.noCast = false; } });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null, photo: false, cut: false};
   function applyRoof() {
     const k = roof.k, e = k * k * (3 - 2 * k);

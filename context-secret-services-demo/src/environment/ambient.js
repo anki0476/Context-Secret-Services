@@ -1,6 +1,5 @@
 // Background life shared by every case, configured per case (caseDef.ambient):
 //   walkers – townsfolk strolling along a pavement and back, with a simple walk cycle
-//   birds   – a small flock circling high over the lot, flapping now and then
 //   smoke   – soft puffs rising from chimneys or vents
 //   sconces – warm wall lamps inside the building (emissive only, no extra lights, so phones stay fast)
 // It never touches clue objects or colliders, and the world hides it for photo moments and stills.
@@ -42,24 +41,6 @@ export function createAmbient(scene, cfg = {}) {
       rig.arms.L.shoulder.rotation.x = sw2 * 0.45; rig.arms.R.shoulder.rotation.x = sw * 0.45;
       rig.hips.position.y = hipY + Math.abs(Math.cos(phase)) * 0.03;
     });
-  }
-
-  // ---- birds
-  if (cfg.birds) {
-    const b = cfg.birds, body = new THREE.MeshStandardMaterial({color: b.color ?? 0x3a3346, roughness: 0.7}), wingM = new THREE.MeshStandardMaterial({color: b.color ?? 0x3a3346, roughness: 0.7, side: THREE.DoubleSide});
-    const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.07, 0, 0, 0.07, 0.32, 0, 0.02], 3)); wingG.computeVertexNormals();
-    for (let i = 0; i < (b.count ?? 4); i++) {
-      const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), body); m.scale.set(1, 0.8, 1.9); g.add(m);
-      const L = new THREE.Mesh(wingG, wingM), R = new THREE.Mesh(wingG, wingM); R.scale.x = -1; g.add(L, R); root.add(g);
-      const r = b.r * (0.75 + (i % 3) * 0.15), h = b.y + (i % 2) * 0.6, sp = 0.32 + (i % 3) * 0.05, off = i * 1.7;
-      parts.push((t, dt, reduced) => {
-        const a = (reduced ? 0 : t) * sp + off;
-        g.position.set(b.x + Math.cos(a) * r, h + Math.sin(a * 2.1) * 0.25, b.z + Math.sin(a) * r * 0.7);
-        g.rotation.y = -a; g.rotation.z = 0.25;
-        const flap = reduced ? 0.2 : (Math.sin(t * 2 + off) > 0.2 ? Math.sin(t * 14 + off) * 0.7 : 0.15);
-        L.rotation.z = flap; R.rotation.z = -flap;
-      });
-    }
   }
 
   // ---- smoke puffs

@@ -5,7 +5,7 @@
 // Roof lifts only when the detective is inside.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H, MIDZ, GLASS} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture} from '../../environment/kit.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, fadesAtRuntime} from '../../environment/kit.js';
 import {puddleGeo, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import * as Props from '../../environment/props.js';
@@ -242,6 +242,7 @@ export function buildAnnex(scene, renderer) {
   const {fans: roofFans} = flatRoof(RW, {x0: HALL.minX - o, x1: HALL.maxX + o, z0: HALL.minZ - o, z1: HALL.maxZ + o, y0, own, wall: 0x4a4f5c, coping: 0x6a707c, base: 0x3a3f4a, units: [[3.6, -3.6], [-4.6, -3.4]], vents: [[0.4, -4.0], [5.6, 0.8], [-1.8, 1.6]], hatch: [-5.2, 1.2], puddles: [[-2.4, 0.2, 0.5], [1.6, 1.4, 0.4], [4.6, -1.6, 0.35]], posts: false, liveParent: roofG});
   RB.flush(roofG);
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh && !roofMats.includes(mm.material)) { mm.material.userData.baseOp = mm.material.transparent ? mm.material.opacity : 1; roofMats.push(mm.material); } });
+  fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
   const roof = {k: 0, last: null};
   function applyRoof() { const k = roof.k, e = k * k * (3 - 2 * k); roofG.visible = k < 0.999; roofG.position.y = e * 1.4; for (const mm of roofMats) { const tr = k > 0.001; if (mm.transparent !== tr) { mm.transparent = tr; mm.needsUpdate = true; } mm.opacity = (mm.userData.baseOp ?? 1) * (1 - e); mm.depthWrite = k < 0.5; } upperG.visible = k < 0.999; upperG.scale.y = Math.max(0.001, 1 - e); }
 

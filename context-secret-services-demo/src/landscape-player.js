@@ -44,7 +44,7 @@ window.addEventListener('message',async event=>{
   if(event.data?.type==='css:api'){
     const {requestId,method,path,body}=event.data;
     if(typeof requestId!=='string'||requestId.length>64||!['GET','POST'].includes(method)||typeof path!=='string'||!/^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?[\w=&%.-]*)?$/.test(path))return;
-    const reply=payload=>frame.contentWindow?.postMessage({type:'css:api-result',requestId,...payload},location.origin);
+    const reply=payload=>frame.contentWindow?.postMessage({type:'css:api-result',requestId,...payload},/^https?:\/\//.test(location.origin)?location.origin:'*'); // an opaque origin can't be a postMessage target
     try{const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});const data=await r.json();reply(r.ok?{data}:{error:data.error||'Request failed'});}catch{reply({error:'The case server could not be reached.'});}
     return;
   }
