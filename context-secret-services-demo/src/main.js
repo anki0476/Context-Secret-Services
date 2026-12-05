@@ -267,7 +267,7 @@ try {
   // The full-screen game opens straight into its loading card and cinematic: nothing of the 3D room is visible
   // until the reveal, so don't render it every frame behind them (stills and the shader warm-up are explicit).
   if (nested) world.sleep();
-  if (import.meta.env.DEV) window.__game = world; // dev-only handle for playtest scripts
+  if (import.meta.env.DEV) { window.__game = world; window.__inspect = inspectClue; window.__clues = clues; } // dev-only handles for playtest scripts
   reveal = createReveal({root: $('game-ui'), world, clues, reduced, onClose: () => setPhotoMode(false)});
   world.env?.setToast?.(toast);
   world.ready.then(() => { try { caseDef.onReady?.({world, found}); } catch (e) { console.error(e); } });

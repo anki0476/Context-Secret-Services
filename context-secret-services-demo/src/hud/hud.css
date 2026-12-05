@@ -384,9 +384,14 @@ body.game-active #music-toggle{display:none}
   /* clue pop-up: picture left, text right, all inside the screen height */
   .kit-evidence-card{width:min(820px,96vw);max-height:calc(100dvh - 16px);gap:14px;padding:14px 16px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden}
   .kit-evidence-card::before{inset:5px}
-  .kit-exhibit{padding:10px;min-height:0;overflow:hidden}
+  .kit-exhibit{padding:10px;min-height:0;overflow:hidden;max-height:calc(100dvh - 50px)}
   .kit-exhibit-stage img{max-height:calc(100dvh - 110px)}
-  .kit-evidence-text{gap:4px;padding-right:30px;min-height:0;overflow:auto}
+  /* the grid row grows with its content, so each column gets the card's inner height itself (card height minus
+     padding and border); a long clue (most with an interactive check below the text) scrolls inside its column, with
+     a soft shadow at the edge that has more to see */
+  .kit-evidence-text{position:relative;gap:4px;padding-right:30px;min-height:0;max-height:calc(100dvh - 50px);overflow-y:auto;overscroll-behavior:contain;
+    background:linear-gradient(var(--k-paper) 40%,transparent) top/100% 22px no-repeat local,linear-gradient(transparent,var(--k-paper) 60%) bottom/100% 22px no-repeat local,
+      radial-gradient(farthest-side at 50% 0,#4a2f1a40,transparent) top/100% 12px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#4a2f1a40,transparent) bottom/100% 12px no-repeat scroll}
   .kit-evidence-text .kit-pill{margin-top:2px}
   .kit-evidence-text h2,.kit-card h2{font-size:19px;margin:2px 0}
   .kit-card p{font-size:13px;line-height:1.4}
