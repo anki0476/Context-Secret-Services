@@ -88,30 +88,35 @@ export function createCaseCinematic({app, reducedMotion, onStage}) {
     });
     if(!close)iris.hidden=true;
   }
-  async function play(prepareScene,beforeReveal=()=>{}){
+  async function play(prepareScene,beforeReveal=()=>{},{fromCover=false}={}){
     if(running)return;running=true;ready=false;exitRequested=false;
     app.inert=true;document.body.classList.add('cinematic-active');
     panel.classList.toggle('cinema-reduced',reducedMotion());panel.classList.remove('is-ready');status.textContent='Loading';skip.disabled=true;
     let items=[],revealing=false;
     try{
-      await aperture(true);
+      if(fromCover){iris.hidden=false;hole.setAttribute('r','0');}else await aperture(true); // over a plain cover, start shut
       panel.hidden=false;
       // Never sit on a black screen: give the artwork a moment, then open onto it (or onto the logo and "Loading"
       // if it's still on its way) and prepare the 3D room behind it. A slow phone used to wait here with the
       // iris shut until the art had decoded AND the room had rendered, which looked like a dead black screen.
       const artwork=readyArtwork().then(list=>{items=list;if(list.length&&!revealing)showSlide(list,0);return list;});
-      await Promise.race([artwork,new Promise(r=>setTimeout(r,900))]);
+      await Promise.race([artwork,new Promise(r=>setTimeout(r,fromCover?8000:900))]); // as the loading screen, open onto a real slide
       await aperture(false);
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); // the opened panel paints before the heavy work
       onStage?.('cinematic-open');
-      await Promise.resolve().then(prepareScene); // render the room behind the artwork; no invented loading percentage
-      ready=true;status.textContent='Ready';panel.classList.add('is-ready');skip.disabled=false;skip.focus();
+      // The slideshow is the loading screen: the slides keep looping while the case loads (on a phone that's the
+      // whole download, the room build and the shader warm-up), and the game starts once everything is ready.
+      let failure=null;
+      const prepared=Promise.resolve().then(prepareScene).catch(e=>{failure=e;}).then(()=>{ready=true;status.textContent='Ready';panel.classList.add('is-ready');skip.disabled=false;skip.focus();});
       let index=0;
       while(!exitRequested){
         await new Promise(resolve=>{const timer=setTimeout(done,items.length?HOLD:500);function done(){clearTimeout(timer);wake=null;resolve();}wake=done;});
-        if(exitRequested||index+1>=items.length)break;
+        if(exitRequested)break;
+        if(index+1>=items.length){if(ready)break;if(!items.length)continue;index=-1;}
         showSlide(items,++index);
       }
+      await prepared;
+      if(failure)throw failure;
       revealing=true;
       await aperture(true);
       beforeReveal();

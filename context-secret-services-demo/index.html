@@ -35,9 +35,9 @@
   <div id="portrait-note">This case has a wider view in landscape. You can keep playing here.</div>
   <div id="fatal" hidden><h2>The 3D scene couldn’t start.</h2><p>This demo needs WebGL. Try a browser with hardware acceleration enabled.</p><button onclick="location.reload()">Try again</button></div>
 </div>
-<!-- Part of the first paint, so opening the full-screen game never shows a blank screen or a stray newspaper while the
-     case loads. main.js fills in the case number, and removes the card for the plain page (dev, no landscape player). -->
-<div class="launch-loading" role="status"><div class="launch-card"><span class="launch-stamp"></span><b>Opening the case file…</b><i></i></div></div>
+<!-- A plain cover in the first paint, so the full-screen game never flashes the newspaper before its slideshow (the
+     loading screen) opens. main.js removes it for the plain page (dev, no landscape player). -->
+<div class="launch-loading" aria-hidden="true"></div>
 <script type="module" src="/src/main.js"></script>
 </body></html>
 

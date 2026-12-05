@@ -31,3 +31,13 @@
 @media(prefers-reduced-motion:reduce){.pause-grade,#pause-dialog nav button{animation:none!important}}
 /* Hide the in-game HUD behind the pause screen, as the launch page does. */
 body:has(#pause-dialog[open]) :is(.topbar,#case-folder,.movement-control,#detective-tools-root,#toast){visibility:hidden}
+/* Short landscape screens (phones): the whole menu fits, with the buttons in two columns. */
+@media (max-height:520px){
+  .pause-content{padding:12px 20px}
+  #pause-heading{font-size:clamp(26px,9vh,40px)}
+  .pause-note{margin:6px 0 12px;font-size:12px}
+  #pause-dialog nav{display:grid;grid-template-columns:repeat(2,auto);column-gap:18px;row-gap:2px;justify-content:center}
+  #pause-dialog nav button,#pause-dialog nav button:hover,#pause-dialog nav button:active,#pause-dialog nav button:focus-visible{padding:5px 22px;font-size:13px!important;letter-spacing:.16em}
+  #pause-dialog nav button[data-pause=support]{margin-top:0;font-size:12px}
+  .pause-hint{display:none}
+}

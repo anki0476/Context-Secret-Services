@@ -33,6 +33,12 @@ import {stageReached, report, glInfo, watchFrames} from './telemetry.js';
 import {markBoot, enterSafeMode, TIER} from './device-tier.js';
 
 const $ = id => document.getElementById(id);
+// The error panel, above everything (the slideshow included) and usable even while the cinematic made the app inert.
+function showFatal(title, text) {
+  const fatal = $('fatal'); document.querySelector('.launch-loading')?.remove();
+  if (title) fatal.querySelector('h2').textContent = title; if (text) fatal.querySelector('p').textContent = text;
+  document.body.append(fatal); fatal.style.cssText = 'position:fixed;z-index:3000'; fatal.hidden = false;
+}
 async function boot() {
 markBoot('start'); stageReached('start', {tier: TIER});
 // index.html paints a loading card first (the full-screen game). The plain page (dev) shows its newspaper instead.
@@ -89,7 +95,10 @@ const resultCard = createResultCard({
   onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) parent.postMessage({type: 'css:open-community'}, location.origin); else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
 });
 const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats});
-const cinematic = createCaseCinematic({app: $('app'), reducedMotion: reduced, onStage: () => { stageReached('cinematic'); markBoot('cinematic'); }});
+// The full-screen game opens straight into the slideshow, which doubles as the loading screen (see enter()).
+let panelOpened; const panelOpen = new Promise(r => { panelOpened = r; });
+let assetsLoaded; const assetsLoadedP = new Promise(r => { assetsLoaded = r; });
+const cinematic = createCaseCinematic({app: $('app'), reducedMotion: reduced, onStage: () => { stageReached('cinematic'); markBoot('cinematic'); panelOpened(); }});
 const titleScreen = createTitleScreen({app: $('app'), reducedMotion: reduced, onLeaderboards: () => leaderboardCard.open()});
 document.querySelector('.title-case').innerHTML = `Case ${pad3(story.number)} <span aria-hidden="true">◆</span> ${story.title}`;
 
@@ -165,7 +174,7 @@ function introSnapshot() {
   if (!assetsReady) return;
   const r = $('photo-area').getBoundingClientRect();
   // The full-screen game (nested) never shows the newspaper: render the photo the reveal needs and go straight in.
-  if (nested) { world.renderPhoto(Math.max(r.width, 640), Math.max(r.height, 420)); stageReached('photo'); markBoot('photo'); $('enter').disabled = false; if (!opened) enter(); return; }
+  if (nested) { world.renderPhoto(Math.max(r.width, 640), Math.max(r.height, 420)); stageReached('photo'); markBoot('photo'); assetsLoaded(); return; }
   $('news-backdrop').src = world.renderOverview(1280, 800);
   const extras = caseDef.layout.CAMERAS?.extras;
   if (extras && story.newspaper.captions) {
@@ -175,13 +184,14 @@ function introSnapshot() {
   photoLoader.show(photo).then(() => { $('enter').disabled = false; if (nested && !opened) enter(); }).catch(() => { $('enter').disabled = true; if (nested && !opened) { $('enter').disabled = false; enter(); } });
 }
 async function enter(event) {
-  if (opened || !world || !assetsReady || $('enter').disabled) return;
+  if (opened || (!nested && (!world || !assetsReady || $('enter').disabled))) return;
   if (!nested && redditContext && event?.isTrusted && getWebViewMode() === 'inline') { requestExpandedMode(event, 'game', {title: 'Context Secret Services'}); return; }
   startSoundtrack(); opened = true; $('enter').disabled = true; stageReached('enter'); markBoot('enter');
   try {
     // The loading card stays up until the cinematic panel covers it, so the iris closes over the card rather than over
     // an empty page (the iris and panel stack above it).
     await cinematic.play(async () => {
+      if (nested) await assetsLoadedP; // the slides loop until the room, models and shaders are all ready
       document.querySelector('.launch-loading')?.remove();
       Object.assign($('scene-shell').style, {inset: '0', left: '0', top: '0', width: '100%', height: '100%', opacity: '1'});
       document.body.classList.add('game-active'); $('game-ui').hidden = false;
@@ -192,12 +202,12 @@ async function enter(event) {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       stageReached('scene', world.stats());
       markBoot('play'); // the full room has rendered: the risky part of starting is over (leaving during the slides isn't a failure)
-    }, () => titleScreen.show());
+    }, () => titleScreen.show(), {fromCover: nested});
     stageReached('play', world.stats());
     await titleScreen.ready();
     chiefGuide.show(); stats.start = performance.now();
     document.getElementById('chief-guide')?.addEventListener('close', () => { stats.start = performance.now(); startCase(info.caseId).catch(() => {}); if (info.solved) setTimeout(() => toast('You cracked this case before. Replays are just for fun and don’t change the boards.'), 600); }, {once: true});
-  } catch (error) { console.error(error); document.querySelector('.launch-loading')?.remove(); world.wake(); toast('The opening sequence was interrupted. You can keep investigating.'); }
+  } catch (error) { console.error(error); document.querySelector('.launch-loading')?.remove(); world?.wake(); toast('The opening sequence was interrupted. You can keep investigating.'); }
 }
 $('enter').onclick = enter;
 $('photo-area').onclick = enter;
@@ -233,7 +243,8 @@ document.addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- world
 // Building the room is one long synchronous task (seconds on a phone): let the loading card's case number paint first.
-if (nested) await new Promise(resolve => { requestAnimationFrame(() => setTimeout(resolve, 0)); setTimeout(resolve, 120); });
+// Start the slideshow first and let its panel open before the long synchronous room build.
+if (nested) { enter(); await Promise.race([panelOpen, new Promise(r => setTimeout(r, 15000))]); }
 try {
   world = createWorld($('world'), {
     onViewChange: (active, switching) => { document.body.classList.toggle('first-person', active); document.body.classList.toggle('switching-view', switching); hud.setPOV(active, switching); },
@@ -266,8 +277,7 @@ try {
   console.error(error);
   // A broken full case falls back to its frozen version (once per session), otherwise show the error.
   if (!caseDef.isFallback && markCaseBroken(info.caseId)) { location.reload(); return; }
-  document.querySelector('.launch-loading')?.remove(); // it sits above the error panel
-  $('fatal').hidden = false;
+  showFatal();
 }
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!opened && world) introSnapshot(); reveal?.resized(); }, 150); });
@@ -372,9 +382,5 @@ if (import.meta.env.DEV) Object.defineProperty(window, '__world', {get: () => wo
 boot().catch(error => {
   console.error(error);
   if (document.body.classList.contains('game-active')) return;
-  document.querySelector('.launch-loading')?.remove();
-  const fatal = $('fatal');
-  fatal.querySelector('h2').textContent = 'The case file didn’t open.';
-  fatal.querySelector('p').textContent = 'Check your connection and try again.';
-  fatal.hidden = false;
+  showFatal('The case file didn’t open.', 'Check your connection and try again.');
 });

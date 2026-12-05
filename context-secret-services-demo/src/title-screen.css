@@ -66,3 +66,11 @@
 /* Opt the text menu out of the global "pop" button depth on every state. */
 #title-screen .title-menu button,#title-screen .title-menu button:hover,#title-screen .title-menu button:active,#title-screen .title-menu button:focus-visible{box-shadow:none!important;transform:none!important;background:none!important;filter:none!important}
 .menu-dialog button,.menu-dialog button:hover,.menu-dialog button:active{box-shadow:none!important;transform:none!important}
+/* Menu dialogs (settings and friends) always fit the screen; on short phone screens they get compact. */
+.menu-dialog{max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}
+@media (max-height:520px){
+  .menu-dialog{width:min(560px,92vw);padding:14px 20px}
+  .menu-dialog h2{margin:6px 0 10px;font-size:20px}
+  .menu-dialog label{margin:8px 0}
+  .menu-dialog button{margin-top:6px;min-height:34px;padding:6px 12px}
+}
