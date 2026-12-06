@@ -5,6 +5,7 @@
 import {context as redditContext} from '@devvit/client';
 import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, detectivePoints, periodKeys, periodLabel, DETECTIVE_PERIODS} from './progress-core.js';
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
+import {host} from './host-bridge.js';
 
 const nested = new URLSearchParams(location.search).has('landscape-player');
 const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?|$)/;
@@ -14,6 +15,7 @@ const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|repo
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 export const frameTarget = () => (/^https?:\/\//.test(location.origin) ? location.origin : '*');
 function relay(method, path, body) {
+  const h = host(); if (h?.api) return h.api(method, path, body);
   return new Promise((resolve, reject) => {
     const requestId = newId();
     const done = () => { clearTimeout(timer); window.removeEventListener('message', receive); };

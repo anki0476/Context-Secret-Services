@@ -35,7 +35,7 @@ export const PLACES = {
   santa:     {x: -4.95, z: -0.4, rotation: Math.PI / 2}, // Walt, the volunteer Santa, on his throne
   nora:      {x: 2.95, z: 0.55, rotation: -2.3},       // by the cocoa table
   coatcheck: {x: -3.95, z: 1.45, rotation: Math.PI},   // behind the coat-check desk
-  guests:    [[1.95, -1.15, -2.2], [-0.4, 0.9, 2.9], [3.5, -2.0, -1.0], [-2.2, 1.5, 0.4]],
+  guests:    [[1.95, -1.15, -2.2], [-2.2, 1.5, 0.4]], // background extras: at most 3 per case, with the one passer-by outside
   // furniture
   tree:      {x: -4.7, z: -4.0, r: 1.0},
   wrapDesk:  {x: -5.15, z: -2.55, w: 0.7, d: 1.5},

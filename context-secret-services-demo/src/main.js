@@ -31,6 +31,7 @@ import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard,
 import {createReveal} from './hud/reveal.js';
 import {stageReached, report, glInfo, watchFrames} from './telemetry.js';
 import {markBoot, enterSafeMode, TIER} from './device-tier.js';
+import {host} from './host-bridge.js';
 
 const $ = id => document.getElementById(id);
 // The error panel, above everything (the slideshow included) and usable even while the cinematic made the app inert.
@@ -92,7 +93,7 @@ const resultCard = createResultCard({
   onShare: caption => previewReport(caption, story.number),
   onDiscuss: openDiscussion,
   onGallery: showInvestigations,
-  onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) parent.postMessage({type: 'css:open-community'}, location.origin); else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
+  onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) { if (host()?.community) host().community(); else parent.postMessage({type: 'css:open-community'}, location.origin); } else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
 });
 const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats});
 // The full-screen game opens straight into the slideshow, which doubles as the loading screen (see enter()).

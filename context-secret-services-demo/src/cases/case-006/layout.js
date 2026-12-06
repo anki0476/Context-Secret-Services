@@ -69,7 +69,7 @@ export const PLACES = {
   lockers:   {x: -4.4, z: -4.6},
   trolley:   {x: -4.9, z: -3.0},
   loadCam:   {x: -6.2, z: -3.2},
-  fans:      [[-5.75, 3.6, 2.6], [-1.9, 3.65, -2.6], [2.6, 3.7, 2.9], [3.5, 4.05, -2.7]],
+  fans:      [[-5.75, 3.6, 2.6], [-1.9, 3.65, -2.6], [2.6, 3.7, 2.9]], // background extras: at most 3 per case
 };
 
 const pad = 0.45;

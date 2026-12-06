@@ -4,6 +4,21 @@ import { context, navigateTo } from '@devvit/client';
 import { landscapeLayout } from './landscape-layout.js';
 import './landscape-player.css';
 
+// Functions the game frame calls directly (same origin; see host-bridge.js). Defined before the frame loads.
+const API_PATH = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?[\w=&%.-]*)?$/;
+const openUrl = url => { if (context) navigateTo(url); else window.open(url, '_blank', 'noopener,noreferrer'); };
+window.__cssHost = {
+  async api(method, path, body) {
+    if (!['GET', 'POST'].includes(method) || typeof path !== 'string' || !API_PATH.test(path)) throw Error('Request not allowed');
+    let r; try { r = await fetch(path, {method, headers: body ? {'Content-Type': 'application/json'} : undefined, body: body ? JSON.stringify(body) : undefined}); } catch { throw Error('The case server could not be reached.'); }
+    const data = await r.json(); if (!r.ok) throw Error(data.error || 'Request failed'); return data;
+  },
+  async reports() { const r = await fetch('/api/investigations'); const data = await r.json(); if (!r.ok) throw Error(data.error || 'Unable to load Reddit reports.'); return data; },
+  discuss() { openUrl(discussionURL(context?.postId)); },
+  community() { openUrl('https://www.reddit.com/r/ContextSecretServices/'); },
+  support() { openUrl(SUPPORT_URL); },
+  comment(url) { const post = context?.postId?.replace(/^t3_/, ''); if (typeof url === 'string' && /^https:\/\/www\.reddit\.com\/comments\/[a-z0-9]+\/comment\/[a-z0-9]+\/$/.test(url) && url.startsWith(`https://www.reddit.com/comments/${post}/`)) navigateTo(url); },
+};
 const player = document.getElementById('landscape-player');
 const frame = document.getElementById('game-frame');
 // Dev convenience: pass ?case=<id> through to the game frame (local playtesting of other cases).

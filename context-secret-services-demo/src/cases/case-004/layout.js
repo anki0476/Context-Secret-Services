@@ -72,7 +72,7 @@ export const PLACES = {
   // outside
   exitStep:  {x: 0.1, z: 2.95},
   bin:       {x: 1.55, z: 3.15},
-  guests:    [[-5.7, 3.55, 2.6], [-5.05, 4.0, 3.0], [-1.95, 3.6, -2.7], [-1.35, 4.05, 3.3], [2.6, 3.7, 2.9], [3.45, 4.0, -2.6], [4.9, 3.6, 2.8]],
+  guests:    [[-5.7, 3.55, 2.6], [-1.35, 4.05, 3.3], [3.45, 4.0, -2.6]], // background extras: at most 3 per case (phones stay smooth)
 };
 
 const pad = 0.45;

@@ -1,5 +1,6 @@
 import {context, navigateTo} from '@devvit/client';
 import {SUPPORT_URL} from './support-url.js';
+import {host} from './host-bridge.js';
 let panel;
 export function showSupport(){
  if(!panel){
@@ -9,7 +10,7 @@ export function showSupport(){
   document.body.append(panel);
   panel.querySelector('[data-close]').onclick=()=>panel.close();
   panel.querySelector('[data-contact]').onclick=()=>{
-   if(new URLSearchParams(location.search).has('landscape-player')) parent.postMessage({type:'css:open-support'},location.origin);
+   if(new URLSearchParams(location.search).has('landscape-player')) host()?.support ? host().support() : parent.postMessage({type:'css:open-support'},location.origin);
    else if(context) navigateTo(SUPPORT_URL);
    else window.open(SUPPORT_URL,'_blank','noopener,noreferrer');
   };

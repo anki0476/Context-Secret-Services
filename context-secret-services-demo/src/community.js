@@ -3,6 +3,7 @@ import {openDiscussion} from './discussion.js';
 import {makeReport} from './community-reports.js';
 import {postReport} from './api.js';
 import './community.css';
+import {host} from './host-bridge.js';
 // Unlocked per case: after solving it here, or when Reddit says this player already solved it.
 let solved=false,caseKey='case-001';
 export function setCommunityCase(caseId,alreadySolved=false){caseKey=caseId;try{solved=alreadySolved||sessionStorage.getItem('css:solved:'+caseId)==='yes';}catch{solved=alreadySolved;}}
@@ -10,6 +11,7 @@ export function unlockCommunity(){solved=true;try{sessionStorage.setItem('css:so
 const nested=new URLSearchParams(location.search).has('landscape-player');
 function loadReports(){
   if(!nested)return fetch('/api/investigations').then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error);return data;});
+  if(host()?.reports)return host().reports();
   return new Promise((resolve,reject)=>{
     const requestId=crypto.randomUUID();
     const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',receive);};
@@ -19,7 +21,7 @@ function loadReports(){
   });
 }
 function openComment(url){
-  if(nested)parent.postMessage({type:'css:report-comment',url},location.origin);
+  if(nested)host()?.comment?host().comment(url):parent.postMessage({type:'css:report-comment',url},location.origin);
   else if(context)navigateTo(url);else window.open(url,'_blank','noopener,noreferrer');
 }
 function panel(title){
