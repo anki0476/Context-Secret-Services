@@ -97,3 +97,5 @@ export const CLUE_TARGETS = {
 };
 
 export const CONTAINERS = ['parcel'];
+
+export const HOST_NPC = 'adrian'; // Adrian Voss is the owner's sculpted model, swapped in for the built-in figure

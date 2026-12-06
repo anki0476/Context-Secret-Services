@@ -5,6 +5,7 @@
 // desk, flight cases, LX-07). House style: a bright, saturated cut-away diorama; warm premiere light.
 // The roof and full exterior walls stay on and lift only while the detective is inside.
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, canopy, shrub, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
@@ -238,7 +239,10 @@ export function buildOrpheum(scene, renderer) {
   live(marquee, rbox(2.6, 0.7, 0.9, 0.06), own(0x2a2730), 0, 0, 0); live(marquee, rbox(2.7, 0.08, 0.95, 0.03), own(C.brass, {metalness: 0.5, roughness: 0.35}), 0, 0.38, 0);
   const mq1 = label('ORPHEUM', {w: 2.3, h: 0.36, bg: '#1f1a24', fg: '#ffd46c', size: 0.75, radius: 0.1, family: '"Young Serif", Georgia, serif', weight: 400, emissive: 0.9}); mq1.position.set(0, 0.12, 0.46); marquee.add(mq1);
   const mq2 = label('TONIGHT: ROBERT VALE', {w: 2.3, h: 0.22, bg: '#fff4e4', fg: '#3a3340', size: 0.7, radius: 0.1, emissive: 0.5}); mq2.position.set(0, -0.2, 0.46); marquee.add(mq2);
-  const bulbs = []; for (let k = 0; k < 16; k++) { const b = live(marquee, new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({color: 0xfff0c0, emissive: 0xffd28a, emissiveIntensity: 1.6}), -1.25 + k * (2.5 / 15), -0.38, 0.47); bulbs.push(b); }
+  // Chasing bulbs blink in a few phases, so each phase is one merged mesh with one material: a handful of draw
+  // calls instead of one per bulb (on phones every draw costs CPU time).
+  const bulbs = []; { const sets = [[], [], [], []]; for (let k = 0; k < 16; k++) sets[k % 4].push(new THREE.SphereGeometry(0.035, 8, 6).translate(-1.25 + k * (2.5 / 15), -0.38, 0.47));
+    for (const set of sets) bulbs.push(live(marquee, mergeGeometries(set), new THREE.MeshStandardMaterial({color: 0xfff0c0, emissive: 0xffd28a, emissiveIntensity: 1.6}), 0, 0, 0)); }
   const marqueeLight = point(0xffd28a, 3, 5, -3.75, FLOOR_Y + DOOR_H + 0.2, FZ + 1.3);
   // flat roof
   const y0 = FLOOR_Y + HALL.backWallH, o = 0.25, x0 = HALL.minX - o, x1 = HALL.maxX + o, z0 = HALL.minZ - o, z1 = HALL.maxZ + o, rcx = (x0 + x1) / 2, rcz = (z0 + z1) / 2;
@@ -254,10 +258,11 @@ export function buildOrpheum(scene, renderer) {
     sg.box(1.0, 0.3, 0.14, brassR, 0, 2.38, 0, {r: 0.08}); sg.box(0.6, 0.18, 0.14, brassR, 0, 2.6, 0, {r: 0.06});
     RB.flush(roofG);
     const rs = label('ORPHEUM\nPICTURE HOUSE', {w: 3.1, h: 1.0, bg: 'rgba(0,0,0,0)', fg: '#ffd46c', size: 0.62, radius: 0, family: '"Young Serif", Georgia, serif', weight: 400, emissive: 1.2, lineGap: 1.05}); rs.position.set(SX, SY + 1.55, SZ + 0.09); roofG.add(rs);
-    roofSignBulbs = [];
-    const bulb = (x, y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), own(0xfff0c0, {emissive: 0xffd28a, emissiveIntensity: 1.4})); b.position.set(SX + x, SY + y, SZ + 0.13); roofG.add(b); roofSignBulbs.push(b); };
+    roofSignBulbs = []; const sets = [[], [], []]; let nb = 0; // the bulb border, one merged mesh per blink phase
+    const bulb = (x, y) => { sets[nb++ % 3].push(new THREE.SphereGeometry(0.04, 8, 6).translate(SX + x, SY + y, SZ + 0.13)); };
     for (let k = 0; k <= 16; k++) { bulb(-1.7 + k * 0.2125, 2.13); bulb(-1.7 + k * 0.2125, 0.97); }
     for (let k = 1; k < 5; k++) { bulb(-1.7, 0.97 + k * 0.232); bulb(1.7, 0.97 + k * 0.232); }
+    for (const set of sets) { const b = new THREE.Mesh(mergeGeometries(set), own(0xfff0c0, {emissive: 0xffd28a, emissiveIntensity: 1.4})); roofG.add(b); roofSignBulbs.push(b); }
   }
   const roofMats = []; roofG.traverse(mm => { if (mm.isMesh) roofMats.push(mm.material); });
   fadesAtRuntime(roofMats); // its see-through shader is compiled while loading (kit.js)
@@ -275,10 +280,10 @@ export function buildOrpheum(scene, renderer) {
   const S2 = 0.88;
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o => { if (o.isMesh) o.castShadow = true; }); return {g, ...a}; };
   const cast = {
-    celia: actor(LOOKS.celia, P.celia.x, P.celia.z, P.celia.rotation),
-    attendant: actor(LOOKS.attendant, P.attendant.x, P.attendant.z, P.attendant.rotation),
-    mira: actor(LOOKS.mira, P.mira.x, P.mira.z, P.mira.rotation),
-    owen: actor(LOOKS.owen, P.owen.x, P.owen.z, P.owen.rotation),
+    celia: useNpcModel(actor(LOOKS.celia, P.celia.x, P.celia.z, P.celia.rotation), 'celia'), // the owner's sculpted coordinator
+    attendant: useNpcModel(actor(LOOKS.attendant, P.attendant.x, P.attendant.z, P.attendant.rotation), 'attendant'), // the owner's sculpted bellhop
+    mira: useNpcModel(actor(LOOKS.mira, P.mira.x, P.mira.z, P.mira.rotation), 'mira'), // the owner's sculpted costume supervisor
+    owen: useNpcModel(actor(LOOKS.owen, P.owen.x, P.owen.z, P.owen.rotation), 'owen'), // the owner's sculpted projectionist
   };
   const guestLooks = [LOOKS.nadia, LOOKS.leon, LOOKS.mara, LOOKS.eli, LOOKS.nadia, LOOKS.leon, LOOKS.mara];
   const flashes = [];
@@ -287,6 +292,9 @@ export function buildOrpheum(scene, renderer) {
   const stageY = ST.h;
   const pose = (a, fn) => { fn(a.object.userData.rig); return a; };
   const holdNecklace = (a, x = 0.0, y = -0.06, z = 0.06) => { const n = group(a.object.userData.rig.arms.L.hand, x, y, z); live(n, new THREE.TorusGeometry(0.09, 0.012, 6, 24, Math.PI * 1.2), brass, 0, -0.06, 0, {rz: Math.PI}); live(n, new THREE.SphereGeometry(0.03, 12, 10), mat(C.blue, {metalness: 0.4, roughness: 0.15}), 0, -0.15, 0); return a; };
+  // The same poses on the sculpted skeletons (forward arm swing about the figure's own side axis).
+  const modelPose = (arms, chest = 0) => B => { const R = B.__root; for (const [bone, a] of arms) turnBone(B[bone], a, R); if (chest) turnBone(B.Spine1 || B.Spine, chest, R); };
+  const reachModel = {pose: modelPose([['LeftArm', -1.15], ['LeftForeArm', -0.35]])};
   const reach = r => { r.arms.L.shoulder.rotation.set(-1.15, 0.2, 0.15); r.arms.L.elbow.rotation.set(-0.35, 0, 0); };
   const stage = {
     // THE EXIT (newspaper main photo): the necklace going inside the burglar's coat, eyes off-frame
@@ -304,13 +312,13 @@ export function buildOrpheum(scene, renderer) {
     bat: [useNpcModel(actor(LOOKS.robertBat, 5.8, 1.0, -1.15, stageY), 'robertBat')], // the caped-hero model (built-in figure until it loads)
     pullback: [], display: [], celiaCabinet: [], celiaCase: [], celiaPoint: [], clipping: [], final: [],
   };
-  stage.pullback.push(...stage.thief, pose(actor(LOOKS.mira, 4.5, -0.05, 1.2), reach));
+  stage.pullback.push(...stage.thief, useNpcModel(pose(actor(LOOKS.mira, 4.5, -0.05, 1.2), reach), 'mira', reachModel));
   const orig = group(root, D.x, FLOOR_Y + 1.32, D.z + 0.11); live(orig, new THREE.TorusGeometry(0.09, 0.012, 6, 24, Math.PI * 1.2), brass, 0, 0.0, 0, {rz: Math.PI}); live(orig, new THREE.SphereGeometry(0.03, 12, 10), mat(C.blue, {metalness: 0.4, roughness: 0.15, emissive: 0x2a4a9a, emissiveIntensity: 0.4}), 0, -0.09, 0);
   stage.display.push({g: orig});
-  stage.celiaCabinet.push(pose(actor(LOOKS.celia, D.x + 0.72, D.z + 0.1, -Math.PI / 2), reach));
-  stage.celiaCase.push(pose(actor(LOOKS.celia, LX.x + 0.85, LX.z + 0.25, -1.9), r => { for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.9, 0, s === 'L' ? 0.2 : -0.2); r.arms[s].elbow.rotation.set(-0.7, 0, 0); } r.chest.rotation.x = 0.3; }));
-  stage.celiaPoint.push(pose(actor(LOOKS.celia, PR.x + 1.2, PR.z + 1.4, -2.4), r => { r.arms.R.shoulder.rotation.set(-1.5, -0.2, -0.3); r.arms.R.elbow.rotation.set(-0.1, 0, 0); }), actor(LOOKS.attendant, PR.x + 2.3, PR.z + 1.15, -2.0));
-  stage.clipping.push(pose(actor(LOOKS.attendant, -1.55, -0.75, Math.PI / 2), reach));
+  stage.celiaCabinet.push(useNpcModel(pose(actor(LOOKS.celia, D.x + 0.72, D.z + 0.1, -Math.PI / 2), reach), 'celia', reachModel));
+  stage.celiaCase.push(useNpcModel(pose(actor(LOOKS.celia, LX.x + 0.85, LX.z + 0.25, -1.9), r => { for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.9, 0, s === 'L' ? 0.2 : -0.2); r.arms[s].elbow.rotation.set(-0.7, 0, 0); } r.chest.rotation.x = 0.3; }), 'celia', {pose: modelPose([['LeftArm', -0.9], ['RightArm', -0.9], ['LeftForeArm', -0.7], ['RightForeArm', -0.7]], 0.3)}));
+  stage.celiaPoint.push(useNpcModel(pose(actor(LOOKS.celia, PR.x + 1.2, PR.z + 1.4, -2.4), r => { r.arms.R.shoulder.rotation.set(-1.5, -0.2, -0.3); r.arms.R.elbow.rotation.set(-0.1, 0, 0); }), 'celia', {pose: modelPose([['RightArm', -1.5], ['RightForeArm', -0.1]])}), useNpcModel(actor(LOOKS.attendant, PR.x + 2.3, PR.z + 1.15, -2.0), 'attendant'));
+  stage.clipping.push(useNpcModel(pose(actor(LOOKS.attendant, -1.55, -0.75, Math.PI / 2), reach), 'attendant', reachModel));
   const recovered = group(root, D.x, FLOOR_Y + 1.06, D.z); live(recovered, rbox(0.42, 0.16, 0.3, 0.04), m(C.blue), 0, 0.08, 0); stage.final.push({g: recovered});
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;
   const realFor = {celiaCabinet: ['celia'], celiaCase: ['celia'], celiaPoint: ['celia', 'attendant'], clipping: ['attendant'], pullback: ['mira']};

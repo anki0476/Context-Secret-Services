@@ -5,6 +5,7 @@
 // falling flakes. House style: a bright, saturated diorama on a soil base; warm amber light inside.
 // The roof and full exterior walls stay on and lift only while the detective is inside.
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H} from './layout.js';
 import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, fadesAtRuntime} from '../../environment/kit.js';
 import * as Props from '../../environment/props.js';
@@ -119,12 +120,23 @@ export function buildSantaHall(scene, renderer) {
   const CB = P.cubbies, cols = 7, rows = 5, cw = CB.w / cols;
   W.box(CB.w + 0.1, 2.6, 0.5, wood, CB.x, FLOOR_Y + 1.3, CB.z, {r: 0.03});
   const parcelCols = [C.cranberry, C.evergreen, C.gold, C.blue, C.cream, C.burgundy];
+  // The 35 number tags share one texture (a grid of numbers) and one merged mesh: one draw call, not 35.
+  const TAG_W = 146, TAG_H = 73, tagCanvas = document.createElement('canvas'); tagCanvas.width = TAG_W * cols; tagCanvas.height = TAG_H * rows;
+  const tagTex = new THREE.CanvasTexture(tagCanvas); tagTex.colorSpace = THREE.SRGBColorSpace; tagTex.anisotropy = 8;
+  const tagFont = '"Fredoka Variable", "Trebuchet MS", sans-serif', drawTags = () => { const x = tagCanvas.getContext('2d'); x.clearRect(0, 0, tagCanvas.width, tagCanvas.height);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { x.fillStyle = '#fff3de'; x.beginPath(); x.roundRect(c * TAG_W + 1, r * TAG_H + 1, TAG_W - 2, TAG_H - 2, 0.2 * TAG_H); x.fill();
+      x.fillStyle = '#6a4626'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${Math.round(TAG_H * 0.8 / 0.82)}px ${tagFont}`; x.fillText(String(r * cols + c + 1), c * TAG_W + TAG_W / 2, r * TAG_H + TAG_H / 2, TAG_W * 0.9); }
+    tagTex.needsUpdate = true; };
+  drawTags(); document.fonts?.load(`600 48px ${tagFont}`).then(drawTags).catch(() => {});
+  const tagGeos = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const x = CB.x - CB.w / 2 + cw / 2 + c * cw, y = FLOOR_Y + 0.3 + r * 0.48, n = r * cols + c + 1;
     W.box(cw - 0.06, 0.4, 0.03, woodDark, x, y + 0.2, CB.z + 0.26, {r: 0.005}); // dark opening on the shelf front
     if (n !== 14 && (n * 7) % 5 > 1) present(x, CB.z + 0.33, cw * 0.55, 0.22, 0.14, parcelCols[n % 6], parcelCols[(n + 2) % 6], 0, y + 0.02);
-    const tag = label(String(n), {w: 0.14, h: 0.07, bg: '#fff3de', fg: '#6a4626', size: 0.8, radius: 0.2}); tag.position.set(x, y - 0.03, CB.z + 0.285); root.add(tag);
+    const tg = new THREE.PlaneGeometry(0.14, 0.07), uv = tg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (c + uv.getX(i)) / cols, (rows - 1 - r + uv.getY(i)) / rows);
+    tagGeos.push(tg.translate(x, y - 0.03, CB.z + 0.285));
   }
+  { const tags = new THREE.Mesh(mergeGeometries(tagGeos), new THREE.MeshStandardMaterial({map: tagTex, transparent: true, roughness: 0.75, alphaTest: 0.05, side: THREE.DoubleSide})); tags.receiveShadow = true; root.add(tags); }
   // (presents in the cubbies are placed at floor level by present(); lift them to their shelf)
   const CK = P.checkin, ck = W.at(CK.x, FLOOR_Y, CK.z); ck.box(CK.w, 0.08, CK.d, wood, 0, 0.76, 0, {r: 0.03}); ck.box(CK.w, 0.7, 0.04, woodDark, 0, 0.36, CK.d / 2 - 0.02); for (const s of [-1, 1]) ck.box(0.06, 0.72, CK.d - 0.06, woodDark, s * (CK.w / 2 - 0.04), 0.36, 0);
   ck.box(0.5, 0.03, 0.36, m(0xfff8ec), -0.1, 0.81, 0.0, {r: 0.01}); ck.box(0.02, 0.035, 0.36, m(0xc9b48a), -0.1, 0.815, 0); ck.cyl(0.05, 0.06, 0.12, woodDark, 0.45, 0.86, -0.1, {n: 10}); ck.box(0.2, 0.14, 0.14, m(0xffffff), -0.55, 0.87, -0.05, {r: 0.03});
@@ -231,10 +243,10 @@ export function buildSantaHall(scene, renderer) {
   const sculptedSanta = (a, pose) => useNpcModel(a, 'santa', {pose: santaPose[pose], onReady: (B, inst) => { inst.object.userData.npcRoot = true; if (pose === 'carry') { live(inst.object, rbox(0.22, 0.16, 0.18, 0.02), m(C.blue), -0.16, 1.32, 0.42); live(inst.object, rbox(0.2, 0.14, 0.16, 0.02), m(C.burgundy), 0.17, 1.36, 0.42); } }});
   const sit = (a, drop = 0.36) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.legs[s].hip.rotation.x = -1.45; r.legs[s].knee.rotation.x = 1.45; } a.g.position.y -= drop; return a; };
   const cast = {
-    hana: actor(LOOKS.hana, P.hana.x, P.hana.z, P.hana.rotation),
+    hana: useNpcModel(actor(LOOKS.hana, P.hana.x, P.hana.z, P.hana.rotation), 'hana'), // the owner's sculpted Hana
     santa: sit(sculptedSanta(actor(LOOKS.santa, P.santa.x, P.santa.z, P.santa.rotation), 'sit'), 0.3),
-    nora: actor(LOOKS.nora, P.nora.x, P.nora.z, P.nora.rotation),
-    coatcheck: actor(LOOKS.coatcheck, P.coatcheck.x, P.coatcheck.z, P.coatcheck.rotation),
+    nora: useNpcModel(actor(LOOKS.nora, P.nora.x, P.nora.z, P.nora.rotation), 'nora'), // the owner's sculpted Nora
+    coatcheck: useNpcModel(actor(LOOKS.coatcheck, P.coatcheck.x, P.coatcheck.z, P.coatcheck.rotation), 'coatcheck'), // the owner's sculpted volunteer (a still figure)
   };
   const guestLooks = [{...LOOKS.mara, scarf: C.cranberry}, {...LOOKS.leon, scarf: C.evergreen}, {...LOOKS.nadia, scarf: C.cranberry}, {...LOOKS.eli, brace: false, jersey: false, sleeves: 'long', scarf: C.gold}];
   const guests = P.guests.map(([x, z, ry], i) => actor({...guestLooks[i % guestLooks.length], name: 'Guest'}, x, z, ry));
@@ -243,14 +255,17 @@ export function buildSantaHall(scene, renderer) {
   street.forEach((a, i) => useNpcModel(a, winterModel(i + 1))); // the people outside in the snow, bundled up
   // posed copies for the photo and the reenactment
   const holdBox = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.85, 0, s === 'L' ? -0.25 : 0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const bx = group(r.chest, 0, 0.02, 0.48); bx.scale.setScalar(1.7); bx.rotation.x = 0.5; watchBox(bx); return a; };
+  // Hana's model, seated with the open watch box in both hands (the built-in pose above, on her own skeleton).
+  const hanaHoldingBox = {pose: B => { santaPose.sit(B); turn(B.LeftArm, -0.5); turn(B.RightArm, -0.5); turn(B.LeftForeArm, -0.4); turn(B.RightForeArm, -0.4); },
+    onReady: (B, inst) => { inst.object.userData.npcRoot = true; const bx = group(inst.object, 0, 1.4, 0.4); bx.scale.setScalar(1.7); bx.rotation.x = 0.5; watchBox(bx); }};
   const reach = (a, side = 'R') => { const r = a.object.userData.rig; r.arms[side].shoulder.rotation.set(-1.25, side === 'R' ? -0.2 : 0.2, side === 'R' ? -0.1 : 0.1); r.arms[side].elbow.rotation.set(-0.25, 0, 0); return a; };
   const carryTwo = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.9, 0, s === 'L' ? 0.25 : -0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const p1 = group(r.chest, -0.15, -0.15, 0.42), p2 = group(r.chest, 0.17, -0.12, 0.42); live(p1, rbox(0.22, 0.16, 0.18, 0.02), m(C.blue), 0, 0, 0); live(p2, rbox(0.2, 0.14, 0.16, 0.02), m(C.burgundy), 0, 0, 0); return a; };
   const C14 = {x: P.cubbies.x - P.cubbies.w / 2 + cw / 2 + 6 * cw, y: FLOOR_Y + 0.3 + 1 * 0.48};
   const stage = {
-    photo: [holdBox(sit(actor(LOOKS.hana, -2.3, -2.55, 0.55))), reach(sculptedSanta(actor(LOOKS.santa, -1.5, -2.85, -1.2), 'reach'))],
-    noraCubby: [reach(actor(LOOKS.nora, C14.x + 0.35, P.cubbies.z + 0.8, Math.PI + 0.5), 'L')],
+    photo: [sit(useNpcModel(holdBox(actor(LOOKS.hana, -2.3, -2.55, 0.55)), 'hana', hanaHoldingBox), 0.3), reach(sculptedSanta(actor(LOOKS.santa, -1.5, -2.85, -1.2), 'reach'))],
+    noraCubby: [useNpcModel(reach(actor(LOOKS.nora, C14.x + 0.35, P.cubbies.z + 0.8, Math.PI + 0.5), 'L'), 'nora', {pose: B => { turn(B.LeftArm, -1.25); turn(B.LeftForeArm, -0.25); }, onReady: (B, inst) => { inst.object.userData.npcRoot = true; }})],
     santaCollect: [carryTwo(sculptedSanta(actor(LOOKS.santa, C14.x - 0.1, P.cubbies.z + 0.8, 0.3), 'carry'))],
-    final: [actor(LOOKS.hana, -3.5, -2.6, 0.95), actor(LOOKS.nora, -2.9, -2.95, 0.15)],
+    final: [useNpcModel(actor(LOOKS.hana, -3.5, -2.6, 0.95), 'hana'), useNpcModel(actor(LOOKS.nora, -2.9, -2.95, 0.15), 'nora')],
   };
   const parcel14 = group(root, C14.x, C14.y + 0.02, P.cubbies.z + 0.33); live(parcel14, rbox(0.22, 0.16, 0.18, 0.02), m(C.burgundy), 0.06, 0.08, 0); live(parcel14, rbox(0.2, 0.18, 0.18, 0.02), m(C.blue), -0.14, 0.09, 0); stage.noraCubby.push({g: parcel14});
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;

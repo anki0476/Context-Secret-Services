@@ -29,7 +29,11 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  const renderer=new THREE.WebGLRenderer({canvas,antialias:QUALITY.antialias,alpha:true,powerPreference:'high-performance'});
  // A phone can drop the GPU context when memory runs out: stop drawing into a dead context and let the game
  // restart in the safe tier, instead of sitting on a black canvas.
- addEventListener('css:scene-changed',()=>{pausedDirty=true;});
+ // A see-through double-sided material is drawn twice by three.js (back faces, then front), and each pass
+ // flips its side and re-derives its shader: every frame, per mesh. Here those are flat signs, labels, rings and
+ // decals, where the two passes look the same, so they draw once. Checked again whenever models arrive.
+ function singlePass(){scene.traverse(o=>{const m=o.material;if(!m)return;for(const x of Array.isArray(m)?m:[m])if(x.side===THREE.DoubleSide)x.forceSinglePass=true;});}
+ addEventListener('css:scene-changed',()=>{pausedDirty=true;singlePass();});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();sleep();onContextLost?.();},false);
  const FULL=Math.min(devicePixelRatio,MAX_PIXEL_RATIO);let drs=1;renderer.setPixelRatio(FULL);renderer.shadowMap.enabled=QUALITY.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  if(QUALITY.anisotropy&&new URLSearchParams(location.search).get('super')!=='0')THREE.Texture.DEFAULT_ANISOTROPY=Math.min(QUALITY.anisotropy,renderer.capabilities.getMaxAnisotropy()); // PC: textures stay sharp on floors and walls seen at a slant
@@ -158,7 +162,7 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
   if(gpuMs>12.5&&boost>1)setBoost((pr-0.2)/FULL,now);
   else if(pr<SUPER-0.005&&ema<17.5){const next=Math.min(SUPER,pr+0.15);if(gpuMs*(next/pr)**2<10)setBoost(next/FULL,now);}}
  function setScale(k){k=Math.min(1,Math.max(QUALITY.drsFloor,k));if(Math.abs(k-drs)<0.01)return;drs=k;renderer.setPixelRatio(FULL*drs*boost);width=0;}
- function budget(now){const raw=now-lastTick,ms=Math.min(100,raw);lastTick=now;frameNo++;if(!paused)worst=Math.max(worst,raw);
+ function budget(now){const raw=now-lastTick,ms=Math.min(100,raw);lastTick=now;frameNo++;if(frameNo%120===1)singlePass();if(!paused)worst=Math.max(worst,raw);
   // shadow maps refresh on a clock (30 Hz desktop, 12 Hz phones), not every frame; a paused scene renders once (tick)
   if(!paused&&now-lastShadow>=1000/QUALITY.shadowHz){renderer.shadowMap.needsUpdate=true;lastShadow=now;}
   if(paused||state!=='investigate'||document.hidden){slowFor=fastFor=0;if(probe){probe.at=now;probe.sum=probe.n=0;}return;}

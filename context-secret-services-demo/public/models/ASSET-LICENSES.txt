@@ -59,6 +59,28 @@ npc-robert-spy.glb - Meshy AI (owner's paid plan), Robert in a suit (spy); textu
 npc-robert-bat.glb - Meshy AI (owner's paid plan), Robert as a caped hero (bat); textures resized to 1024 px. Case 4.
 npc-robert-thief.glb - Meshy AI (owner's paid plan), Robert in a jacket (thief); textures resized to 1024 px, mesh decimated from 1.2M to ~12k triangles. Case 4.
 npc-robert-casual.glb - Meshy AI (owner's paid plan), Robert in a green shirt (casual, the Case 4 host); textures resized to 1024 px, mesh decimated to ~12k triangles.
+npc-adrian.glb - Meshy AI (owner's paid plan), Adrian Voss in a grey sweater (the Case 5 host); textures resized to 1024 px JPEG.
+npc-leon-tech.glb - Meshy AI (owner's paid plan), Leon Mercer the AV technician in a cap (the Case 6 host); textures resized to 1024 px JPEG.
+npc-mara.glb - Meshy AI (owner's paid plan), Mara the organizer in a blazer (Case 3); textures resized to 1024 px JPEG.
+npc-nadia.glb - Meshy AI (owner's paid plan), Nadia the volunteer with a ponytail (Case 3); textures resized to 1024 px JPEG.
+npc-celia.glb - Meshy AI (owner's paid plan), Celia Ward in a maroon blazer (Case 4); textures resized to 1024 px JPEG.
+npc-attendant.glb - Meshy AI (owner's paid plan), the lobby attendant in a bellhop uniform (Case 4); textures resized to 1024 px JPEG.
+npc-mira.glb - Meshy AI (owner's paid plan), Mira Sen the costume supervisor in an apron (Case 4); textures resized to 1024 px JPEG.
+npc-owen.glb - Meshy AI (owner's paid plan), Owen Price the projectionist with headphones (Case 4); textures resized to 1024 px JPEG.
+npc-hana.glb - Meshy AI (owner's paid plan), Hana Morley in a green sweater (Case 5); textures resized to 1024 px JPEG.
+npc-nora.glb - Meshy AI (owner's paid plan), Nora Voss in a beige sweater (Case 5); textures resized to 1024 px JPEG.
+npc-coatcheck.glb - Meshy AI (owner's paid plan), the coat-check volunteer in a Santa hat and vest (Case 5, unrigged); textures resized to 1024 px JPEG.
+npc-dana.glb - Meshy AI (owner's paid plan), Dana Holt in a teal blazer (Case 6); textures resized to 1024 px JPEG.
+npc-okafor.glb - Meshy AI (owner's paid plan), Mr Okafor the theatre manager in a burgundy suit (Case 6); textures resized to 1024 px JPEG.
+npc-jonah.glb - Meshy AI (owner's paid plan), Jonah the performer in an original armoured fan costume (Case 6); textures resized to 1024 px JPEG.
+
+npc-ortiz.glb - Meshy AI (owner's paid plan), Ortiz the night security guard (Case 7); textures resized to 1024 px JPEG.
+
+npc-ortiz.glb - Meshy AI (owner's paid plan), Ortiz the night security guard (Case 7); textures resized to 1024 px JPEG.
+
+npc-nurse.glb - Meshy AI (owner's paid plan), the Case 7 nurse; textures resized to 1024 px JPEG.
+
+npc-cal.glb - Meshy AI (owner's paid plan), Cal the performer in an original green-cloak fan costume (Case 6); textures resized to 1024 px JPEG.
 
 *.m.glb - phone copies of the models above (same meshes, textures downscaled to 512 px), loaded on phones
 so the game fits a mobile WebView's memory. Same sources and licences as their full-size originals.

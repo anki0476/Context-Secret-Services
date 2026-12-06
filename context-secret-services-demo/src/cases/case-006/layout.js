@@ -116,3 +116,5 @@ export const CLUE_TARGETS = {
 };
 
 export const CONTAINERS = ['locker'];
+
+export const HOST_NPC = 'leonTech'; // Leon Mercer is the owner's sculpted model, swapped in for the built-in figure

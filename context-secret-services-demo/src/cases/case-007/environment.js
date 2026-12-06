@@ -255,7 +255,7 @@ export function buildAnnex(scene, renderer) {
     lucia: useNpcModel(actor(LOOKS.lucia, P.lucia.x, P.lucia.z, P.lucia.rotation), 'lucia'),
     halden: useNpcModel(actor(LOOKS.halden, P.halden.x, P.halden.z, P.halden.rotation), 'doctor'),
     nurse: useNpcModel(actor({...LOOKS.lucia, name: 'Nurse'}, P.nurse.x, P.nurse.z, P.nurse.rotation), 'nurse'),
-    ortiz: actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation),
+    ortiz: useNpcModel(actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation), 'ortiz'),
   };
   // the body: Jason in scrubs, lying on the platform, covered to the chin, eyes closed. Never animated.
   const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; useNpcModel(p, 'jasonGown', {height: 2.35}); return outer; }; // the original Jason: same face, facility gown
@@ -268,7 +268,7 @@ export function buildAnnex(scene, renderer) {
   const stage = {
     photo: [],
     copy: [useNpcModel(actor(LOOKS.jasonScrubs, -1.2, 1.3, 0.6), 'jasonGown'), useNpcModel(actor(LOOKS.jason, -3.75, 0.5, Math.PI / 2), 'floralMan')],
-    escort: [useNpcModel(bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), 'floralMan', {onReady: (B, inst) => { const b = new THREE.Mesh(rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc)); b.position.set(0.32, 0.85, 0.08); inst.object.add(b); }}), actor(LOOKS.ortiz, -3.95, 3.45, 1.4), {g: van}],
+    escort: [useNpcModel(bag(actor(LOOKS.jason, -3.3, 3.25, 1.45)), 'floralMan', {onReady: (B, inst) => { const b = new THREE.Mesh(rbox(0.28, 0.3, 0.12, 0.04), m(0xe8e4dc)); b.position.set(0.32, 0.85, 0.08); inst.object.add(b); }}), useNpcModel(actor(LOOKS.ortiz, -3.95, 3.45, 1.4), 'ortiz'), {g: van}],
     records: [useNpcModel(hold(actor(LOOKS.jasonScrubs, 5.0, 0.2, 0.4)), 'jasonGown')],
     hold: [useNpcModel(hold(actor(LOOKS.halden, 0.5, -2.05, 0)), 'doctor')],
     final: [useNpcModel(actor(LOOKS.jason, -2.9, 3.55, 1.25), 'floralMan'), useNpcModel(actor(LOOKS.lucia, -2.25, 3.2, 1.0), 'lucia')],

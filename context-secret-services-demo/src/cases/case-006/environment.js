@@ -9,7 +9,7 @@ import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, contact, fades
 import * as Props from '../../environment/props.js';
 import {puddleGeo} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
-import {useNpcModel, crowdModel} from '../../characters/npc-models.js';
+import {useNpcModel, crowdModel, turnBone} from '../../characters/npc-models.js';
 
 const C = {
   teal: 0x2f7f7a, tealDeep: 0x24605d, corridor: 0x4f8f8a, burgundy: 0x8f2f45, burgundyDark: 0x6e2234, brass: 0xe4b45c, cream: 0xfff3de,
@@ -313,12 +313,16 @@ export function buildFanNight(scene, renderer) {
   // --- People ------------------------------------------------------------------------------------------
   const S2 = 0.88;
   const actor = (look, x, z, ry, y = 0) => { const a = createTownsperson(look); const g = group(root, x, FLOOR_Y - 0.08 + y, z, ry); g.scale.setScalar(S2); g.add(a.object); a.object.traverse(o2 => { if (o2.isMesh) o2.castShadow = true; }); return {g, ...a}; };
+  // The same mask-in-hand pose on a sculpted performer: left forearm raised, the grey mask held in the left hand.
+  const maskModel = {pose: B => { turnBone(B.LeftArm, -0.6, B.__root); turnBone(B.LeftForeArm, -1.2, B.__root); },
+    onReady: B => { const hand = B.LeftHand; if (!hand) return; const g = new THREE.Group(); hand.add(g); g.scale.setScalar(1 / (hand.getWorldScale(new THREE.Vector3()).y || 1)); g.position.set(0, 0.06 / (hand.getWorldScale(new THREE.Vector3()).y || 1), 0.06 / (hand.getWorldScale(new THREE.Vector3()).y || 1));
+      live(g, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0x8f979f, {metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide}), 0, 0, 0); }};
   const holdMask = a => { const r = a.object.userData.rig; r.arms.L.shoulder.rotation.set(-0.6, 0, 0.2); r.arms.L.elbow.rotation.set(-1.2, 0, 0); const mk = group(r.arms.L.hand, 0, -0.04, 0.06); live(mk, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0x8f979f, {metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide}), 0, 0, 0); return a; };
   const cast = {
-    dana: actor(LOOKS.dana, P.dana.x, P.dana.z, P.dana.rotation),
-    manager: actor(LOOKS.manager, P.manager.x, P.manager.z, P.manager.rotation),
-    cal: holdMask(actor(LOOKS.performerA, P.cal.x, P.cal.z, P.cal.rotation, P.cal.y)),
-    jonah: holdMask(actor(LOOKS.performerB, P.jonah.x, P.jonah.z, P.jonah.rotation, P.jonah.y)),
+    dana: useNpcModel(actor(LOOKS.dana, P.dana.x, P.dana.z, P.dana.rotation), 'dana'), // the owner's sculpted organizer
+    manager: useNpcModel(actor(LOOKS.manager, P.manager.x, P.manager.z, P.manager.rotation), 'okafor'), // the owner's sculpted manager
+    cal: useNpcModel(holdMask(actor(LOOKS.performerA, P.cal.x, P.cal.z, P.cal.rotation, P.cal.y)), 'cal', maskModel),
+    jonah: useNpcModel(holdMask(actor(LOOKS.performerB, P.jonah.x, P.jonah.z, P.jonah.rotation, P.jonah.y)), 'jonah', maskModel), // the owner's sculpted performer
   };
   const fans = P.fans.map(([x, z, ry], i) => actor({...[LOOKS.nadia, LOOKS.leon, LOOKS.mara, LOOKS.eli][i], brace: false, jersey: false, sweatband: false, name: 'Fan'}, x, z, ry));
   fans.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, crowdModel(i)); }); // most of the crowd are sculpted models, mixed
@@ -327,10 +331,10 @@ export function buildFanNight(scene, renderer) {
   const reach = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.2, -0.2, -0.1); r.arms.R.elbow.rotation.set(-0.3, 0, 0); return a; };
   const stage = {
     photo: [carry(actor(LOOKS.masked, 0.3, -3.6, -Math.PI / 2 + 0.15))],
-    escort: [actor(LOOKS.masked, DK.x + 0.95, DK.z - 0.75, 2.37), reach(actor(LOOKS.dana, DK.x + 1.6, DK.z - 0.35, 2.7))],
+    escort: [actor(LOOKS.masked, DK.x + 0.95, DK.z - 0.75, 2.37), useNpcModel(reach(actor(LOOKS.dana, DK.x + 1.6, DK.z - 0.35, 2.7)), 'dana', {pose: B => { turnBone(B.RightArm, -1.2, B.__root); turnBone(B.RightForeArm, -0.3, B.__root); }})],
     take: [carry(actor(LOOKS.masked, P.archive.x + 0.45, P.archive.z + 0.7, -Math.PI / 2 - 0.3))],
     locker: [actor(LOOKS.techUnmasked, TL.x + 0.85, TL.z + 0.5, -0.6)],
-    final: [actor(LOOKS.dana, -4.0, -0.75, 0.5), actor(LOOKS.manager, -3.3, -0.95, -0.2)],
+    final: [useNpcModel(actor(LOOKS.dana, -4.0, -0.75, 0.5), 'dana'), useNpcModel(actor(LOOKS.manager, -3.3, -0.95, -0.2), 'okafor')],
   };
   const recovered = group(root, DK.x, FLOOR_Y + 1.01, DK.z); live(recovered, rbox(0.42, 0.14, 0.3, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0.1, 0.07, -0.25); stage.final.push({g: recovered});
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;

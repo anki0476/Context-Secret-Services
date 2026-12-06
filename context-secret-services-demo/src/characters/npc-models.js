@@ -19,7 +19,7 @@ export const NPC_MODELS = {
   floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 2)
   jasonGown: {url: '/models/npc-jason-gown.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7: the original Jason, in the facility's gown
   lucia: {url: '/models/npc-lucia.glb', height: 2.25, recolor: false, variety: false}, // Case 7's Lucia (unrigged: a still figure)
-  nurse: {url: '/models/npc-young-woman.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, uniform: {color: 0x3d7cc9, match: 'clothes', below: 0.72}}, // Case 7's nurse: the young woman in blue scrubs
+  nurse: {url: '/models/npc-nurse.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 7's nurse (the owner's model)
   doctor: {url: '/models/ceo.glb', height: 2.4, recolor: false, variety: false, uniform: {color: 0xf6f6f2, match: 'dark', below: 0.71}}, // Case 7's Dr Halden: the CEO model, dressed all in white
   dee: {url: '/models/npc-case2-lady.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, cast: 0xf4f1ea}, // Case 2's Dee Marsh: the white arm cast is part of her story
   robertSpy: {url: '/models/npc-robert-spy.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4: Robert dressed as the spy
@@ -27,6 +27,22 @@ export const NPC_MODELS = {
   robertThief: {url: '/models/npc-robert-thief.glb', height: 2.35, recolor: false, variety: false}, // Case 4: Robert as the thief (unrigged still figure, decimated to ~36k tris)
   robertCasual: {url: '/models/npc-robert-casual.glb', height: 2.35, recolor: false, variety: false}, // Case 4's host: Robert as himself, in a green shirt (unrigged still figure, decimated)
   djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
+  adrian: {url: '/models/npc-adrian.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 5's host, Adrian Voss, in his grey sweater (the owner's model)
+  leonTech: {url: '/models/npc-leon-tech.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's host, Leon Mercer the AV technician, in his cap (the owner's model)
+  mara: {url: '/models/npc-mara.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's organizer, Mara, in her blazer (the owner's model)
+  nadia: {url: '/models/npc-nadia.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's volunteer, Nadia, with her ponytail (the owner's model)
+  celia: {url: '/models/npc-celia.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's event coordinator, Celia Ward, in a maroon blazer (the owner's model)
+  attendant: {url: '/models/npc-attendant.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's lobby attendant, in a bellhop uniform (the owner's model)
+  mira: {url: '/models/npc-mira.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's costume supervisor, Mira Sen, in her apron (the owner's model)
+  owen: {url: '/models/npc-owen.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's projectionist, Owen Price, with his headphones (the owner's model)
+  hana: {url: '/models/npc-hana.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 5's Hana Morley, the watch's owner, in her green sweater (the owner's model)
+  nora: {url: '/models/npc-nora.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 5's Nora Voss, Adrian's wife, in her beige sweater (the owner's model)
+  coatcheck: {url: '/models/npc-coatcheck.glb', height: 2.35, recolor: false, variety: false, heightScale: 0.85}, // sized like Santa: the built-in figure's height includes a tall hat // Case 5's coat-check volunteer in a Santa hat and vest (unrigged: a still figure)
+  dana: {url: '/models/npc-dana.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's organizer, Dana Holt, in a teal blazer (the owner's model)
+  okafor: {url: '/models/npc-okafor.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's theatre manager, Mr Okafor, in a burgundy suit (the owner's model)
+  jonah: {url: '/models/npc-jonah.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Jonah, in the fan costume (the owner's model)
+  ortiz: {url: '/models/npc-ortiz.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7's night guard Ortiz (the owner's model)
+  cal: {url: '/models/npc-cal.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Cal, in the green-cloak fan costume (the owner's model)
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
 // The order crowds draw sculpted models in, so a crowd mixes them instead of repeating one.
