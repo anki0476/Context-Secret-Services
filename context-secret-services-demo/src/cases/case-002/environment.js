@@ -334,7 +334,7 @@ export function buildRentDay(scene, renderer) {
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
     landlord.motion.update(dt, 0, {reducedMotion: reduced, look: ctx.state === 'investigate' ? ctx.player : null});
-    const p = ctx.player, inside = p && p.x > HOUSE.minX && p.x < HOUSE.maxX && p.z > HOUSE.minZ && p.z < HOUSE.maxZ + 0.05;
+    const p = ctx.player, inside = !ctx.pov && p && p.x > HOUSE.minX && p.x < HOUSE.maxX && p.z > HOUSE.minZ && p.z < HOUSE.maxZ + 0.05;
     // Constraint: the roof is always on, and lifts only while the detective is inside the house.
     const hide = !!inside;
     const k = reduced ? (hide ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (hide ? 1 : -1) * dt * 2.6, 0, 1);

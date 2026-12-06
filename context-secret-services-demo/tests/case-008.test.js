@@ -50,3 +50,12 @@ test('case 008: the three relationship columns are consistent with the clues', (
   for (const l of lanes) assert.ok(R.facts.some(f => f.lane === l), 'facts in ' + l);
   for (const c of story.clues.filter(c => c.beat)) assert.ok(['compare', 'flip', 'sync', 'flag', 'scrub'].includes(c.beat), c.beat);
 });
+
+test('case 008: the road and the far pavement are walkable, and street furniture is solid', () => {
+  const inside = {x: -3.6, z: -3.0}; // the listening room: the route has to leave by the shop door
+  const road = {x: -4.0, z: (layout.RZ0 + layout.RZ1) / 2}, farPavement = {x: 3.0, z: layout.RZ1 + 1.0}, nearKerb = {x: -9.5, z: layout.KERB + 0.5};
+  for (const [name, p] of Object.entries({road, farPavement, nearKerb})) { assert.ok(canStand(p.x, p.z), name + ' is open'); assert.ok(findPath(inside, p), name + ' is reachable from inside the shop'); }
+  const [lx, lz] = layout.STREET_PROPS.lamps[0], [px, pz] = layout.STREET_PROPS.postbox, [sx, sz] = layout.STREET_PROPS.shelter;
+  assert.ok(!canStand(lx, lz) && !canStand(px, pz) && !canStand(sx, sz), 'lamp post, postbox and bus shelter block the way');
+  assert.ok(!canStand(0, layout.CAFE_Z), 'the café front stops the detective');
+});

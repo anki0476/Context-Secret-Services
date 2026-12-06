@@ -1,19 +1,26 @@
 // Tap-to-walk route finding on the terrace.
 // A* over a fine grid of standable cells (from movement.canStand), then
 // string-pulled so the cat walks in smooth straight runs around furniture.
-import {canStand, WALK_BOUNDS, layoutVersion} from './movement.js';
+import {canStand, WALK_BOUNDS, streetBounds, layoutVersion} from './movement.js';
 
 export const CELL = 0.2;
-let B = WALK_BOUNDS, cols = 0, rows = 0, builtFor = -1;
-const toCell = (x, z) => [Math.round((x - B.minX) / CELL), Math.round((z - B.minZ) / CELL)];
-const toWorld = (c, r) => ({x: B.minX + c * CELL, z: B.minZ + r * CELL});
+let B = WALK_BOUNDS, cols = 0, rows = 0, builtFor = -1, c0 = 0, r0 = 0;
+// Cells are counted from the lot's own corner (c0, r0 extra cells reach out over the street), so a cell's world point
+// is always WALK_BOUNDS.min + k * CELL for a whole k: exactly the points the lot has always been sampled at.
+const toCell = (x, z) => [Math.round((x - B.minX) / CELL) + c0, Math.round((z - B.minZ) / CELL) + r0];
+const toWorld = (c, r) => ({x: B.minX + (c - c0) * CELL, z: B.minZ + (r - r0) * CELL});
 const inside = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows;
 
 let grid;
 function walkable() {
   if (grid && builtFor === layoutVersion()) return grid;
-  builtFor = layoutVersion(); B = WALK_BOUNDS;
-  cols = Math.floor((B.maxX - B.minX) / CELL) + 1; rows = Math.floor((B.maxZ - B.minZ) / CELL) + 1;
+  // The grid covers the lot and, in cases with a walkable street, the street too, so a tap on the road from
+  // inside the building still finds a route out of the door and across the pavement. It grows by whole cells
+  // from the lot's corner: narrow doorways depend on the lot's sample points staying exactly where they were.
+  builtFor = layoutVersion(); B = WALK_BOUNDS; const S = streetBounds(), n = d => Math.max(0, Math.ceil(d / CELL - 1e-9));
+  c0 = S ? n(B.minX - S.minX) : 0; r0 = S ? n(B.minZ - S.minZ) : 0;
+  const c1 = S ? n(S.maxX - B.maxX) : 0, r1 = S ? n(S.maxZ - B.maxZ) : 0;
+  cols = Math.floor((B.maxX - B.minX) / CELL) + 1 + c0 + c1; rows = Math.floor((B.maxZ - B.minZ) / CELL) + 1 + r0 + r1;
   grid = new Uint8Array(cols * rows);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const p = toWorld(c, r); grid[r * cols + c] = canStand(p.x, p.z) ? 1 : 0; }
   return grid;

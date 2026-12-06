@@ -73,9 +73,12 @@ export function characterAnimation(gltf) {
   const root = gltf.scene;
   const head = bone('mixamorigHead', 'Head'), neck = bone('mixamorigNeck', 'Neck', 'neck'), spine = bone('mixamorigSpine1', 'mixamorigSpine', 'Spine', 'Spine01'), chest = bone('mixamorigSpine2', 'Spine2', 'Spine02');
   const armL = bone('mixamorigLeftArm', 'LeftArm'), armR = bone('mixamorigRightArm', 'RightArm');
-  // Head, neck and spine get small procedural offsets on top of the animation. Some clips don't key these bones,
-  // so each frame starts from the rest pose; otherwise the offsets would pile up and the head would spin.
-  const tweaked = [head, neck, spine, chest].filter(Boolean), rest = tweaked.map(b => ({q: b.quaternion.clone(), s: b.scale.clone()}));
+  // Head, neck, spine and arms get small procedural offsets on top of the animation, so each frame must start
+  // from the animation's own pose, not from last frame's offset one. The mixer can't be relied on for that: it
+  // only writes a bone when the clip's value changes, so with a still pose (the standing Idle) it writes nothing
+  // and the offsets piled up frame after frame (arms slowly swinging up past the head, 0.0.44 and earlier). So
+  // the clean, offset-free pose is kept here: restored before the mixer runs, re-captured after it.
+  const tweaked = [head, neck, spine, chest, armL, armR].filter(Boolean), clean = tweaked.map(b => ({q: b.quaternion.clone(), s: b.scale.clone()}));
   let amount = 0, runAmt = 0, gestureTime = 0, gesture = false, turnAmt = 0, elapsed = 0;
   // Idle life: each character gets its own rhythm, so a room of them never breathes in step.
   const seed = Math.random() * 100, breathRate = 1.5 + Math.random() * 0.5, swayRate = 0.35 + Math.random() * 0.2;
@@ -88,12 +91,15 @@ export function characterAnimation(gltf) {
     root.matrixWorld.decompose(_p, _rq, _s); // the root's turn, for the axes below
     const breath = Math.sin(t * breathRate), sway = Math.sin(t * swayRate);
     if (chest) { const b = breath * 0.016 * still; chest.scale.set(1 + b, 1 + b * 0.6, 1 + b); turn(chest, -breath * 0.012 * still, 1, 0, 0); }
-    turn(spine, sway * 0.022 * still, 0, 0, 1);
-    turn(armL, (Math.sin(t * 0.9) * 0.025 + breath * 0.01) * still, 1, 0, 0);
-    turn(armR, (Math.sin(t * 0.9 + 1.7) * 0.025 + breath * 0.01) * still, 1, 0, 0);
-    // Glances: now and then a look to one side, or back to straight ahead.
+    turn(spine, sway * 0.018 * still, 0, 0, 1);
+    // Arms barely move: they settle a touch with each breath and drift on two slow, unrelated waves, so there is
+    // no visible rhythm (about a centimetre at the hand), never a swing.
+    const drift = s => (Math.sin(t * 0.31 + s) + Math.sin(t * 0.17 + s * 2.3)) * 0.006;
+    turn(armL, (drift(0) + breath * 0.005) * still, 1, 0, 0);
+    turn(armR, (drift(1.9) + breath * 0.005) * still, 1, 0, 0);
+    // Glances: now and then an unhurried look to one side, or back to straight ahead.
     glanceTimer -= dt;
-    if (glanceTimer <= 0) { const ahead = Math.random() < 0.35; glanceYaw = ahead ? 0 : (Math.random() - 0.5) * 1.0; glancePitch = ahead ? 0 : (Math.random() - 0.4) * 0.2; glanceTimer = 2.2 + Math.random() * 3.5; }
+    if (glanceTimer <= 0) { const ahead = Math.random() < 0.45; glanceYaw = ahead ? 0 : (Math.random() - 0.5) * 0.7; glancePitch = ahead ? 0 : (Math.random() - 0.4) * 0.12; glanceTimer = 3.5 + Math.random() * 5; }
     let ty = glanceYaw, tp = glancePitch, want = 0;
     const target = options.look === false ? null : options.look || sharedLook;
     if (target && head) {
@@ -105,7 +111,7 @@ export function characterAnimation(gltf) {
         if (Math.abs(a) < 1.9) { want = 1; ty = Math.max(-1.05, Math.min(1.05, a)); tp = Math.max(-0.25, Math.min(0.5, Math.atan2(hl.y - w.y, Math.hypot(w.x - hl.x, w.z - hl.z)) * 0.8)); }
       }
     }
-    yaw = THREE.MathUtils.damp(yaw, ty * still, want ? 3.2 : 2.2, dt); pitch = THREE.MathUtils.damp(pitch, tp * still, 3, dt);
+    yaw = THREE.MathUtils.damp(yaw, ty * still, want ? 3.0 : 1.6, dt); pitch = THREE.MathUtils.damp(pitch, tp * still, 3, dt);
     // The shoulders join in a little when they turn far.
     turn(chest, yaw * 0.15, 0, 1, 0);
     turn(neck, yaw * 0.35, 0, 1, 0); turn(neck, pitch * 0.4, 1, 0, 0);
@@ -133,8 +139,9 @@ export function characterAnimation(gltf) {
       walk.setEffectiveTimeScale(actualSpeed > .015 ? actualSpeed / walkSpeed : 0);
       run?.setEffectiveTimeScale(actualSpeed > .015 ? actualSpeed / runSpeed : 0);
       if (inspection && gesture) inspection.setEffectiveWeight(gestureWeight);
-      tweaked.forEach((b, i) => { b.quaternion.copy(rest[i].q); b.scale.copy(rest[i].s); });
+      tweaked.forEach((b, i) => { b.quaternion.copy(clean[i].q); b.scale.copy(clean[i].s); });
       mixer.update(options.reducedMotion ? 0 : dt);
+      tweaked.forEach((b, i) => { clean[i].q.copy(b.quaternion); clean[i].s.copy(b.scale); });
       if (options.reducedMotion) return;
       turnAmt = THREE.MathUtils.damp(turnAmt, THREE.MathUtils.clamp(options.turnRate || 0, -2, 2), 8, dt);
       const still = 1 - amount;

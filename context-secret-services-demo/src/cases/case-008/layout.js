@@ -62,6 +62,19 @@ export const PLACES = {
   cam:      {x: 6.25, z: -1.2},                     // the service camera, on the corridor wall
 };
 
+// The street in front (drawn by streetkit's street(): near pavement from KERB, road RZ0..RZ1, far pavement, then the
+// café and the shops opposite at CAFE_Z). The detective can walk all of it, kerb to café, between these x limits.
+export const KERB = LOT.maxZ + 0.3, RZ0 = KERB + 1.1 + 0.1, RZ1 = RZ0 + 5.6, CAFE_Z = RZ1 + 1.9;
+export const STREET_BOUNDS = {minX: -12, maxX: 12, minZ: 4.1, maxZ: CAFE_Z - 0.45};
+// Street furniture, shared by the environment (drawing) and the colliders below (the pieces inside STREET_BOUNDS).
+export const STREET_PROPS = {
+  lamps: [[2.4, KERB + 0.6, 1], [-10.5, KERB + 0.6, 1], [12.5, KERB + 0.6, 1], [-2.8, RZ1 + 0.4, -1], [9.4, RZ1 + 0.4, -1], [-15.5, RZ1 + 0.4, -1]], // [x, z, arm side]
+  trees: [[-8.3, KERB + 0.45, 1.15], [-16.5, KERB + 0.45, 1.25], [9.6, KERB + 0.45, 1.1], [17.0, KERB + 0.45, 1.2], [-12.0, RZ1 + 0.85, 1.2], [6.6, RZ1 + 0.85, 1.1], [14.6, RZ1 + 0.85, 1.25]], // [x, z, size]
+  postbox: [-7.6, KERB + 0.3], rack: [7.85, KERB + 0.3], bench: [14.2, KERB + 0.4],
+  shelter: [-8.0, RZ1 + 0.9], tables: [[-1.9, CAFE_Z - 0.6], [0.9, CAFE_Z - 0.6]],
+};
+const inStreet = ([x, z]) => x > STREET_BOUNDS.minX - 1 && x < STREET_BOUNDS.maxX + 1 && z > STREET_BOUNDS.minZ - 1 && z < STREET_BOUNDS.maxZ + 1;
+
 const pad = 0.45;
 const wallRects = WALLS.map(([x0, z0, x1, z1]) => [Math.min(x0, x1) - 0.1 - pad, Math.max(x0, x1) + 0.1 + pad, Math.min(z0, z1) - 0.1 - pad, Math.max(z0, z1) + 0.1 + pad]);
 const box = (x, z, w, d, p = 0.3) => [x - w / 2 - p, x + w / 2 + p, z - d / 2 - p, z + d / 2 + p];
@@ -69,6 +82,11 @@ export const COLLIDERS = {
   circles: [
     [PLACES.host.x, PLACES.host.z, 0.38], [PLACES.mara.x, PLACES.mara.z, 0.38], [PLACES.adrian.x, PLACES.adrian.z, 0.38], [PLACES.wren.x, PLACES.wren.z, 0.38], [PLACES.browser.x, PLACES.browser.z, 0.38],
     ...PLACES.speakers.map(([x, z]) => [x, z, 0.35]),
+    // out on the street: lamp posts, tree trunks, the postbox, the café's pavement tables
+    ...STREET_PROPS.lamps.filter(inStreet).map(([x, z]) => [x, z, 0.32]),
+    ...STREET_PROPS.trees.filter(inStreet).map(([x, z]) => [x, z, 0.42]),
+    [...STREET_PROPS.postbox, 0.5],
+    ...STREET_PROPS.tables.map(([x, z]) => [x, z, 0.55]),
   ],
   rectangles: [
     ...wallRects,
@@ -80,6 +98,8 @@ export const COLLIDERS = {
     ...PLACES.bins.map(([x, z]) => box(x, z, 1.1, 0.6, 0.2)),
     box(PLACES.printer.x, PLACES.printer.z, 1.2, 0.6, 0.2), box(PLACES.cctv.x, PLACES.cctv.z, 0.9, 0.5, 0.2),
     box(PLACES.cabinet.x, PLACES.cabinet.z, 0.55, 1.5, 0.2),
+    box(STREET_PROPS.rack[0], STREET_PROPS.rack[1], 1.0, 0.1, 0.3), // the bike rack's hoops
+    box(STREET_PROPS.shelter[0], STREET_PROPS.shelter[1] - 0.05, 2.5, 0.9, 0.3), // the bus shelter
   ],
 };
 

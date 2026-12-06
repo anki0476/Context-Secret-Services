@@ -381,7 +381,7 @@ export function buildFanNight(scene, renderer) {
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
     const p = ctx.player, inBay = p && p.x < BAY.maxX && p.z < BAY.maxZ;
-    const inside = p && !inBay && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
+    const inside = !ctx.pov && p && !inBay && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
     const k = reduced ? (inside ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (inside ? 1 : -1) * dt * 2.6, 0, 1);
     if (k !== roof.k) { roof.k = k; applyRoof(); }
     const look = ctx.state === 'investigate' ? ctx.player : null;

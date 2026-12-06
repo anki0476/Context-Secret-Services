@@ -6,6 +6,7 @@ let STREET = null, circles = case001.COLLIDERS.circles, rectangles = case001.COL
 export function useMovementLayout(layout) { WALK_BOUNDS = layout.WALK_BOUNDS; STREET = layout.STREET_BOUNDS || null; circles = layout.COLLIDERS.circles; rectangles = layout.COLLIDERS.rectangles; version++; }
 export const layoutVersion = () => version;
 // The pavement and road in front of the lot (cases that have one): walkable, at the street's own height.
+export const streetBounds=()=>STREET;
 export const onStreet=(x,z)=>!!STREET&&x>STREET.minX&&x<STREET.maxX&&z>STREET.minZ&&z<STREET.maxZ;
 export function canStand(x,z){
   if((x<WALK_BOUNDS.minX||x>WALK_BOUNDS.maxX||z<WALK_BOUNDS.minZ||z>WALK_BOUNDS.maxZ)&&!onStreet(x,z))return false;

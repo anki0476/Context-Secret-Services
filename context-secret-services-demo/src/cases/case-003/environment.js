@@ -372,7 +372,7 @@ export function buildHussParty(scene, renderer) {
       courtLoop.setLevel(ctx.state === 'investigate' ? Math.max(0, Math.min(1, 1.25 - d / 9)) : 0);
       if (!heardOnce && ctx.state === 'investigate' && d < 6.5) { heardOnce = true; setTimeout(() => toastFn?.('From the court: ball, ball, ball · HUSSS HUSSS HUSSS · a scooter · a scrape. Then again.'), 900); }
     }
-    const p = ctx.player, inside = p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
+    const p = ctx.player, inside = !ctx.pov && p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
     const hide = !!inside; // constraint: only the detective entering lifts the roof
     const k = reduced ? (hide ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (hide ? 1 : -1) * dt * 2.6, 0, 1);
     if (k !== roof.k) { roof.k = k; applyRoof(); }

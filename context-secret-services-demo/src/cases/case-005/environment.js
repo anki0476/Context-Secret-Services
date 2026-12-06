@@ -282,7 +282,7 @@ export function buildSantaHall(scene, renderer) {
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
     if (!reduced) for (const f of roofFans) f.rotation.y += dt * 9;
-    const p = ctx.player, inside = p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
+    const p = ctx.player, inside = !ctx.pov && p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
     const k = reduced ? (inside ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (inside ? 1 : -1) * dt * 2.6, 0, 1);
     if (k !== roof.k) { roof.k = k; applyRoof(); }
     const look = ctx.state === 'investigate' ? ctx.player : null;

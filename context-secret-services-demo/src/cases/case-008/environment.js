@@ -1,11 +1,11 @@
-// Case 008 environment: Second Spin Records on a rainy night, the evening before Mara's launch. Warm shop light
+// Case 008 environment: Second Spin Records on a wet night just after the rain, the evening before Mara's launch. Warm shop light
 // against a wet blue street; the café across the road that filmed the shop front; inside, the shop floor (record
 // bins, counter, test bench, the window screen), the listening room at the back (speakers, sofa, the venue tablet,
 // the empty presentation case), the back office (printer, service-camera monitor) and the service corridor with
 // the collection cabinet. Roof lifts only when the detective is inside.
 import * as THREE from 'three';
-import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H, MIDZ, OFFICE_X, CORRIDOR_X, WINDOWS} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, fadesAtRuntime} from '../../environment/kit.js';
+import {PLACES as P, WALLS, HALL, LOT, FLOOR_Y, DOOR_H, MIDZ, OFFICE_X, CORRIDOR_X, WINDOWS, STREET_PROPS as SP, KERB, RZ1 as LRZ1, CAFE_Z} from './layout.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, fadesAtRuntime, canopy} from '../../environment/kit.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import * as Props from '../../environment/props.js';
@@ -39,24 +39,49 @@ export function buildShop(scene, renderer) {
   W.box(lw + 0.6, 0.12, ld + 0.6, m(0x3a3e48), 0, 0.02, lcz, {r: 0.06});
   const paveTex = canvasTexture(128, 128, (g, w) => { g.fillStyle = '#4a4e5a'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(20,22,30,.7)'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, w); g.stroke(); g.beginPath(); g.moveTo(0, i * w / 4); g.lineTo(w, i * w / 4); g.stroke(); } for (let i = 0; i < 140; i++) { g.fillStyle = 'rgba(140,160,200,.12)'; g.fillRect((i * 37) % w, (i * 53 + i * i) % w, 3, 2); } }, [8, 2]);
   W.box(lw + 0.4, 0.05, LOT.maxZ - HALL.maxZ, mat(0xffffff, {map: paveTex, roughness: 0.18, metalness: 0.4}), 0, FLOOR_Y, (LOT.maxZ + HALL.maxZ) / 2, {r: 0.02});
-  const {RZ1} = street(W, {edge: LOT.maxZ + 0.3, pavement: 1.1, crossX: 3.2});
-  // the café: a low brick front with steamy lit windows and a striped awning, facing the shop
-  const CZ = RZ1 + 1.9;
-  W.box(16, 4.2, 2.0, m(0x4a3a40), 0.5, 1.6, CZ + 1.0, {r: 0.05});
+  const {RZ1} = street(W, {edge: KERB, pavement: 1.1, crossX: 3.2, grassBeyond: 0x34373f, len: 52});
+  if (Math.abs(RZ1 - LRZ1) > 1e-6) console.warn('case-008: street geometry and layout.js disagree'); // colliders come from layout.js
+  // Across the road everything stays low (one storey), so looking out from the shop, or turning the camera, shows the
+  // street and the sky rather than a wall of building: the café that filmed the shop front, closed shops either
+  // side of it, a bus shelter, trees; the city is a far-off skyline.
+  const CZ = CAFE_Z;
+  const lit = glow(0xffc878, 1.1), dim = glow(0xffb25a, 0.45), unlit = mat(0x1c2230, {roughness: 0.25, metalness: 0.3}), shutter = m(0x5c6068), trim = m(0x2a2d36);
+  W.box(8.2, 3.3, 2.4, m(0x4a3a40), 0.3, 1.15, CZ + 1.2, {r: 0.05}); W.box(8.45, 0.18, 2.6, m(0x5a4a50), 0.3, 2.86, CZ + 1.2, {r: 0.03}); // the café
   const cafeWin = mat(0xffd9a0, {emissive: 0xffc070, emissiveIntensity: 0.9, roughness: 0.3});
-  for (const x of [-2.6, 0.2, 3.0]) { W.box(2.2, 1.5, 0.06, cafeWin, x, 1.15, CZ - 0.02, {r: 0.02}); W.box(2.3, 0.08, 0.1, woodDark, x, 0.38, CZ - 0.06); }
-  W.box(1.0, 2.1, 0.06, m(0x2a1e1a), 5.0, 0.75, CZ - 0.02, {r: 0.02});
-  { const cs = label('CORNER KETTLE · CAFÉ', {w: 3.2, h: 0.42, bg: '#2a1e1a', fg: '#ffd9a0', size: 0.62, radius: 0.06}); cs.position.set(0.2, 2.75, CZ - 0.08); cs.rotation.y = Math.PI; root.add(cs); }
-  point(0xffc070, 2.4, 7, 0.2, 1.6, CZ - 1.4);
-  for (const [x, z] of [[-1.4, CZ - 0.6], [1.8, CZ - 0.6]]) { W.cyl(0.3, 0.3, 0.04, m(0x2a2a30), x, 0.7, z, {n: 16}); W.rod([x, 0, z], [x, 0.7, z], 0.03, m(0x2a2a30)); } // pavement tables
-  // night city beyond the café
-  const lit = glow(0xffc878, 1.1), unlit = mat(0x1c2230, {roughness: 0.4});
-  [[-18, -8, 8.0, 0x2c3044], [-8, 9, 9.5, 0x262a3c], [9, 19, 7.2, 0x2e3246]].forEach(([x0, x1, top, c]) => { const w = x1 - x0, cx = (x0 + x1) / 2, z = CZ + 4.5; W.box(w, top + 1, 4, m(c), cx, top / 2 - 0.5, z, {r: 0.1}); let k = 0; for (let y = 4.4; y < top - 0.6; y += 1.5) for (let x = x0 + 0.8; x < x1 - 0.5; x += 1.4) W.box(0.7, 0.9, 0.06, (k++ * 7 + Math.round(top)) % 5 < 2 ? lit : unlit, x, y, z - 2.03, {r: 0.02}); });
-  [[-19, -9, -20, 6.4, 0x2a3142], [-9, 9, -22, 8.8, 0x262c3c], [9, 19, -20, 6.8, 0x2c3344]].forEach(([x0, x1, z, top, c]) => W.box(x1 - x0, top + 1, 6, m(c), (x0 + x1) / 2, top / 2 - 0.5, z, {r: 0.1}));
-  W.box(60, 0.4, 40, m(0x1c2024), 0, -1.2, -6);
-  // street lamp at the kerb
-  { const x = 2.4, z = LOT.maxZ + 0.9; W.cyl(0.06, 0.08, 4.0, m(0x2a2d36), x, 2.0, z, {n: 10}); W.rod([x, 4.0, z], [x - 0.7, 4.1, z], 0.04, m(0x2a2d36)); W.box(0.4, 0.12, 0.24, glow(0xfff0c8, 1.6), x - 0.75, 4.02, z, {r: 0.03}); }
-  const streetLamp = point(0xfff0c8, 3.0, 9, 1.65, 3.8, LOT.maxZ + 0.9);
+  for (const x of [-1.9, 0.9]) { W.box(2.3, 1.5, 0.06, cafeWin, x, 1.15, CZ - 0.02, {r: 0.02}); W.box(2.4, 0.08, 0.1, woodDark, x, 0.38, CZ - 0.06); }
+  W.box(1.0, 2.1, 0.06, m(0x2a1e1a), 3.3, 0.75, CZ - 0.02, {r: 0.02});
+  { const cs = label('CORNER KETTLE · CAFÉ', {w: 3.2, h: 0.42, bg: '#2a1e1a', fg: '#ffd9a0', size: 0.62, radius: 0.06}); cs.position.set(-0.5, 2.3, CZ - 0.08); cs.rotation.y = Math.PI; root.add(cs); }
+  point(0xffc070, 2.4, 7, -0.5, 1.6, CZ - 1.4);
+  for (const [x, z] of SP.tables) { W.cyl(0.3, 0.3, 0.04, trim, x, 0.7, z, {n: 16}); W.rod([x, 0, z], [x, 0.7, z], 0.03, trim); } // pavement tables
+  // closed shops either side of the café: one storey, shutters down, a light left on here and there
+  [[-19.5, -12.2, 3.1, 0x3c3f4c, [lit, shutter]], [-11.9, -4.2, 2.8, 0x4c4038, [shutter, dim, unlit]], [4.8, 11.6, 3.2, 0x3a4250, [unlit, dim, shutter]], [11.9, 19.5, 2.9, 0x4a3c44, [shutter, lit]]].forEach(([x0, x1, h, c, wins]) => {
+    const cx = (x0 + x1) / 2, w = x1 - x0; W.box(w, h + 0.5, 2.6, m(c), cx, (h - 0.5) / 2, CZ + 1.3, {r: 0.05}); W.box(w + 0.15, 0.16, 2.8, trim, cx, h + 0.02, CZ + 1.3, {r: 0.03});
+    W.box(w - 0.3, 0.32, 0.05, trim, cx, h - 0.42, CZ - 0.02, {r: 0.02}); // fascia board
+    const n = wins.length, step = (w - 0.6) / n; wins.forEach((wm, i) => W.box(step - 0.35, 1.45, 0.05, wm, x0 + 0.3 + step * (i + 0.5), 1.05, CZ - 0.03, {r: 0.02}));
+  });
+  // a bus shelter on the far pavement, its advert panel lit
+  { const [x, z] = SP.shelter, gl = mat(0xbfd8f0, {transparent: true, opacity: 0.18, roughness: 0.05});
+    for (const dx of [-1.15, 1.15]) W.rod([x + dx, 0, z + 0.45], [x + dx, 2.3, z + 0.45], 0.035, trim);
+    W.box(2.5, 0.08, 1.1, trim, x, 2.32, z + 0.1, {r: 0.02}); W.box(2.3, 1.7, 0.03, gl, x, 1.2, z + 0.5);
+    W.box(0.05, 1.6, 0.9, glow(0xbfe4ff, 0.7), x - 1.15, 1.15, z + 0.05, {r: 0.01}); W.box(1.6, 0.06, 0.32, m(0x6a6e76), x + 0.2, 0.5, z + 0.32, {r: 0.02}); }
+  // the city: a skyline far down the road, softened by the fog, with gaps of sky between the towers
+  [[-34, -24, 46, 11, 0x262c3c], [-15, -7, 52, 14, 0x2a3044], [6, 13, 48, 9, 0x262a3c], [22, 31, 44, 12, 0x2c3246], [-30, -22, -30, 10, 0x2a3142], [18, 27, -32, 12, 0x2c3344], [-46, -40, 4, 8, 0x262c3c], [40, 46, -2, 9, 0x2a3044]].forEach(([x0, x1, z, top, c], j) => {
+    const w = x1 - x0, cx = (x0 + x1) / 2, front = z > 0 ? z - 3.02 : z + 3.02; W.box(w, top + 1, 6, m(c), cx, top / 2 - 0.5, z, {r: 0.1});
+    if (Math.abs(z) < 20) return; let k = j; for (let y = 3; y < top - 1; y += 1.8) for (let x = x0 + 1; x < x1 - 0.6; x += 1.6) if ((k++ * 7) % 5 < 2) W.box(0.8, 1.0, 0.06, lit, x, y, front, {r: 0.02});
+  });
+  W.box(110, 0.4, 110, m(0x1c2024), 0, -1.2, 0);
+  // the near side's pavement carries on past the shop and its neighbours
+  for (const s of [-1, 1]) W.box(19, 0.1, LOT.maxZ + 0.3 + 9.4, m(0x3e424c), s * (LOT.maxX + 0.3 + 9.5), -0.03, (LOT.maxZ + 0.3 - 9.4) / 2, {r: 0.02});
+  // street lamps along both kerbs (only the one by the shop throws light; the rest are glowing heads)
+  const lampHead = glow(0xfff0c8, 1.6);
+  for (const [x, z, s] of SP.lamps) { W.cyl(0.06, 0.08, 4.0, trim, x, 2.0, z, {n: 10}); W.rod([x, 4.0, z], [x - 0.7 * s, 4.1, z], 0.04, trim); W.box(0.4, 0.12, 0.24, lampHead, x - 0.75 * s, 4.02, z, {r: 0.03}); }
+  const streetLamp = point(0xfff0c8, 3.0, 9, SP.lamps[0][0] - 0.75, 3.8, SP.lamps[0][1]);
+  // street trees in their pits, both pavements
+  for (const [x, z, s] of SP.trees) { W.box(0.8, 0.04, 0.8, m(0x2a2620), x, 0.03, z); W.cyl(0.09, 0.13, 2.0, woodDark, x, 1.0, z, {n: 8}); canopy(W, x, 2.55, z, s, Math.round(x)); }
+  // near-pavement clutter: a postbox, a bike rack by the alley, a bench
+  { const [x, z] = SP.postbox; W.cyl(0.22, 0.22, 1.1, glow(0xa8202c, 0.05), x, 0.55, z, {n: 16}); W.cyl(0.25, 0.25, 0.08, m(0x14151d), x, 1.12, z, {n: 16}); }
+  for (let k = -1; k <= 1; k++) W.torus(0.32, 0.025, steel, SP.rack[0] + k * 0.45, 0.22, SP.rack[1], {ry: Math.PI / 2}); // hoops, half sunk in the pavement
+  { const b = W.at(SP.bench[0], 0, SP.bench[1], Math.PI); b.box(1.6, 0.06, 0.45, wood, 0, 0.45, 0, {r: 0.02}); b.box(1.6, 0.4, 0.05, wood, 0, 0.7, 0.2, {r: 0.02}); for (const dx of [-0.7, 0.7]) b.box(0.06, 0.45, 0.45, trim, dx, 0.22, 0); }
 
   // --- Floors -----------------------------------------------------------------------------------------------------
   const check = canvasTexture(128, 128, (g, w) => { const n = 4; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? '#1e1c22' : '#e8e0d0'; g.fillRect(x * w / n, y * w / n, w / n, w / n); } }, [8, 5]);
@@ -186,6 +211,26 @@ export function buildShop(scene, renderer) {
     for (let i = 0; i < 12; i++) UW.box(0.55, 0.12, 0.01, own(i % 2 ? 0xf2e8da : 0x8a2a3a), -6.1 + i * 0.55, (DOOR_H + 0.1) - HALL.wallH - 0.27, F + 1.0); } // scalloped valance
   UW.rod([1.2, upH - 0.5, F + 0.12], [1.2, upH - 0.5, F + 0.6], 0.02, own(0x2a2d36)); UW.cyl(0.26, 0.26, 0.03, own(0x151518), 1.2, upH - 0.82, F + 0.5, {rz: Math.PI / 2, n: 28}); UW.cyl(0.09, 0.09, 0.034, own(0xc8243e), 1.2, upH - 0.82, F + 0.5, {rz: Math.PI / 2, n: 18}); // hanging record sign
   UW.rod([-6.3, upH - 0.15, F + 0.14], [6.3, upH - 0.15, F + 0.14], 0.03, own(0x4a4e56)); // gutter
+  // --- The neighbours: a launderette on the left, a bike shop past the service alley on the right, and lower shops
+  // beyond them. The two next door are split at the cutaway line like the shop itself: below it they stay, above
+  // it they sit in upperG, so stepping inside lowers them too and they never hide the interior.
+  const S = HALL.wallH;
+  const part = (w, y0, y1, d, mt, x, z) => { const a = Math.min(y1, S), b = Math.max(y0, S);
+    if (a > y0) W.box(w, a - y0, d, mt, x, FLOOR_Y + (y0 + a) / 2, z, {r: 0.02});
+    if (y1 > b) UW.box(w, y1 - b, d, mt, x, (b + y1) / 2 - S, z, {r: 0.02}); };
+  const fz = F + 0.03, launder = glow(0x86b4dc, 0.2), roofTop = m(0x4e5260);
+  { const x0 = -12.9, x1 = -6.95, cx = (x0 + x1) / 2, h = 3.2; // the launderette, one strip light left on (lower than the shop)
+    part(x1 - x0, -0.1, h, 7.6, m(0x5a5650), cx, F - 3.8); part(x1 - x0 + 0.14, h - 0.06, h + 0.06, 7.75, roofTop, cx, F - 3.8); part(1.0, h + 0.06, h + 0.5, 0.7, steel, -10.6, F - 4.2);
+    part(3.4, 0.35, 2.05, 0.05, launder, -10.1, fz); part(3.55, 0.25, 0.35, 0.1, trim, -10.1, fz + 0.02);
+    part(0.9, 0, 2.1, 0.05, m(0x22252e), -7.75, fz); part(x1 - x0 - 0.4, 2.2, 2.62, 0.06, m(C.teal), cx, fz); part(x1 - x0 - 0.9, 2.36, 2.46, 0.07, cream, cx, fz); }
+  { const x0 = 8.7, x1 = 14.6, cx = (x0 + x1) / 2, h = 3.4; // the bike shop, shutter half down (no taller than the shop)
+    part(x1 - x0, -0.1, h, 7.6, brick, cx, F - 3.8); part(x1 - x0 + 0.14, h - 0.06, h + 0.06, 7.75, roofTop, cx, F - 3.8); part(0.5, h + 0.06, h + 0.7, 0.5, steel, 12.8, F - 5.0);
+    part(3.2, 0.35, 2.1, 0.05, unlit, 10.6, fz); part(3.2, 1.2, 2.1, 0.06, shutter, 10.6, fz + 0.01); part(1.0, 0, 2.15, 0.05, m(0x2a2d36), 13.4, fz);
+    part(x1 - x0 - 0.4, 2.3, 2.75, 0.06, m(C.plumDeep), cx, fz); }
+  for (const [x0, x1, h, c, wm] of [[-20.5, -13.1, 3.1, 0x4a4450, shutter], [14.8, 21.5, 2.9, 0x3e4450, dim]]) { // lower shops beyond
+    const cx = (x0 + x1) / 2, z = F - 0.4; W.box(x1 - x0, h + 0.1, 6.8, m(c), cx, FLOOR_Y + (h - 0.1) / 2, z - 3.4, {r: 0.04}); W.box(x1 - x0 + 0.14, 0.14, 6.95, roofTop, cx, FLOOR_Y + h, z - 3.4, {r: 0.03});
+    W.box(x1 - x0 - 1.4, 1.75, 0.05, wm, cx, FLOOR_Y + 1.05, z + 0.03, {r: 0.02}); W.box(x1 - x0 - 0.5, 0.34, 0.06, trim, cx, FLOOR_Y + h - 0.45, z + 0.03, {r: 0.02}); }
+  for (const z of [-2.6, -1.8]) { W.box(0.62, 0.95, 0.7, m(0x3e5a4a), 7.85, FLOOR_Y + 0.48, z, {r: 0.04}); W.box(0.66, 0.06, 0.74, m(0x2e4438), 7.85, FLOOR_Y + 0.98, z, {r: 0.02}); } // bins down the service alley
   UB.flush(upperG);
   const y0 = FLOOR_Y + HALL.backWallH, o = 0.25;
   const {fans: roofFans} = flatRoof(RW, {x0: HALL.minX - o, x1: HALL.maxX + o, z0: HALL.minZ - o, z1: HALL.maxZ + o, y0, own, wall: 0x4e2a24, coping: 0x6a6e76, base: 0x3a3f4a, units: [[3.8, -3.4]], vents: [[-1.6, -4.0], [5.2, 1.0]], hatch: [-5.0, 0.8], puddles: [[-2.6, 0.4, 0.5], [1.2, 1.4, 0.45], [4.4, -1.8, 0.35]], posts: false, liveParent: roofG});
@@ -198,12 +243,6 @@ export function buildShop(scene, renderer) {
   point(0xffc070, 2.6, 6, -3.8, FLOOR_Y + 1.6, HALL.maxZ + 0.8);
 
   batch.flush(root);
-
-  // --- Rain: falling streaks over the street and pavement (cheap: one mesh, scrolled and wrapped) --------------------
-  const rainGeo = new THREE.BufferGeometry(), pts = [], SPAN = 2.0;
-  for (let i = 0; i < 260; i++) { const x = -9 + ((i * 7.31) % 18), z = HALL.maxZ + 0.6 + ((i * 3.17) % 11), y = (i * 0.613) % SPAN; for (let r = 0; r < 4; r++) { const yy = y + r * SPAN; pts.push(x, yy, z, x - 0.03, yy + 0.35, z); } }
-  rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({color: 0xaec4ec, transparent: true, opacity: 0.32, depthWrite: false})); rain.frustumCulled = false; root.add(rain);
 
   // --- People ---------------------------------------------------------------------------------------------------------
   const S2 = 0.88;
@@ -238,19 +277,18 @@ export function buildShop(scene, renderer) {
     else if (savedRoof != null) { roof.k = savedRoof; savedRoof = null; applyRoof(); }
   }
 
-  // --- Live: rain, the cabinet light, the courier ---------------------------------------------------------------------
+  // --- Live: the cabinet light, the courier ---------------------------------------------------------------------
   let toastFn = null, found = null, courierSent = false, flagged = false;
   function setPhotoMoment(on) { setStage(on ? 'photo' : null); }
   function update(t, reduced, ctx = {}) {
     const dt = roof.last == null ? 0 : Math.min(0.1, t - roof.last); roof.last = t;
-    const p = ctx.player, inside = p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
+    const p = ctx.player, inside = !ctx.pov && p && p.x > HALL.minX && p.x < HALL.maxX && p.z > HALL.minZ && p.z < HALL.maxZ + 0.05;
     const k = reduced ? (inside ? 1 : 0) : THREE.MathUtils.clamp(roof.k + (inside ? 1 : -1) * dt * 2.6, 0, 1);
     if (k !== roof.k) { roof.k = k; applyRoof(); }
     const look = ctx.state === 'investigate' ? ctx.player : null;
     for (const a of Object.values(cast)) a.motion.update(dt, 0, {reducedMotion: reduced, look});
     if (!reduced) {
       for (const f of roofFans) f.rotation.y += dt * 6;
-      rain.position.y = -((t * 7) % SPAN);
       streetLamp.intensity = 2.9 + Math.sin(t * 13) * 0.08;
       cab3.material.emissiveIntensity = flagged ? 2.0 : (courierSent ? (Math.sin(t * 6) > 0 ? 2.4 : 0.3) : 1.6);
     }
