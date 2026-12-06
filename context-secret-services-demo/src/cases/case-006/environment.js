@@ -329,11 +329,30 @@ export function buildFanNight(scene, renderer) {
   // posed copies for the photo and the reenactment
   const carry = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(0.1, 0, -0.2); r.arms.R.elbow.rotation.set(-0.2, 0, 0); const cs = group(r.arms.R.hand, 0, -0.18, 0.02); live(cs, rbox(0.42, 0.3, 0.14, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0, 0, 0); live(cs, rbox(0.1, 0.1, 0.02, 0.01), m(0xe8805f), -0.12, 0.06, 0.075); return a; };
   const reach = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.2, -0.2, -0.1); r.arms.R.elbow.rotation.set(-0.3, 0, 0); return a; };
+  // The masked visitor on a sculpted body: Leon (the AV technician) in his work clothes, under the cinema's spare
+  // green cloak with its hood up and the grey fan mask, eyes glowing. Neither booked costume (a clue), no hair or
+  // face showing. Parts are placed in the model's own frame (+z forward), sized from its measured head.
+  const maskedModel = (carrying) => ({
+    pose: B => { if (carrying) turnBone(B.RightArm, 0.08, B.__root); },
+    onReady: B => {
+      const R = B.__root, V = THREE.Vector3; R.updateMatrixWorld(true);
+      const top = new THREE.Box3().setFromObject(R).max.y, at = (bone, dy = 0) => R.worldToLocal(bone.getWorldPosition(new V()).add(new V(0, dy, 0)));
+      if (B.Head) { const hy = B.Head.getWorldPosition(new V()).y, hh = top - hy, c = at(B.Head, hh * 0.38), r = hh * 0.74;
+        live(R, new THREE.SphereGeometry(r * 1.12, 24, 16), mat(0x2f6b3a, {roughness: 0.85}), c.x, c.y + r * 0.1, c.z - r * 0.12); // hood
+        live(R, new THREE.SphereGeometry(r * 1.02, 24, 16, Math.PI * 0.08, Math.PI * 0.84, Math.PI * 0.1, Math.PI * 0.78), mat(0x8f979f, {metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide}), c.x, c.y, c.z + r * 0.36); // mask (phi 0.1π..0.9π faces +z)
+        for (const sx of [-1, 1]) live(R, rbox(r * 0.32, r * 0.08, r * 0.05, r * 0.02), new THREE.MeshStandardMaterial({color: 0x9fd8ff, emissive: 0x9fd8ff, emissiveIntensity: 1.4}), c.x + sx * r * 0.3, c.y + r * 0.12, c.z + r * 1.34);
+        // the spare cloak, closed all round: shoulders to knees, hiding the clothes underneath
+        const sh = B.Neck ? at(B.Neck) : at(B.Head, -hh * 0.2), len = sh.y * 0.66, w = hh * 0.62;
+        const cloak = live(R, new THREE.CylinderGeometry(w, w * 1.4, len, 24, 1, true), mat(0x2f6b3a, {roughness: 0.9, side: THREE.DoubleSide}), sh.x, sh.y - len / 2, sh.z); cloak.castShadow = true; }
+      if (carrying && B.RightHand) { const h = at(B.RightHand), cs = group(R, h.x, h.y - 0.2, h.z + 0.04);
+        live(cs, rbox(0.42, 0.3, 0.14, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0, 0, 0); live(cs, rbox(0.1, 0.1, 0.02, 0.01), m(0xe8805f), -0.12, 0.06, 0.075); }
+    },
+  });
   const stage = {
-    photo: [carry(actor(LOOKS.masked, 0.3, -3.6, -Math.PI / 2 + 0.15))],
-    escort: [actor(LOOKS.masked, DK.x + 0.95, DK.z - 0.75, 2.37), useNpcModel(reach(actor(LOOKS.dana, DK.x + 1.6, DK.z - 0.35, 2.7)), 'dana', {pose: B => { turnBone(B.RightArm, -1.2, B.__root); turnBone(B.RightForeArm, -0.3, B.__root); }})],
-    take: [carry(actor(LOOKS.masked, P.archive.x + 0.45, P.archive.z + 0.7, -Math.PI / 2 - 0.3))],
-    locker: [actor(LOOKS.techUnmasked, TL.x + 0.85, TL.z + 0.5, -0.6)],
+    photo: [useNpcModel(carry(actor(LOOKS.masked, 0.3, -3.6, -Math.PI / 2 + 0.15)), 'leonTech', maskedModel(true))],
+    escort: [useNpcModel(actor(LOOKS.masked, DK.x + 0.95, DK.z - 0.75, 2.37), 'leonTech', maskedModel(false)), useNpcModel(reach(actor(LOOKS.dana, DK.x + 1.6, DK.z - 0.35, 2.7)), 'dana', {pose: B => { turnBone(B.RightArm, -1.2, B.__root); turnBone(B.RightForeArm, -0.3, B.__root); }})],
+    take: [useNpcModel(carry(actor(LOOKS.masked, P.archive.x + 0.45, P.archive.z + 0.7, -Math.PI / 2 - 0.3)), 'leonTech', maskedModel(true))],
+    locker: [useNpcModel(actor(LOOKS.techUnmasked, TL.x + 0.85, TL.z + 0.5, -0.6), 'leonTech')],
     final: [useNpcModel(actor(LOOKS.dana, -4.0, -0.75, 0.5), 'dana'), useNpcModel(actor(LOOKS.manager, -3.3, -0.95, -0.2), 'okafor')],
   };
   const recovered = group(root, DK.x, FLOOR_Y + 1.01, DK.z); live(recovered, rbox(0.42, 0.14, 0.3, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0.1, 0.07, -0.25); stage.final.push({g: recovered});

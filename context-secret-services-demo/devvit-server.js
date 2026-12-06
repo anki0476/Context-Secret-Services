@@ -59,6 +59,24 @@ async function publishNext() {
   return {post, caseMeta: next, day};
 }
 
+// Before 2026-12-06 the solve clock ran from a player's first-ever open of a case, so a case opened one day and
+// solved the next was timed at hours (up to the ~27.7 h cap). Those times are not real and can't be recovered,
+// so once per case they leave the boards and the solve is cleared: the player can solve again and get a true time.
+const IMPOSSIBLE_MS = 6 * 3600 * 1000;
+async function repairOldTimes(caseId) {
+  const flag = `repair:times:v1:${caseId}`;
+  if (await redis.get(flag)) return;
+  for (const b of ['time', 'hints', 'lens']) {
+    const rows = await redis.zRange(K.board(caseId, b), 0, -1, {by: 'rank'});
+    const bad = rows.filter(r => r.score % 1e8 >= IMPOSSIBLE_MS).map(r => r.member);
+    if (bad.length) await redis.zRem(K.board(caseId, b), bad);
+  }
+  const solves = await redis.hGetAll(K.solves(caseId)) || {};
+  const badUsers = Object.entries(solves).filter(([, v]) => { try { return JSON.parse(v).timeMs >= IMPOSSIBLE_MS; } catch { return false; } }).map(([u]) => u);
+  if (badUsers.length) await redis.hDel(K.solves(caseId), badUsers);
+  await redis.set(flag, '1');
+}
+
 // ---------------------------------------------------------------- Detective of the Day / Week / Month / Year
 // Crown the winner of every period that has just closed, once, and give them user flair in the subreddit.
 // The flair shows the highest title they hold (Year > Month > Week > Day).
@@ -99,6 +117,7 @@ async function route(req, res, url) {
   if (method === 'GET' && path === '/api/case') {
     const caseId = await currentCase(), meta = caseMeta(caseId), userId = context.userId;
     const day = Number(context.postData?.day) || null;
+    try { await repairOldTimes(caseId); } catch (e) { console.error('time repair failed', e); }
     const out = {caseId, number: meta.number, title: meta.title, day, signedIn: Boolean(userId), solved: false, streak: {current: 0, best: 0}};
     if (userId) {
       const [user, prior] = await Promise.all([redis.hGetAll(K.user(userId)), redis.hGet(K.solves(caseId), userId)]);
@@ -147,6 +166,7 @@ async function route(req, res, url) {
   if (method === 'GET' && path === '/api/leaderboard') {
     const board = BOARDS.includes(url.searchParams.get('board')) ? url.searchParams.get('board') : 'time';
     const caseId = caseFrom(url.searchParams.get('caseId')) || await currentCase();
+    try { await repairOldTimes(caseId); } catch (e) { console.error('time repair failed', e); }
     const key = board === 'streak' ? K.streakBoard : K.board(caseId, board);
     const rows = await redis.zRange(key, 0, 9, {by: 'rank', reverse: board === 'streak'});
     const name = context.userId ? await reddit.getCurrentUsername() : null;

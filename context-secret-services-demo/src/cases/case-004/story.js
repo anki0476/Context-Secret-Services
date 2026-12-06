@@ -134,6 +134,7 @@ export default {
     subhead: 'A historic necklace vanishes during premiere preparations. Photographs place the leading actor at every stage of its apparent disappearance.',
     captions: ['THE HANDOVER', 'THE OPEN DISPLAY', 'THE EXIT'],
     extraAlts: ['Robert dressed as a spy accepts a necklace across a table', 'Robert dressed as a masked vigilante stands beside an open display'],
+    photoFocus: 'center 12%', // the feed's wide box crops top and bottom: keep Robert's face in frame
     photoAlt: 'Robert Vale in a dark burglar’s coat slips a necklace inside it, looking at someone outside the frame',
   },
   briefing: {

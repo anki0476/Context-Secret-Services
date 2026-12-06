@@ -11,6 +11,7 @@ export function fillNewspaper(newspaper, {day, number}) {
   if (newspaper.subhead && !q('.news-sub')) { const sub = document.createElement('p'); sub.className = 'news-sub'; sub.textContent = newspaper.subhead; h1.after(sub); }
   const edition = q('.edition'); edition.innerHTML = `Day <b>${day || number}</b>`; edition.setAttribute('aria-label', `Day ${day || number}`);
   q('#snapshot').alt = newspaper.photoAlt || '';
+  q('#snapshot').style.objectPosition = newspaper.photoFocus || ''; // a short photo box crops the picture: keep faces in it
 }
 
 // Cases with extra photographs (three-up front page): `srcs` are the extra images, in order.
