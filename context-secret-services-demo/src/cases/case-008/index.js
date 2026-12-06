@@ -1,4 +1,4 @@
-// Case 008 bundle: story, layout, objects, the record shop on a rainy night, Eli (the audio twin, sleeve in hand),
+// Case 008 bundle: story, layout, objects, the record shop on a rainy night, Theo (the audio twin, sleeve in hand),
 // interactive evidence, the three-relationships reconstruction and the reveal.
 import * as THREE from 'three';
 import '../case-003/case-003.css';
@@ -14,11 +14,11 @@ import {compare, flip, sync, flag, scrub} from './beats.js';
 import {reconstruct} from './reconstruct.js';
 import {epilogue} from './epilogue.js';
 
-// The handwritten sleeve: a square card sleeve, "AFTER THE RAIN — M.V." on the front, the test disc peeking out.
+// The handwritten sleeve: a square card sleeve, "AFTER THE RAIN — L.Q." on the front, the test disc peeking out.
 function sleeve() {
   const tex = document.createElement('canvas'); tex.width = 128; tex.height = 128;
   const g = tex.getContext('2d'); g.fillStyle = '#efe4cc'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#3a2a22'; g.textAlign = 'center';
-  g.font = 'italic bold 17px cursive'; g.fillText('AFTER', 64, 50); g.fillText('THE RAIN', 64, 72); g.font = 'italic 14px cursive'; g.fillText('— M.V.', 64, 96);
+  g.font = 'italic bold 17px cursive'; g.fillText('AFTER', 64, 50); g.fillText('THE RAIN', 64, 72); g.font = 'italic 14px cursive'; g.fillText('— L.Q.', 64, 96);
   const map = new THREE.CanvasTexture(tex); map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Group();
   s.add(new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.31, 0.008), [0, 0, 0, 0, 0, 0].map((_, i) => new THREE.MeshStandardMaterial(i === 4 ? {map, roughness: 0.8} : {color: 0xe2d6bc, roughness: 0.8}))));
@@ -26,7 +26,7 @@ function sleeve() {
   return s;
 }
 
-// Eli under the awning, the sleeve held low in his right hand, as the café photo caught him.
+// Theo under the awning, the sleeve held low in his right hand, as the café photo caught him.
 function createHost() {
   const p = createTownsperson(LOOKS.eliBrandt), r = p.object.userData.rig;
   const held = sleeve(); r.arms.R.hand.add(held); held.position.set(0.05, -0.12, 0.08); 

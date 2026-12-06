@@ -1,16 +1,16 @@
-// Case 008 — My Audio Twin Has My Alibi: Second Spin Records on a rainy night, the evening before Mara's launch.
+// Case 008 — My Audio Twin Has My Alibi: Second Spin Records on a rainy night, the evening before Lyra's launch.
 // Same scale as every case: 1 m ≈ 1.45 units; floor top y = 0.08. (The script’s upstairs listening room is the// back room here; the café that filmed the shop front is across the street.)
 //
 //                                   back (z −4.95)
 //   ┌ LISTENING ROOM ──────────────────────┬ BACK OFFICE ─────┬ SERVICE CORRIDOR ┐
 //   │ speakers · sofa · venue tablet · desk│ printer · CCTV   door                │
-//   │ Mara                                door  monitor      │  service camera   │
+//   │ Lyra                                door  monitor      │  service camera   │
 //   ├──────────door────────────────────────┴──────────────────┤                   │ z −1.4
 //   │ SHOP FLOOR: record bins · counter (work-order book,      staff  collection   │
-//   │ laptop, Eli's phone) · test bench · window screen        door   cabinet      │
-//   │ Wren                                  Adrian                  receipt        │
+//   │ laptop, Theo's phone) · test bench · window screen        door   cabinet      │
+//   │ Wren                                  Victor                  receipt        │
 //   └─window──────────── front door ───────────────────────────┴── service exit ──┘ z 2.6
-//     wet pavement · awning · Eli (photo spot)                                       z 4.75
+//     wet pavement · awning · Theo (photo spot)                                       z 4.75
 //     … the street, and the café across it
 export const UNITS_PER_METRE = 1.45;
 export const FLOOR_Y = 0.08;
@@ -18,7 +18,7 @@ export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.4, maxZ: 4.15};
 export const CHARACTER_SCALE = 0.88;
 export const DOOR_H = 2.75;
-export const HIDE_HOST_IN_PHOTO = false; // Eli is in the photograph
+export const HIDE_HOST_IN_PHOTO = false; // Theo is in the photograph
 
 export const HALL = {minX: -6.4, maxX: 6.4, minZ: -4.95, maxZ: 2.6, wallH: 1.25, backWallH: 3.4};
 export const MIDZ = -1.4, OFFICE_X = 1.0, CORRIDOR_X = 3.6;
@@ -38,9 +38,9 @@ export const WINDOWS = [{x0: -5.9, x1: -2.1, z: 2.6, sill: 0.45, top: 2.35}, {x0
 export const DETECTIVE_START = {x: 1.6, z: 3.7, rotation: Math.PI};
 
 export const PLACES = {
-  host:     {x: -2.5, z: 3.3, rotation: 0.45},     // Eli under the awning, where the photo caught him
-  mara:     {x: -4.75, z: -2.75, rotation: 0.9},    // Mara, in the listening room
-  adrian:   {x: 2.9, z: -0.6, rotation: -2.2},     // Adrian Cole, her manager, by the staff door
+  host:     {x: -2.5, z: 3.3, rotation: 0.45},     // Theo under the awning, where the photo caught him
+  mara:     {x: -4.75, z: -2.75, rotation: 0.9},    // Lyra, in the listening room
+  adrian:   {x: 2.9, z: -0.6, rotation: -2.2},     // Victor Hale, her manager, by the staff door
   wren:     {x: -4.3, z: 0.05, rotation: 0.25},     // Wren, who owns the shop, behind the counter
   browser:  {x: 1.1, z: 1.4, rotation: 2.6},       // a regular flipping through the bins (background)
   // listening room
@@ -49,10 +49,10 @@ export const PLACES = {
   ldesk:    {x: -0.2, z: -4.35},                    // listening-room desk: the empty presentation case
   speakers: [[-6.0, -4.55], [-2.9, -4.55]],
   // shop floor
-  counter:  {x: -4.35, z: 0.9, w: 2.3, d: 0.62},    // work-order book, laptop, Eli's phone
+  counter:  {x: -4.35, z: 0.9, w: 2.3, d: 0.62},    // work-order book, laptop, Theo's phone
   bench:    {x: -5.85, z: -0.55},                   // test bench: calibration sleeves, signal generator
   bins:     [[-0.2, 0.0], [1.2, -0.7], [2.4, 1.85]],
-  screen:   {x: -4.5, z: 2.38},                     // the window screen: MARA'S SESSION
+  screen:   {x: -4.5, z: 2.38},                     // the window screen: LYRA'S SESSION
   // back office
   printer:  {x: 1.75, z: -4.5},
   cctv:     {x: 3.0, z: -4.5},                      // service-camera monitor
@@ -104,8 +104,8 @@ export const COLLIDERS = {
 };
 
 export const CAMERAS = {
-  // The photograph, taken from across the street: Eli under the awning with the sleeve, glancing back; the window
-  // screen reads MARA'S SESSION; the shop door stands half open behind him.
+  // The photograph, taken from across the street: Theo under the awning with the sleeve, glancing back; the window
+  // screen reads LYRA'S SESSION; the shop door stands half open behind him.
   photo: {pos: [0.9, 1.75, 7.2], target: [-2.6, 1.45, 2.9], fov: 44},
   home: {pos: [11.6, 13.2, 16.9], target: [-0.4, 0.6, -0.6]},
   reveal: {pos: [1.6, 4.6, 7.6]},

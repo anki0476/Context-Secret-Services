@@ -4,7 +4,7 @@ snow-on-the-ledger.mp3 (Case 5 music)
   Generated with AI (Google Gemini) by the developer for this game, 2026-11-28. Not taken from any existing recording.
 
 evidence-of-rain.mp3 (main theme)
-  AI-created music supplied by the developer for this game (listed as "supplied AI-created music" since v0.0.12).
+  Generated with AI (Google Gemini) by the developer for this game. Not taken from any existing recording.
 
 huss-huss-huss.mp3 (Case 3 sound cue)
   The developer's own voice, recorded for this game on 2026-12-07 (trimmed and level-matched).

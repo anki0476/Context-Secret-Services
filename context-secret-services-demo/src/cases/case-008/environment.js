@@ -1,4 +1,4 @@
-// Case 008 environment: Second Spin Records on a wet night just after the rain, the evening before Mara's launch. Warm shop light
+// Case 008 environment: Second Spin Records on a wet night just after the rain, the evening before Lyra's launch. Warm shop light
 // against a wet blue street; the café across the road that filmed the shop front; inside, the shop floor (record
 // bins, counter, test bench, the window screen), the listening room at the back (speakers, sofa, the venue tablet,
 // the empty presentation case), the back office (printer, service-camera monitor) and the service corridor with
@@ -137,7 +137,7 @@ export function buildShop(scene, renderer) {
     k.box(CT.w, 0.95, CT.d, woodDark, 0, 0.475, 0, {r: 0.03}); k.box(CT.w + 0.08, 0.05, CT.d + 0.08, wood, 0, 0.97, 0, {r: 0.02});
     for (let i = 0; i < 5; i++) k.box(0.31, 0.31, 0.012, m(sleeveCols[(i * 2) % 9]), -0.9 + i * 0.4, 0.55, CT.d / 2 + 0.01); // sleeves on the front
     const top = k.at(0, 1.0, 0);
-    top.box(0.08, 0.16, 0.012, m(0x1f2433), -0.85, 0.005, 0, {r: 0.01, rx: -Math.PI / 2}); top.box(0.07, 0.14, 0.004, glow(0xf6efe2, 0.7), -0.85, 0.012, 0, {rx: -Math.PI / 2}); // Eli's phone
+    top.box(0.08, 0.16, 0.012, m(0x1f2433), -0.85, 0.005, 0, {r: 0.01, rx: -Math.PI / 2}); top.box(0.07, 0.14, 0.004, glow(0xf6efe2, 0.7), -0.85, 0.012, 0, {rx: -Math.PI / 2}); // Theo's phone
     top.box(0.42, 0.05, 0.3, m(0x2a3a8a), 0.15, 0.025, 0, {r: 0.01, ry: 0.15}); top.box(0.4, 0.008, 0.28, m(0xeef0f8), 0.15, 0.055, 0, {ry: 0.15}); // work-order book, open
     Props.laptop(top, {x: 0.85, z: 0, ry: -0.3, screen: 0xffd9a0}); top.box(0.2, 0.1, 0.18, m(0x2a2a30), -0.4, 0.05, -0.15, {r: 0.02}); } // till
   Props.wallClock(W.at(CT.x, FLOOR_Y + 2.3, HALL.minZ + 0.14));
@@ -145,7 +145,7 @@ export function buildShop(scene, renderer) {
     top.box(0.36, 0.14, 0.26, m(0x3a3f4a), -0.35, 0.07, -0.08, {r: 0.02}); top.box(0.2, 0.06, 0.005, glow(0x7dffb0, 1.1), -0.35, 0.1, 0.051); // signal generator
     for (let i = 0; i < 6; i++) top.box(0.31, 0.012, 0.31, m(0xefe4cc), 0.25, 0.006 + i * 0.013, 0.02, {ry: i * 0.06}); // the stack of handwritten sleeves
     Props.cableBundle(top, [-0.5, 0.05, 0.1], [-0.1, 0.0, 0.2], {n: 3}); top.cyl(0.05, 0.05, 0.2, m(0x2a2a30), 0.55, 0.1, -0.15, {n: 10}); }
-  const SC = P.screen; { const scTex = canvasTexture(256, 128, (g, w, h) => { g.fillStyle = '#5a2e52'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd9a0'; g.textAlign = 'center'; g.font = 'bold 30px sans-serif'; g.fillText('MARA’S SESSION', w / 2, 58); g.font = '20px sans-serif'; g.fillStyle = '#f6dff0'; g.fillText('♪ launch week · now playing', w / 2, 96); });
+  const SC = P.screen; { const scTex = canvasTexture(256, 128, (g, w, h) => { g.fillStyle = '#5a2e52'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd9a0'; g.textAlign = 'center'; g.font = 'bold 30px sans-serif'; g.fillText('LYRA’S SESSION', w / 2, 58); g.font = '20px sans-serif'; g.fillStyle = '#f6dff0'; g.fillText('♪ launch week · now playing', w / 2, 96); });
     const s = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({map: scTex, emissiveMap: scTex, emissive: 0xffffff, emissiveIntensity: 0.9})); s.position.set(SC.x, FLOOR_Y + 1.55, SC.z); root.add(s); // faces the street
     W.box(1.28, 0.68, 0.05, dark, SC.x, FLOOR_Y + 1.55, SC.z - 0.04, {r: 0.02}); W.rod([SC.x, FLOOR_Y + 1.89, SC.z - 0.04], [SC.x, FLOOR_Y + 2.7, SC.z - 0.04], 0.012, steel); }
   for (const x of [-5.6, -1.85]) { W.box(0.32, 0.5, 0.28, m(0x1a1a1d), x, FLOOR_Y + 2.25, HALL.maxZ - 0.3, {r: 0.04}); W.cyl(0.09, 0.09, 0.02, m(0x3a3a40), x, FLOOR_Y + 2.2, HALL.maxZ - 0.15, {rx: Math.PI / 2, n: 14}); } // promo speakers, SPK 1 and SPK 2
@@ -162,7 +162,7 @@ export function buildShop(scene, renderer) {
   Props.sofa(W.at(P.sofa.x, FLOOR_Y, P.sofa.z), {w: 2.0, d: 0.85, color: 0x6a2e4a, feet: 0x2a1a14});
   for (let i = 0; i < 6; i++) W.box(0.45, 0.04, 0.45, m(0x2a2a30), -6.0, FLOOR_Y + 0.05 + i * 0.05, -2.0, {r: 0.01}); // stacked folding chairs
   const TB = P.tablet; { const k = W.at(TB.x, FLOOR_Y, TB.z); k.box(0.5, 0.8, 0.4, woodDark, 0, 0.4, 0, {r: 0.03}); k.box(0.12, 0.08, 0.1, dark, 0, 0.84, 0, {r: 0.02}); k.box(0.32, 0.22, 0.02, dark, 0, 0.98, 0.02, {r: 0.02, rx: -0.25});
-    const tTex = canvasTexture(128, 96, (g, w, h) => { g.fillStyle = '#8a3f78'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 13px sans-serif'; g.fillText('MARA VALE', w / 2, 34); g.font = '11px sans-serif'; g.fillText('launch week session', w / 2, 56); g.fillStyle = '#ffd9a0'; g.fillText('▶ venue speakers', w / 2, 78); });
+    const tTex = canvasTexture(128, 96, (g, w, h) => { g.fillStyle = '#8a3f78'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 13px sans-serif'; g.fillText('LYRA QUINN', w / 2, 34); g.font = '11px sans-serif'; g.fillText('launch week session', w / 2, 56); g.fillStyle = '#ffd9a0'; g.fillText('▶ venue speakers', w / 2, 78); });
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.29, 0.19), new THREE.MeshStandardMaterial({map: tTex, emissiveMap: tTex, emissive: 0xffffff, emissiveIntensity: 1.0})); const tg = group(root, TB.x, FLOOR_Y + 0.98, TB.z + 0.035, 0); tg.rotation.x = -0.25; tg.add(sc); }
   const LD = P.ldesk; { const k = W.at(LD.x, FLOOR_Y, LD.z, 0); Props.officeDesk(k, {w: 1.3, d: 0.65, pedestal: 'right', top: 0x3a2a22, body: 0x2a1e18}); const top = k.at(0, 0.74, 0);
     top.box(0.5, 0.06, 0.34, m(0x141418), 0, 0.03, 0, {r: 0.02}); top.box(0.46, 0.02, 0.3, m(0x3a3a44), 0, 0.065, 0); top.box(0.2, 0.025, 0.14, m(0x1c1c22), -0.08, 0.07, 0); top.box(0.09, 0.025, 0.04, m(0x1c1c22), 0.14, 0.07, 0.05); // the open, empty case
@@ -265,7 +265,7 @@ export function buildShop(scene, renderer) {
     final: [useNpcModel(actor(LOOKS.maraVale, -3.3, 3.45, 0.9), 'singer'), useNpcModel(actor(LOOKS.wren, 5.15, 0.5, Math.PI / 2), 'winterGirl')],
   };
   for (const k of Object.keys(stage)) for (const a of stage[k]) a.g.visible = false;
-  // the night before: only Eli and Adrian were in the building; the reveal's interior stills lift the roof
+  // the night before: only Theo and Victor were in the building; the reveal's interior stills lift the roof
   const night = ['mara', 'wren', 'browser'];
   const realFor = {photo: ['wren', 'browser'], test: night, pause: ['adrian', ...night], pack: ['adrian', ...night], pullback: night, final: ['mara', 'wren', 'browser']}, lifted = ['test', 'pause', 'pack', 'pullback'];
   let savedRoof = null;
@@ -296,7 +296,7 @@ export function buildShop(scene, renderer) {
     if (!courierSent && found && toastFn && ctx.state === 'investigate' && found.size >= 6) {
       courierSent = true;
       toastFn('The collection cabinet chimes: “Courier arriving. Parcel ready for release.”');
-      setTimeout(() => toastFn('Adrian: “That’s just replacement cables. I can handle it.” · Marlowe: “Nothing leaves that cabinet until we’ve looked at it, Detective.”', 'chief'), 4200);
+      setTimeout(() => toastFn('Victor: “That’s just replacement cables. I can handle it.” · Marlowe: “Nothing leaves that cabinet until we’ve looked at it, Detective.”', 'chief'), 4200);
     }
   }
   function flagParcel() { flagged = true; cab3.material.color.set(C.red); cab3.material.emissive.set(C.red); }
