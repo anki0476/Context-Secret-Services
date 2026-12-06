@@ -22,6 +22,7 @@ Each case takes about 5 to 20 minutes. Every case is fictional: invented people,
 - **Climb the leaderboards** for each case: fastest time, fewest hints, least lens use. There's also a board for the longest daily streak.
 - **Become Detective of the Day, Week, Month or Year.** Points come from solving (100), speed (up to 50), filing every clue (20) and your streak (up to 35), minus hints and wrong theories. Each day the top detective of the period that just ended is crowned and gets a matching user flair in the community.
 - **Share an investigation (optional).** After solving, a player can write a short caption (up to 180 characters). The game shows the exact comment first. It's posted **from the player's own Reddit account**, hidden behind a spoiler tag, only when they press "Post to the case thread". Other players who have solved the case can browse these captions in the in-game gallery.
+- **Suggest a case (optional).** From the title screen or the results card, a player can pitch their own storyline: a title (up to 80 characters) and a story (up to 2,000). The game shows the exact comment first. When they press Post, it's posted **from the player's own Reddit account** as a comment in the community's "Case suggestions" thread, where others can upvote the ideas they like. One suggestion per player per day; links aren't allowed.
 - **Join the community (optional)** with the Join button on the results card, and **discuss spoilers** in the post's comments. The game asks before leaving for the comments.
 - **Settings:** background music and sound effects on/off. The game follows the device's reduced-motion setting, and switches to lighter graphics by itself on phones that run short of memory.
 
@@ -32,6 +33,7 @@ Posting, commenting and joining are always optional and never block progress.
 - **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (8 cases so far). When every case has been posted, the daily post stops until new cases are added.
 - **Season 1 starts on 9 December 2026.** From that day every case is posted again from the start, one a day, as "Daily Case #1", "#2" and so on, with fresh leaderboards, streaks and Detective titles. Season 1 flair replaces the earlier titles. The earlier boards are kept for 30 days, then deleted.
 - **Detective titles and flair** are awarded by the same daily job. The flair is plain subreddit user flair ("Detective of the Week" and so on). It's removed when the player no longer holds a title.
+- **The "Case suggestions" thread** is a normal text post that the app account creates the first time a player suggests a case. Suggestions are normal Reddit comments: moderate them with Reddit's usual tools. If the thread is removed, the next suggestion starts a new one.
 - **Player captions are normal Reddit comments.** Moderate them with Reddit's usual tools. A removed, deleted, edited or spam comment drops out of the in-game gallery the next time the gallery opens. The game keeps no copy of comment text.
 
 ## Data the app keeps
@@ -43,6 +45,7 @@ All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is
 - **Deleted accounts:** each day the app checks stored players against Reddit. When an account no longer exists, its id, username, results, leaderboard entries, titles and flair record are all removed. Detective point tables for past days, weeks, months and years expire on their own (after 3, 16, 40 and 400 days).
 - **Diagnostics:** the game sends anonymous device and performance information (browser user-agent, screen size, graphics capabilities, frame timings, load errors) to the app's server log. This is used to fix phone bugs. It includes no username or user id and isn't stored in the database.
 - **Comments:** gallery captions are read live from the post's comments each time. Nothing is stored.
+- **Case suggestions:** the text is posted to Reddit only, never stored by the app. The app keeps the suggestions thread's post id and, for each player who suggests, a marker that expires after one day (for the one-a-day limit).
 
 ## Setup and configuration
 
@@ -61,8 +64,8 @@ All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is
 
 ### Permissions the app uses
 
-- **Reddit (app account):** create the daily case posts, read the post's comments for the gallery, set and remove Detective user flair, join the subreddit for a player when they press Join.
-- **Reddit (as the player), `SUBMIT_COMMENT` only:** posts a player's caption to the case thread when they press "Post to the case thread". Never automatic.
+- **Reddit (app account):** create the daily case posts and the Case suggestions thread, read the post's comments for the gallery, set and remove Detective user flair, join the subreddit for a player when they press Join.
+- **Reddit (as the player), `SUBMIT_COMMENT` only:** posts a player's caption to the case thread when they press "Post to the case thread", or their case suggestion to the Case suggestions thread when they press Post. Never automatic.
 - **External web access:** off.
 
 ## How to play (full feature tour)
@@ -73,7 +76,7 @@ All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is
 4. Stuck? Press **T (Tools)** for the lens, a riddle or a hint.
 5. When you have enough, open the case file and **connect the clues**: back each claim with evidence, then put the events in order. Some cases add a short puzzle (matching messages, lining up camera footage).
 6. Close the case to see the **reconstruction**, the corrected front page, your grade, your leaderboard ranks and the Detective points you earned.
-7. From the results card you can share your investigation, browse other players' captions, join the community, or open the comments.
+7. From the results card you can share your investigation, browse other players' captions, suggest a case of your own, join the community, or open the comments.
 
 Replaying a solved case is always allowed. Only the first solve counts for the boards.
 

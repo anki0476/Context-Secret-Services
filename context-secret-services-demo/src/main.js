@@ -1,6 +1,6 @@
 import {context as redditContext, getWebViewMode, requestExpandedMode, navigateTo} from '@devvit/client';
 import {openDiscussion} from './discussion.js';
-import {unlockCommunity, setCommunityCase, previewReport, showInvestigations} from './community.js';
+import {unlockCommunity, setCommunityCase, previewReport, showInvestigations, showSuggestForm} from './community.js';
 import {createChiefGuide} from './chief-briefing.js';
 import {createCrateProgress, containerIds, CRATE_CLICKS, useContainers} from './crate-progress.js';
 import {createGamePanels} from './game-panels.js';
@@ -93,6 +93,7 @@ const resultCard = createResultCard({
   onShare: caption => previewReport(caption, story.number),
   onDiscuss: openDiscussion,
   onGallery: showInvestigations,
+  onSuggest: showSuggestForm,
   onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) { if (host()?.community) host().community(); else parent.postMessage({type: 'css:open-community'}, location.origin); } else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
 });
 const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats});

@@ -1,7 +1,7 @@
 import {context,navigateTo} from '@devvit/client';
 import {openDiscussion} from './discussion.js';
-import {makeReport} from './community-reports.js';
-import {postReport} from './api.js';
+import {makeReport, makeSuggestion, SUGGESTION_LIMITS} from './community-reports.js';
+import {postReport, postSuggestion, getSuggestionThread} from './api.js';
 import './community.css';
 import {host} from './host-bridge.js';
 // Unlocked per case: after solving it here, or when Reddit says this player already solved it.
@@ -58,4 +58,34 @@ export async function showInvestigations(){
     for(const report of reports){const card=document.createElement('article');const author=document.createElement('strong');author.textContent=`u/${report.author}`;const text=document.createElement('p');text.textContent=report.caption;const action=document.createElement('button');action.className='secondary';action.textContent='Open comment · report / manage';action.onclick=()=>openComment(report.url);card.append(author,text,action);list.append(card);}
   }catch(e){status.textContent=e.message || 'Unable to load reports.';}finally{refresh.disabled=false;}}
   refresh.onclick=refreshReports;await refreshReports();
+}
+
+// Suggest a case: the player writes a title and a storyline, sees the exact comment, and only then posts it, from
+// their own account, into the community's "Case suggestions" thread (one a day). Draft is kept while they write.
+const DRAFT='css:suggest-draft';
+export function showSuggestForm(){
+  const d=panel('Suggest a case');let draft={};try{draft=JSON.parse(localStorage.getItem(DRAFT)||'{}');}catch{}
+  paragraph(d,'Got a mystery you’d love to play? Pitch it: a viral photo everyone misreads, and the context that changes everything. The best ideas may become future cases.');
+  const field=(label,max,rows)=>{const l=document.createElement('label');l.className='suggest-field';const name=document.createElement('span');name.textContent=label;const input=rows?document.createElement('textarea'):document.createElement('input');if(rows)input.rows=rows;input.maxLength=max;const count=document.createElement('small');l.append(name,input,count);d.append(l);const tick=()=>{count.textContent=`${input.value.trim().length} / ${max}`;};input.addEventListener('input',tick);return {input,tick};};
+  const [t0,t1]=SUGGESTION_LIMITS.title,[s0,s1]=SUGGESTION_LIMITS.story;
+  const title=field('Case title',t1,0),story=field(`Storyline (at least ${s0} characters)`,s1,8);
+  title.input.placeholder='e.g. The Wedding DJ Who Played the Wrong Song';story.input.placeholder='What does the viral photo show? What does everyone believe? What really happened, and what clues would prove it?';
+  title.input.value=draft.title||'';story.input.value=draft.story||'';title.tick();story.tick();
+  const save=()=>{try{localStorage.setItem(DRAFT,JSON.stringify({title:title.input.value,story:story.input.value}));}catch{}};title.input.addEventListener('input',save);story.input.addEventListener('input',save);
+  paragraph(d,'It’s posted as a comment from your Reddit account in the community’s Case suggestions thread, where other players can upvote it. Keep it fictional: change real people’s names and leave out personal information. One suggestion a day.');
+  const status=paragraph(d,'');status.setAttribute('role','status');
+  const preview=document.createElement('textarea');preview.readOnly=true;preview.rows=8;preview.hidden=true;preview.setAttribute('aria-label','Exact Reddit comment preview');
+  const check=document.createElement('button');check.className='primary';check.textContent='Preview my suggestion';
+  const post=document.createElement('button');post.className='primary';post.textContent='Post to Case suggestions';post.hidden=true;
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.hidden=true;
+  const thread=document.createElement('button');thread.className='secondary';thread.textContent='See everyone’s suggestions';thread.hidden=true;
+  getSuggestionThread().then(r=>{if(r?.url){thread.hidden=false;thread.onclick=()=>openComment(r.url);}}).catch(()=>{});
+  const editing=on=>{title.input.disabled=story.input.disabled=!on;check.hidden=!on;post.hidden=edit.hidden=preview.hidden=on;};
+  check.onclick=()=>{let text;try{text=makeSuggestion(title.input.value,story.input.value);}catch(e){status.textContent=e.message;return;}
+    preview.value=text;status.textContent='This is exactly what will be posted. Nothing is sent until you press Post.';editing(false);};
+  edit.onclick=()=>{status.textContent='';editing(true);};
+  post.onclick=async()=>{post.disabled=edit.disabled=true;status.textContent='Posting to Reddit…';let r;try{r=await postSuggestion(title.input.value,story.input.value);}catch{r={ok:false};}
+    if(r.ok){try{localStorage.removeItem(DRAFT);}catch{}status.textContent='Posted. Thank you, Detective! Other players can now upvote your case.';post.textContent='Posted';edit.hidden=true;thread.hidden=true;const view=document.createElement('button');view.className='secondary';view.textContent='View my suggestion';view.onclick=()=>openComment(r.url);d.append(view);return;}
+    post.disabled=edit.disabled=false;status.textContent=r.reason==='signin'?'Sign in to Reddit to post your suggestion. Your draft is saved.':r.reason==='limit'?'You’ve already suggested a case today. Your draft is saved; come back tomorrow.':r.reason==='invalid'?(r.error||'Please check your title and storyline.'):r.reason==='local'?'Suggestions can be posted when you play inside Reddit. Your draft is saved.':'Couldn’t post right now. Your draft is saved; please try again later.';};
+  d.append(preview,check,post,edit,thread);
 }

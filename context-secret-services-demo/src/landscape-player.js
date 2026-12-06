@@ -3,9 +3,10 @@ import {discussionURL} from './discussion.js';
 import { context, navigateTo } from '@devvit/client';
 import { landscapeLayout } from './landscape-layout.js';
 import './landscape-player.css';
+import {RELAY_PATH} from './api-routes.js';
 
 // Functions the game frame calls directly (same origin; see host-bridge.js). Defined before the frame loads.
-const API_PATH = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry|tick)(\?[\w=&%.-]*)?$/;
+const API_PATH = RELAY_PATH;
 const openUrl = url => { if (context) navigateTo(url); else window.open(url, '_blank', 'noopener,noreferrer'); };
 window.__cssHost = {
   async api(method, path, body) {

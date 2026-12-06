@@ -6,9 +6,10 @@ import {context as redditContext} from '@devvit/client';
 import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, detectivePoints, periodKeys, periodLabel, DETECTIVE_PERIODS} from './progress-core.js';
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 import {host} from './host-bridge.js';
+import {CLIENT_PATH} from './api-routes.js';
 
 const nested = new URLSearchParams(location.search).has('landscape-player');
-const ALLOWED = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?|$)/;
+const ALLOWED = CLIENT_PATH;
 
 // Some in-app web views have no crypto.randomUUID, or give the page an opaque ("null") origin, which
 // postMessage won't accept as a target; either used to make every relayed call fail there, silently.
@@ -73,6 +74,7 @@ async function local(method, path, body) {
   }
   if (path.startsWith('/api/subscribe')) return {ok: true, local: true};
   if (path.startsWith('/api/report')) return {ok: false, local: true, reason: 'local'};
+  if (path.startsWith('/api/suggest')) return method === 'GET' ? {url: null, local: true} : {ok: false, local: true, reason: 'local'};
   throw Error('unknown');
 }
 
@@ -94,3 +96,5 @@ export const getLeaderboard = (caseId, board) => api('GET', `/api/leaderboard?ca
 export const getDetectives = period => api('GET', `/api/detectives?period=${encodeURIComponent(period)}`);
 export const subscribe = () => api('POST', '/api/subscribe');
 export const postReport = (caseId, caption) => api('POST', '/api/report', {caseId, caption});
+export const postSuggestion = (title, story) => api('POST', '/api/suggest', {title, story});
+export const getSuggestionThread = () => api('GET', '/api/suggest');

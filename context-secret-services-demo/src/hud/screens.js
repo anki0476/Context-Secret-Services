@@ -163,7 +163,7 @@ export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved,
 }
 
 // ---------------------------------------------------------------- case closed
-export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onCommunity, onScene, loadBoard, labels, onStandings}) {
+export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onSuggest, onCommunity, onScene, loadBoard, labels, onStandings}) {
   const R = story.result;
   const d = dialog('result-dialog', 'kit-result', 'Case closed'); d.dataset.sticky = '1';
   d.innerHTML = `<div class="kit-card kit-result-card">${closeBtn('Back to the scene')}
@@ -173,7 +173,7 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
     <div class="kit-stats"></div><div class="kit-ranked"></div>
     <div class="kit-caption"><label for="caption">Give the photograph a better caption</label><textarea id="caption" rows="2" maxlength="180">${esc(R.captions[0][1])}</textarea>
       <div class="kit-caption-ideas">${R.captions.map(([n, c]) => `<button data-caption="${esc(c)}">${esc(n)}</button>`).join('')}</div></div>
-    <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button><button class="kit-ghost kit-gallery">Other investigations</button></div>
+    <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button><button class="kit-ghost kit-gallery">Other investigations</button><button class="kit-ghost kit-suggest">Suggest a case</button></div>
     ${R.discuss ? `<p class="kit-discuss-prompt">${esc(R.discuss)}</p>` : ''}
     <div class="kit-result-lb"><h4>Leaderboards · today’s case</h4><div class="kit-lb-host"></div></div>
     <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span>A new case lands every day. Join <b>r/ContextSecretServices</b> so you don’t miss tomorrow’s.</span></p><button class="kit-pop small kit-join">Join</button></div></div>`;
@@ -182,7 +182,7 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
   d.addEventListener('cancel', e => { e.preventDefault(); d.close(); onScene?.(); });
   d.querySelectorAll('[data-caption]').forEach(b => (b.onclick = () => { q('#caption').value = b.dataset.caption; }));
   q('.kit-share').onclick = () => onShare(q('#caption').value);
-  q('.kit-discuss').onclick = onDiscuss; q('.kit-gallery').onclick = onGallery;
+  q('.kit-discuss').onclick = onDiscuss; q('.kit-gallery').onclick = onGallery; q('.kit-suggest').onclick = () => onSuggest?.();
   q('.kit-join').onclick = async () => { const b = q('.kit-join'); b.disabled = true; const ok = await onCommunity(); b.textContent = ok ? 'Joined ✓' : 'Join'; b.disabled = Boolean(ok); };
   const board = mountLeaderboard(q('.kit-lb-host'), {load: loadBoard, labels});
   return {

@@ -1,7 +1,7 @@
 import { createServer, getServerPort, context } from '@devvit/server';
 import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
-import {galleryReport, makeReport} from './src/community-reports.js';
+import {galleryReport, makeReport, makeSuggestion} from './src/community-reports.js';
 import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
 import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
@@ -16,6 +16,7 @@ async function readBody(req) {
 // so the earlier test data is never mixed in (it is retired, see retireOldSeason). Before the season starts, only
 // the first PRESEASON_CASES cases are posted, so the new ones stay unseen until their day.
 const SEASON_START = '2026-12-09', PRESEASON_CASES = 7;
+const SUGGEST_THREAD = 'suggest:thread'; // shared by every season: one community thread for case suggestions
 const inSeason = (day = utcDay()) => day >= SEASON_START;
 const S = (season = inSeason()) => season ? 's1:' : '';
 const keysFor = season => {
@@ -315,6 +316,35 @@ async function route(req, res, url) {
       const c = await reddit.submitComment({id: postId, text, runAs: 'USER'});
       return json(res, 200, {ok: true, url: `https://www.reddit.com/comments/${postId.slice(3)}/comment/${String(c.id).replace(/^t1_/, '')}/`});
     } catch (e) { return json(res, 200, {ok: false, reason: 'failed'}); }
+  }
+
+  // Player case suggestions. GET: the community's suggestions thread, if there is one. POST: post the player's pitch
+  // into it as a comment from their own account (the text they previewed), at most one a day each. The thread is a
+  // plain text post the app account creates the first time someone suggests a case. No suggestion text is stored.
+  if (path === '/api/suggest' && method === 'GET') {
+    const id = await redis.get(SUGGEST_THREAD);
+    return json(res, 200, {url: id ? `https://www.reddit.com/comments/${id.slice(3)}/` : null});
+  }
+  if (path === '/api/suggest' && method === 'POST') {
+    if (!context.userId) return json(res, 200, {ok: false, reason: 'signin'});
+    const body = await readBody(req);
+    let text; try { text = makeSuggestion(body.title, body.story); } catch (e) { return json(res, 200, {ok: false, reason: 'invalid', error: e.message}); }
+    const limitKey = `suggested:${context.userId}`;
+    if (await redis.get(limitKey)) return json(res, 200, {ok: false, reason: 'limit'});
+    let threadId = await redis.get(SUGGEST_THREAD);
+    if (threadId) { try { const p = await reddit.getPostById(threadId); if (!p || p.removed || p.authorName === '[deleted]') threadId = null; } catch { threadId = null; } }
+    try {
+      if (!threadId) {
+        let subredditName = context.subredditName;
+        if (!subredditName) subredditName = (await reddit.getCurrentSubreddit()).name;
+        const post = await reddit.submitPost({subredditName, title: 'Case suggestions: pitch your own mystery for Context Secret Services',
+          text: 'Players suggest storylines for future cases here, straight from the game (title screen → Suggest a case). Upvote the ones you would most like to play.\n\nCases are fictional: change real people\'s names, leave out personal information, and keep it friendly. The developer reads these but can\'t promise every idea becomes a case.'});
+        threadId = post.id; await redis.set(SUGGEST_THREAD, threadId);
+      }
+      const c = await reddit.submitComment({id: threadId, text, runAs: 'USER'});
+      await redis.set(limitKey, '1'); await redis.expire(limitKey, 86400);
+      return json(res, 200, {ok: true, url: `https://www.reddit.com/comments/${threadId.slice(3)}/comment/${String(c.id).replace(/^t1_/, '')}/`});
+    } catch (e) { console.error('suggestion failed', e?.message); return json(res, 200, {ok: false, reason: 'failed'}); }
   }
 
   // Field telemetry from players' devices (src/telemetry.js): boot stages, GPU limits, frame times, errors.

@@ -1,12 +1,12 @@
 import {showSupport} from './support.js';
-import {showInvestigations} from './community.js';
+import {showInvestigations, showSuggestForm} from './community.js';
 import './title-screen.css';
 import {setMusicVolume,getMusicVolume,isMusicEnabled,toggleMusic} from './soundtrack.js';
 import {sfx} from './sfx.js';
 
 export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   const screen=document.createElement('section');screen.id='title-screen';screen.hidden=true;screen.setAttribute('aria-label','Main menu');
-  screen.innerHTML=`<div class="title-grade" aria-hidden="true"></div><div class="title-content"><div class="title-logo-slot"></div><nav class="title-menu" aria-label="Game menu"><button data-menu="start">Start Game</button><button data-menu="settings">Settings</button><button data-menu="leaderboards">Leaderboards</button><button data-menu="players">View Other Players' Investigations</button><button data-menu="exit">Exit</button></nav></div><p class="title-case">Case 001 <span aria-hidden="true">◆</span> The Comeback Cake</p><p class="title-motto">Everyone has seen the picture.</p>`;
+  screen.innerHTML=`<div class="title-grade" aria-hidden="true"></div><div class="title-content"><div class="title-logo-slot"></div><nav class="title-menu" aria-label="Game menu"><button data-menu="start">Start Game</button><button data-menu="settings">Settings</button><button data-menu="leaderboards">Leaderboards</button><button data-menu="players">View Other Players' Investigations</button><button data-menu="suggest">Suggest a Case</button><button data-menu="exit">Exit</button></nav></div><p class="title-case">Case 001 <span aria-hidden="true">◆</span> The Comeback Cake</p><p class="title-motto">Everyone has seen the picture.</p>`;
   const settings=document.createElement('dialog');settings.className='menu-dialog';settings.innerHTML=`<span class="eyebrow">FIELD PREFERENCES</span><h2>Settings</h2><button data-setting="music" class="secondary" aria-pressed="true">Background Music: On</button><button data-setting="sfx" class="secondary" aria-pressed="true">Sound Effects: On</button><label>Music volume <input type="range" min="0" max="100" value="40" aria-label="Music volume"></label><label><input type="checkbox"> Reduce motion</label><button class="secondary" data-support>Feedback &amp; support</button><button class="primary" data-back-menu>Back to menu</button>`;
   const players=document.createElement('dialog');players.className='menu-dialog';players.innerHTML=`<span class="eyebrow">COMMUNITY CASE FILES</span><h2>Other investigations</h2><p>No shared investigations are available in this demo yet.</p><p>Player reports will appear here when community sharing is connected.</p><button class="primary">Back to menu</button>`;
   settings.setAttribute('aria-label','Settings');players.setAttribute('aria-label','Other investigations');
@@ -24,7 +24,7 @@ export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   settings.querySelector('input[type=checkbox]').onchange=e=>document.getElementById('reduce-motion').checked=e.target.checked;
   settings.querySelector('[data-back-menu]').onclick=()=>settings.close();players.querySelector('button').onclick=()=>players.close();
   screen.querySelector('[data-menu=settings]').onclick=()=>{syncMusicSetting();settings.querySelector('input[type=checkbox]').checked=reducedMotion();settings.showModal();};
-  screen.querySelector('[data-menu=players]').onclick=showInvestigations;
+  screen.querySelector('[data-menu=players]').onclick=showInvestigations;screen.querySelector('[data-menu=suggest]').onclick=showSuggestForm;
   screen.querySelector('[data-menu=leaderboards]').onclick=()=>onLeaderboards?.();
   screen.querySelector('[data-menu=exit]').onclick=()=>location.reload();
   screen.querySelector('[data-menu=start]').onclick=async()=>{
