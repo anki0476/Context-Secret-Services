@@ -1,12 +1,14 @@
 # Context Secret Services
 
-A stylized 3D detective game for Reddit. Play as a calico cat investigator, step into the scene behind a misleading photograph, collect evidence, reconstruct the missing context, and share your interpretation with the community.
+**A daily 3D detective game you play inside a Reddit post.** You're a cat detective working for Chief Marlowe. Each case opens as a newspaper front page with a viral photo everyone has already judged. Walk the 3D scene, talk to the people there, collect evidence, rebuild what really happened, and see the corrected front page.
 
-Source and runtime assets correspond to the deployed Devvit **v0.0.12** playtest. The current authored case is **The Comeback Cake**. Its CEO firing/rehiring scenario is fictional, not a real news report.
+This repository holds the live version, the one installed on Reddit as **v0.0.48**: **8 fictional cases**, playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
 
-- [Playtest post](https://www.reddit.com/r/ContextSecretServices/comments/1y66m9x/context_secret_services_case_001_the_comeback/)
-- [Community](https://www.reddit.com/r/ContextSecretServices/)
+- [Play in the community: r/ContextSecretServices](https://www.reddit.com/r/ContextSecretServices/)
 - [Devvit app](https://developers.reddit.com/apps/context-secret-svc)
+- **Full player, moderator and data guide:** [`context-secret-services-demo/README.md`](context-secret-services-demo/README.md)
+
+**Season 1 starts on 9 December 2026:** one case a day, posted automatically at 15:00 UTC as "Daily Case #1", "#2" and so on, with fresh leaderboards.
 
 ## Repository layout
 
@@ -26,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. `/game.html` previews the expanded landscape wrapper; `/characters.html` opens the character studio. No AI API key is required to play this authored case. Reddit-dependent community features require a Reddit/Devvit context.
+Open the URL printed by Vite. `/game.html` previews the expanded landscape wrapper; `/characters.html` opens the character studio. No AI API key is required; the cases are hand-authored. Add `?case=case-00N` to the URL to open a specific case. Reddit-dependent community features require a Reddit/Devvit context.
 
 ## Test and build
 
@@ -36,7 +38,7 @@ npm test
 npm run build
 ```
 
-The 24 tests cover case logic, exploration, containers, movement/collision, landscape layout, POV, character animation and community-report filtering. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
+The 75 tests cover case logic, the reachability of every clue, room and street in all 8 cases, exploration, containers, movement and collision, route finding, landscape layout, the POV camera, character animation, API routes, community reports and suggestions, and the Detective points. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
 
 ## Deploy to Reddit
 
@@ -48,7 +50,7 @@ npx devvit upload
 npx devvit install ContextSecretServices
 ```
 
-Upload runs the client and server build commands in `devvit.json`. Credentials are not included. To create a playtest post, use the moderator menu item **Create Context Secret Services case** in the configured subreddit.
+Upload runs the client and server build commands in `devvit.json`. Credentials are not included. Moderator menu items in the subreddit: **Publish next daily case**, **Post current case playtest** (the newest case, without changing the schedule) and **Crown detectives now**.
 
 ## Character production
 
@@ -62,10 +64,10 @@ Copy `character-production/output/calico-animated/calico-detective.glb` to `cont
 
 ## Community and content status
 
-Reports are previewed/copied, explicitly posted by players in Reddit comments, and shown in-game only after moderator approval and eligibility filtering. See `context-secret-services-demo/COMMUNITY-FLOW.md`. Discussion and support use Reddit. Only Case 001 exists; leaderboards, additional recurring cases and a release scheduler are not implemented. Live AI case generation is deferred.
+Reports are previewed/copied, explicitly posted by players in Reddit comments, and shown in-game only after moderator approval and eligibility filtering. See `context-secret-services-demo/COMMUNITY-FLOW.md`. Discussion and support use Reddit. Players can also pitch storylines through Suggest a Case; those go to a normal Reddit comment thread. There are 8 cases, a daily scheduler, per-case leaderboards, streaks and Detective titles. Live AI case generation is not part of the game.
 
 ## Included and excluded files
 
 Application code, configuration, lockfile, tests, required runtime assets, authoring scripts and existing third-party notices are included. Installed dependencies, generated build/render output, downloaded Blender binaries, credentials, logs, hosting metadata and old fallback archives remain outside Git. Fallback archives remain in the original local workspace.
 
-Preserve bundled font notices and character source licenses when distributing. Asset provenance is recorded in `character-production/ASSET-LICENSES.txt`; third-party rights are not replaced by package metadata.
+Preserve bundled font notices and character source licenses when distributing. Asset provenance is recorded in `character-production/ASSET-LICENSES.txt`, `context-secret-services-demo/public/models/ASSET-LICENSES.txt` and `context-secret-services-demo/public/audio/ASSET-LICENSES.txt`; third-party rights are not replaced by package metadata.
