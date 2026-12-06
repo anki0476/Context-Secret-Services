@@ -8,6 +8,19 @@ const MAX_TIME_MS = 99_999_999; // ~27.7 hours; keeps composite scores ordered
 export const utcDay = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 10);
 const prevDay = day => utcDay(Date.parse(day + 'T00:00:00Z') - 86_400_000);
 
+// Case clock: counts only the time a player is actually in the case, across every sitting until the solve.
+// While the game is open it sends a heartbeat every 15 s; a silence longer than CLOCK_GAP_MS means the case was
+// closed (or the app was in the background), so that gap is left out and the next heartbeat starts a new stretch.
+export const CLOCK_GAP_MS = 45_000;
+export function readClock(raw) {
+  if (raw == null || raw === '') return null;
+  try { const v = typeof raw === 'string' ? JSON.parse(raw) : raw; if (typeof v === 'number') return {banked: 0, start: v, beat: v}; return v && typeof v.start === 'number' ? v : null; } catch { return null; }
+}
+const bank = c => c ? c.banked + Math.max(0, c.beat - c.start) : 0;
+export const openSitting = (c, now) => ({banked: bank(c), start: now, beat: now});
+export const heartbeat = (c, now) => !c ? openSitting(null, now) : now - c.beat <= CLOCK_GAP_MS ? {...c, beat: Math.max(c.beat, now)} : openSitting(c, now);
+export const clockTotal = (c, now) => !c ? null : c.banked + Math.max(0, (now - c.beat <= CLOCK_GAP_MS ? now : c.beat) - c.start);
+
 // Daily streak: solving on consecutive UTC days. Several solves in one day count once.
 export function nextStreak(user, today) {
   const last = user?.lastDay || null, streak = Number(user?.streak || 0), best = Number(user?.best || 0);

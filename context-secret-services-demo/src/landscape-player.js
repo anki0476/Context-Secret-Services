@@ -5,7 +5,7 @@ import { landscapeLayout } from './landscape-layout.js';
 import './landscape-player.css';
 
 // Functions the game frame calls directly (same origin; see host-bridge.js). Defined before the frame loads.
-const API_PATH = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?[\w=&%.-]*)?$/;
+const API_PATH = /^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry|tick)(\?[\w=&%.-]*)?$/;
 const openUrl = url => { if (context) navigateTo(url); else window.open(url, '_blank', 'noopener,noreferrer'); };
 window.__cssHost = {
   async api(method, path, body) {
@@ -58,7 +58,7 @@ window.addEventListener('message',async event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
   if(event.data?.type==='css:api'){
     const {requestId,method,path,body}=event.data;
-    if(typeof requestId!=='string'||requestId.length>64||!['GET','POST'].includes(method)||typeof path!=='string'||!/^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry)(\?[\w=&%.-]*)?$/.test(path))return;
+    if(typeof requestId!=='string'||requestId.length>64||!['GET','POST'].includes(method)||typeof path!=='string'||!/^\/api\/(case|start|solve|leaderboard|detectives|subscribe|report|telemetry|tick)(\?[\w=&%.-]*)?$/.test(path))return;
     const reply=payload=>frame.contentWindow?.postMessage({type:'css:api-result',requestId,...payload},/^https?:\/\//.test(location.origin)?location.origin:'*'); // an opaque origin can't be a postMessage target
     try{const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});const data=await r.json();reply(r.ok?{data}:{error:data.error||'Request failed'});}catch{reply({error:'The case server could not be reached.'});}
     return;

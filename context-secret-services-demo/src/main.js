@@ -24,7 +24,7 @@ import {objects, distanceToObject, useObjects} from './exploration.js';
 import {useMovementLayout} from './movement.js';
 import {loadCase, markCaseBroken} from './cases/index.js';
 import {DEFAULT_CASE, caseMeta, pad3} from './cases/catalog.js';
-import {getCase, startCase, submitSolve, getLeaderboard, getDetectives, subscribe} from './api.js';
+import {getCase, startCase, tickCase, submitSolve, getLeaderboard, getDetectives, subscribe} from './api.js';
 import {BOARD_LABELS, grade as gradeFor, formatTime} from './progress-core.js';
 import {createHud, flyCard} from './hud/hud.js';
 import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard, createRiddleCard, createTheoryBoard, createResultCard, createLeaderboardCard, useArtwork, useBeats} from './hud/screens.js';
@@ -137,6 +137,7 @@ async function solved() {
   if (caseDef.epilogue) { try { await caseDef.epilogue({world, story, reduced}); } catch (e) { console.error(e); } }
   const local = {timeMs: Math.round(performance.now() - stats.start), lens: stats.lens, riddle: stats.riddle, wrong: stats.wrong, found: found.size, total: clues.length};
   let server;
+  stopCaseClock();
   try { server = await submitSolve(info.caseId, local); } catch { server = {ranked: false, reason: 'offline'}; }
   const r = server.result && server.reason !== 'replay' ? server.result : {...local, timeMs: Math.max(1000, local.timeMs)};
   const g = gradeFor(r);
@@ -207,9 +208,18 @@ async function enter(event) {
     stageReached('play', world.stats());
     await titleScreen.ready();
     chiefGuide.show(); stats.start = performance.now();
-    document.getElementById('chief-guide')?.addEventListener('close', () => { stats.start = performance.now(); startCase(info.caseId).catch(() => {}); if (info.solved) setTimeout(() => toast('You cracked this case before. Replays are just for fun and don’t change the boards.'), 600); }, {once: true});
+    document.getElementById('chief-guide')?.addEventListener('close', () => { stats.start = performance.now(); startCase(info.caseId).catch(() => {}); if (!info.solved) caseClock(info.caseId); if (info.solved) setTimeout(() => toast('You cracked this case before. Replays are just for fun and don’t change the boards.'), 600); }, {once: true});
   } catch (error) { console.error(error); document.querySelector('.launch-loading')?.remove(); world?.wake(); toast('The opening sequence was interrupted. You can keep investigating.'); }
 }
+// Heartbeats for the case clock (server-side, see progress-core): every 15 s while the case is on screen, and once
+// as the game goes to the background, so only time actually spent in the case is counted. Stops at the solve.
+let clockTimer = 0;
+function caseClock(caseId) {
+  const beat = () => { if (!document.hidden) tickCase(caseId).catch(() => {}); };
+  clockTimer = setInterval(beat, 15000);
+  document.addEventListener('visibilitychange', () => { if (clockTimer) tickCase(caseId).catch(() => {}); });
+}
+function stopCaseClock() { clearInterval(clockTimer); clockTimer = 0; }
 $('enter').onclick = enter;
 $('photo-area').onclick = enter;
 

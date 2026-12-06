@@ -3,7 +3,7 @@ import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
 import {galleryReport, makeReport} from './src/community-reports.js';
 import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
-import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
+import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
 // ---------------------------------------------------------------- helpers
 const json = (res, status, body) => { res.writeHead(status); res.end(JSON.stringify(body)); };
@@ -15,7 +15,7 @@ const K = {
   post: id => `post:${id}`,                    // postId → caseId
   released: 'schedule:released',               // hash caseId → postId
   lastPublish: 'schedule:lastDay',             // UTC day of last daily publish
-  start: (c, u) => `start:${c}:${u}`,          // first start time (ms)
+  start: (c, u) => `start:${c}:${u}`,          // case clock JSON {banked, start, beat} (ms), see progress-core
   solves: c => `solves:${c}`,                  // hash userId → JSON result
   board: (c, b) => `lb:${c}:${b}`,             // sorted set username → score (lower better)
   streakBoard: 'lb:streak',                    // sorted set username → best streak (higher better)
@@ -186,10 +186,19 @@ async function route(req, res, url) {
 
   if (method === 'POST' && path === '/api/start') {
     const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), userId = context.userId;
-    // The clock restarts each sitting (when the briefing closes), so a case opened yesterday and solved today is
-    // timed by today's play, not the whole gap. The server keeps the time, so it can't be faked.
+    // Every sitting adds to the same clock: time already played is kept, the time the case was closed is not.
     if (userId && !(await redis.hGet(K.solves(caseId), userId)))
-      await redis.set(K.start(caseId, userId), String(Date.now()));
+      await redis.set(K.start(caseId, userId), JSON.stringify(openSitting(readClock(await redis.get(K.start(caseId, userId))), Date.now())));
+    return json(res, 200, {ok: true});
+  }
+
+  // Heartbeat while the case is open and on screen (every 15 s, and once when the game goes to the background).
+  if (method === 'POST' && path === '/api/tick') {
+    const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), userId = context.userId;
+    if (userId && !(await redis.hGet(K.solves(caseId), userId))) {
+      const c = readClock(await redis.get(K.start(caseId, userId)));
+      if (c) await redis.set(K.start(caseId, userId), JSON.stringify(heartbeat(c, Date.now())));
+    }
     return json(res, 200, {ok: true});
   }
 
@@ -204,8 +213,8 @@ async function route(req, res, url) {
       for (const b of ['time', 'hints', 'lens']) ranks[b] = await rankOf(caseId, b, name);
       return json(res, 200, {ranked: false, reason: 'replay', result, ranks, streak: {current: liveStreak(user, utcDay()), best: Number(user?.best || 0)}});
     }
-    const started = Number(await redis.get(K.start(caseId, userId))) || null;
-    const solve = cleanSolve(body, started ? Date.now() - started : null);
+    const played = clockTotal(readClock(await redis.get(K.start(caseId, userId))), Date.now());
+    const solve = cleanSolve(body, played);
     const result = {...solve, grade: grade(solve).letter, day: utcDay()};
     const s = nextStreak(user, utcDay());
     const scores = boardScores(solve);

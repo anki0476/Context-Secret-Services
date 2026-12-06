@@ -3,7 +3,7 @@
 // iframe) the parent relays calls. Outside Reddit (local dev), a localStorage
 // fallback runs the same rules so everything stays testable offline.
 import {context as redditContext} from '@devvit/client';
-import {utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, detectivePoints, periodKeys, periodLabel, DETECTIVE_PERIODS} from './progress-core.js';
+import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, detectivePoints, periodKeys, periodLabel, DETECTIVE_PERIODS} from './progress-core.js';
 import {DEFAULT_CASE, caseMeta} from './cases/catalog.js';
 import {host} from './host-bridge.js';
 
@@ -43,11 +43,12 @@ async function local(method, path, body) {
     const id = caseMeta(localCaseId()) ? localCaseId() : DEFAULT_CASE, prior = store.get('solve:' + id, null), meta = caseMeta(id);
     return {caseId: id, number: meta.number, title: meta.title, day: Number(url.searchParams.get('day')) || null, signedIn: true, local: true, solved: Boolean(prior), result: prior, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}};
   }
-  if (path.startsWith('/api/start')) { const k = 'start:' + body.caseId; if (!store.get('solve:' + body.caseId, null)) store.set(k, Date.now()); /* restarts each sitting, like the server */ return {ok: true}; }
+  if (path.startsWith('/api/start')) { const k = 'clock:' + body.caseId; if (!store.get('solve:' + body.caseId, null)) store.set(k, openSitting(readClock(store.get(k, null)), Date.now())); /* adds to the same clock, like the server */ return {ok: true}; }
+  if (path.startsWith('/api/tick')) { const k = 'clock:' + body.caseId, c = readClock(store.get(k, null)); if (c && !store.get('solve:' + body.caseId, null)) store.set(k, heartbeat(c, Date.now())); return {ok: true}; }
   if (path.startsWith('/api/solve')) {
     const prior = store.get('solve:' + body.caseId, null);
     if (prior) return {ranked: false, reason: 'replay', result: prior, ranks: {}, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}};
-    const started = store.get('start:' + body.caseId, null), solve = cleanSolve(body, started ? Date.now() - started : null);
+    const solve = cleanSolve(body, clockTotal(readClock(store.get('clock:' + body.caseId, null)), Date.now()));
     const result = {...solve, grade: grade(solve).letter, day: today}, s = nextStreak(user, today);
     store.set('solve:' + body.caseId, result); store.set('user', {streak: s.streak, best: s.best, lastDay: s.lastDay});
     const boards = store.get('boards:' + body.caseId, {}), scores = boardScores(solve);
@@ -87,6 +88,7 @@ export async function api(method, path, body) {
 }
 export const getCase = () => api('GET', '/api/case');
 export const startCase = caseId => api('POST', '/api/start', {caseId});
+export const tickCase = caseId => api('POST', '/api/tick', {caseId});
 export const submitSolve = (caseId, stats) => api('POST', '/api/solve', {caseId, ...stats});
 export const getLeaderboard = (caseId, board) => api('GET', `/api/leaderboard?caseId=${encodeURIComponent(caseId)}&board=${encodeURIComponent(board)}`);
 export const getDetectives = period => api('GET', `/api/detectives?period=${encodeURIComponent(period)}`);

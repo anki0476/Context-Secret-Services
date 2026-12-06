@@ -46,3 +46,25 @@ test('daily schedule maps calendar days to catalog order', () => {
   assert.equal(caseForDay(cat, '2026-12-01', '2026-12-09').exhausted, true);
   assert.equal(caseForDay(cat, '2026-12-05', '2026-12-01'), null);
 });
+
+test('case clock counts only time spent in the case, across sittings', async () => {
+  const {readClock, openSitting, heartbeat, clockTotal} = await import('../src/progress-core.js');
+  const m = 60_000;
+  let c = openSitting(null, 0);                         // day 1: open the case
+  for (let t = 15_000; t <= 10 * m; t += 15_000) c = heartbeat(c, t); // play 10 minutes
+  assert.equal(clockTotal(c, 10 * m), 10 * m);
+  // closed for a whole day, then reopened: the gap is not counted
+  const day = 24 * 60 * m;
+  c = readClock(JSON.stringify(c));
+  c = openSitting(c, day);
+  for (let t = day + 15_000; t <= day + 5 * m; t += 15_000) c = heartbeat(c, t); // 5 more minutes
+  assert.equal(clockTotal(c, day + 5 * m), 15 * m);
+  // backgrounded for an hour without reopening: the next heartbeat starts a new stretch
+  c = heartbeat(c, day + 65 * m);
+  for (let t = day + 65 * m + 15_000; t <= day + 66 * m; t += 15_000) c = heartbeat(c, t);
+  assert.equal(clockTotal(c, day + 66 * m), 16 * m);
+  // solving long after the last heartbeat counts only up to that heartbeat
+  assert.equal(clockTotal(c, day + 200 * m), 16 * m);
+  // an old plain start time still reads
+  assert.deepEqual(readClock('1000'), {banked: 0, start: 1000, beat: 1000});
+});
