@@ -7,7 +7,7 @@ evidence-of-rain.mp3 (main theme)
   AI-created music supplied by the developer for this game (listed as "supplied AI-created music" since v0.0.12).
 
 huss-huss-huss.mp3 (Case 3 sound cue)
-  Temporary placeholder. It will be replaced by the developer's own voice recording before the final version.
+  The developer's own voice, recorded for this game on 2026-12-07 (trimmed and level-matched).
 
 Sound effects (crates, lockers, doors, shutter, pickups, solve and wrong cues, button ticks)
   Synthesised in code at runtime (Web Audio). No audio files.
