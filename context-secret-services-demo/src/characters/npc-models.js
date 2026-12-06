@@ -42,6 +42,7 @@ export const NPC_MODELS = {
   okafor: {url: '/models/npc-okafor.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's theatre manager, Mr Okafor, in a burgundy suit (the owner's model)
   jonah: {url: '/models/npc-jonah.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Jonah, in the fan costume (the owner's model)
   ortiz: {url: '/models/npc-ortiz.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7's night guard Ortiz (the owner's model)
+  hooded: {url: '/models/npc-hooded.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's masked visitor: hooded, cloaked, grey mask (the owner's model)
   cal: {url: '/models/npc-cal.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Cal, in the green-cloak fan costume (the owner's model)
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };
@@ -153,7 +154,7 @@ export function useNpcModel(person, key, options = {}) {
     // Animation LOD: a character nobody has seen for a moment (off screen or hidden) skips its skeleton update,
     // then catches up in one step when it comes back into view.
     let owed = 0; const m = person.motion;
-    m.update = (dt, speed, opts = {}) => { if (options.pose) { applyPose(); return; } if (performance.now() - (inst.object.userData.seenAt || 0) > 250 && inst.object.userData.seenAt) { owed = Math.min(1, owed + dt); return; } inst.motion.update(dt + owed, speed, opts); owed = 0; };
+    m.update = (dt, speed, opts = {}) => { if (options.pose) { applyPose(); if (!options.still) inst.motion.layer?.(dt, opts); return; } if (performance.now() - (inst.object.userData.seenAt || 0) > 250 && inst.object.userData.seenAt) { owed = Math.min(1, owed + dt); return; } inst.motion.update(dt + owed, speed, opts); owed = 0; };
     applyPose();
   });
   return person;

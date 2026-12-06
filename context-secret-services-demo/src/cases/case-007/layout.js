@@ -7,8 +7,8 @@
 //   │ guard                   door        Halden   door  panel (incident log)     │
 //   ├──door──┬────────────────┴═══ glass ══════════┴─────────────────────────────┤ z −1.2
 //   │RECOVERY│ CHAMBER ROOM: chamber · status console │ RECORDS (sealed section C)  │
-//   │& RETURN door  platform (covered body) · Jason  door  shelves · desk · lamp   │
-//   │ cot    │ grated walkway          Lucia         C-2                           │
+//   │& RETURN door  platform (covered body) · Jaxon  door  shelves · desk · lamp   │
+//   │ cot    │ grated walkway          Lucinda         C-2                           │
 //   └─exit───┴────────intake door─────────────────────┴──────────────────────────┘ z 2.6
 //     wet yard · utility cart · fence and gate · the canal beyond               z 4.75
 export const UNITS_PER_METRE = 1.45;
@@ -17,7 +17,7 @@ export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.4, maxZ: 4.15};
 export const CHARACTER_SCALE = 0.88;
 export const DOOR_H = 2.75;
-export const HIDE_HOST_IN_PHOTO = false; // Jason is in Lucia's photograph
+export const HIDE_HOST_IN_PHOTO = false; // Jaxon is in Lucinda's photograph
 
 export const HALL = {minX: -6.4, maxX: 6.4, minZ: -4.95, maxZ: 2.6, wallH: 1.25, backWallH: 3.4};
 export const MIDZ = -1.2;
@@ -37,7 +37,7 @@ export const GLASS = {x0: -2.2, x1: 1.4, z: MIDZ};             // observation wi
 export const DETECTIVE_START = {x: -1.0, z: 3.75, rotation: Math.PI};
 
 export const PLACES = {
-  host:     {x: 0.95, z: -0.45, rotation: -0.95},      // Jason (returned), on the walkway behind the platform, torch in hand
+  host:     {x: 0.95, z: -0.45, rotation: -0.95},      // Jaxon (returned), on the walkway behind the platform, torch in hand
   lucia:    {x: -2.55, z: 1.95, rotation: 2.4},       // she found the body this morning
   halden:   {x: 0.55, z: -3.75, rotation: 0.2},       // Dr Royce Halden, facility director, in the observation room
   nurse:    {x: -5.55, z: 1.5, rotation: -2.6},       // the night nurse, in Recovery and Return
@@ -91,7 +91,7 @@ export const COLLIDERS = {
 };
 
 export const CAMERAS = {
-  // Lucia's photograph: Jason on the walkway with his torch, looking down at the covered body; the chamber open
+  // Lucinda's photograph: Jaxon on the walkway with his torch, looking down at the covered body; the chamber open
   // behind; the console reads SUBJECT RETURNED, its second line hidden behind the open chamber door.
   photo: {pos: [1.9, 2.0, 2.3], target: [-0.15, 0.95, -0.4], fov: 50},
   home: {pos: [11.6, 13.2, 16.9], target: [-0.4, 0.6, -0.6]},

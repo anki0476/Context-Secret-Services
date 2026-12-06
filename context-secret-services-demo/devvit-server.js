@@ -25,6 +25,7 @@ const K = {
   crowned: p => `dotd:crowned:${p}`,           // hash periodKey → JSON {name, points}
   reigning: 'dotd:reigning',                   // hash period → JSON {name, points, key}
   flaired: 'dotd:flaired',                     // hash username → period whose flair we set
+  players: 'players',                          // hash userId → username, for the deleted-account sweep
 };
 async function currentCase() {
   const fromData = context.postData?.caseId;
@@ -110,6 +111,62 @@ async function crownWinners(today = utcDay()) {
   return crowned;
 }
 
+// ---------------------------------------------------------------- deleted Reddit accounts
+// Devvit Rules: when an account is deleted, its user id and username must leave our data. Every day the scheduler
+// checks a batch of players; if Reddit no longer knows them (by id and by name), everything we stored about them goes.
+const SWEEP_BATCH = 40;
+const PERIOD_TTL = {day: 3, week: 16, month: 40, year: 400};          // days a period's running table is kept
+async function rememberPlayer(userId, name) { await redis.hSet(K.players, {[userId]: name}); }
+async function backfillPlayers() {
+  if (await redis.get('players:backfilled:v1')) return;
+  for (const c of CATALOG) {
+    const solves = await redis.hGetAll(K.solves(c.id)) || {};
+    for (const userId of Object.keys(solves)) {
+      if (await redis.hGet(K.players, userId)) continue;
+      const name = (await redis.hGet(K.user(userId), 'name')) || '';
+      if (name) await rememberPlayer(userId, name);
+    }
+  }
+  await redis.set('players:backfilled:v1', '1');
+}
+async function forgetPlayer(userId, name, today = utcDay()) {
+  for (const c of CATALOG) {
+    await redis.hDel(K.solves(c.id), [userId]);
+    await redis.del(K.start(c.id, userId));
+    for (const b of ['time', 'hints', 'lens']) await redis.zRem(K.board(c.id, b), [name]);
+  }
+  await redis.zRem(K.streakBoard, [name]);
+  const keys = [periodKeys(today), ...closedPeriods(today).map(({period, key}) => ({[period]: key}))];
+  for (const set of keys) for (const [p, k] of Object.entries(set)) { await redis.zRem(K.dotd(p, k), [name]); await redis.zRem(K.dotdSolves(p, k), [name]); }
+  const reigning = await redis.hGetAll(K.reigning) || {};
+  for (const [p, v] of Object.entries(reigning)) { try { if (JSON.parse(v).name === name) await redis.hDel(K.reigning, [p]); } catch {} }
+  for (const p of DETECTIVE_PERIODS) {
+    const crowned = await redis.hGetAll(K.crowned(p)) || {};
+    for (const [k, v] of Object.entries(crowned)) { try { if (JSON.parse(v).name === name) await redis.hSet(K.crowned(p), {[k]: JSON.stringify({name: null, key: k})}); } catch {} }
+  }
+  await redis.hDel(K.flaired, [name]);
+  await redis.del(K.user(userId));
+  await redis.hDel(K.players, [userId]);
+}
+async function sweepDeletedAccounts() {
+  await backfillPlayers();
+  const players = Object.entries(await redis.hGetAll(K.players) || {});
+  if (!players.length) return 0;
+  const from = Number(await redis.get('players:cursor')) || 0, batch = [];
+  for (let i = 0; i < Math.min(SWEEP_BATCH, players.length); i++) batch.push(players[(from + i) % players.length]);
+  await redis.set('players:cursor', String((from + batch.length) % players.length));
+  let removed = 0;
+  for (const [userId, name] of batch) {
+    try {
+      // Only a clean "not found" twice over counts; any error leaves the player alone until the next sweep.
+      if (await reddit.getUserById(userId)) continue;
+      if (name && await reddit.getUserByUsername(name)) continue;
+      await forgetPlayer(userId, name); removed++;
+    } catch (e) { console.error('account check failed', userId, e?.message); }
+  }
+  return removed;
+}
+
 // ---------------------------------------------------------------- routes
 async function route(req, res, url) {
   const path = url.pathname, method = req.method;
@@ -158,7 +215,12 @@ async function route(req, res, url) {
     await redis.zAdd(K.streakBoard, {member: name, score: s.best});
     await redis.del(K.start(caseId, userId));
     const award = detectivePoints(solve, s.streak), keys = periodKeys(utcDay());
-    for (const p of DETECTIVE_PERIODS) { await redis.zIncrBy(K.dotd(p, keys[p]), name, award.points); await redis.zIncrBy(K.dotdSolves(p, keys[p]), name, 1); }
+    await rememberPlayer(userId, name);
+    for (const p of DETECTIVE_PERIODS) {
+      await redis.zIncrBy(K.dotd(p, keys[p]), name, award.points); await redis.zIncrBy(K.dotdSolves(p, keys[p]), name, 1);
+      // Each period table expires a while after its last solve; that is always after it closes and is crowned.
+      for (const k of [K.dotd(p, keys[p]), K.dotdSolves(p, keys[p])]) await redis.expire(k, PERIOD_TTL[p] * 86400);
+    }
     const ranks = {}; for (const b of ['time', 'hints', 'lens']) ranks[b] = await rankOf(caseId, b, name);
     return json(res, 200, {ranked: true, result, ranks, streak: {current: s.streak, best: s.best}, detective: award});
   }
@@ -229,6 +291,7 @@ async function route(req, res, url) {
   // Scheduler: one new case per UTC day.
   if (method === 'POST' && path === '/internal/scheduler/daily-case') {
     let crowned = []; try { crowned = await crownWinners(); } catch (e) { console.error('crowning failed', e); }
+    try { const n = await sweepDeletedAccounts(); if (n) console.log('removed deleted accounts', n); } catch (e) { console.error('account sweep failed', e); }
     if ((await redis.get(K.lastPublish)) === utcDay()) return json(res, 200, {skipped: 'already published today', crowned});
     const r = await publishNext();
     return json(res, 200, r.done ? {skipped: 'catalog exhausted'} : {published: r.caseMeta.id, day: r.day});

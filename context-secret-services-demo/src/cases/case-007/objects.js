@@ -19,16 +19,16 @@ export const objects = [
   object('shelf', 'Ledger shelf', P.shelf.x, P.shelf.z, 2.0, .5, 'ledger'),
   object('handset', 'Handset by the platform', PL.x + 0.6, PL.z + 0.3, 1.2, .45, 'phones'),
   // People.
-  person('host', 'Jason (came home)', P.host.x, P.host.z, 2.9, [
+  person('host', 'Jaxon (came home)', P.host.x, P.host.z, 2.9, [
     {after: ['corridorcam', 'gatelog'], text: '“I was in the back of a van while he was asking to get out.” He switches the torch off. “He wrote to me. To me.”'},
     {after: ['phones'], text: '“I thought it was a threat. Someone using my number to tell me I didn’t belong.” He reads it again. “He was asking me to come back for him.”'},
     {after: ['sync'], text: 'He watches the split screen for a long time. “That’s me. And that’s… also me. At the same second.”'},
     {text: '“I remember the chamber. Then my street. Then that message.” He keeps the torch pointed at the floor. “Everyone online says I’m the fake one.”'},
   ]),
-  person('lucia', 'Lucia', P.lucia.x, P.lucia.z, 2.85, [
-    {after: ['phones'], text: '“So the message was from him. He knew Jason would show it to me.” She folds her arms. “Good. Then he wasn’t alone at the end of it.”'},
+  person('lucia', 'Lucinda', P.lucia.x, P.lucia.z, 2.85, [
+    {after: ['phones'], text: '“So the message was from him. He knew Jaxon would show it to me.” She folds her arms. “Good. Then he wasn’t alone at the end of it.”'},
     {after: ['status'], text: '“I took the photo because I didn’t believe it. I still don’t.” She points at the console. “Retained. They wrote it down like stock.”'},
-    {text: '“He woke me up at seven with that message. I said we’re going back, both of us.” She doesn’t look at the platform. “I found him. Then I looked at Jason. Same face.”'},
+    {text: '“He woke me up at seven with that message. I said we’re going back, both of us.” She doesn’t look at the platform. “I found him. Then I looked at Jaxon. Same face.”'},
   ]),
   person('halden', 'Dr Royce Halden, director', P.halden.x, P.halden.z, 2.95, [
     {after: ['doorlog', 'corridorcam', 'incident'], text: 'He takes his glasses off. “A subject with unauthorised records, during an emergency. You don’t open the door.” A pause. “I’d like to speak to the council’s lawyer.”'},

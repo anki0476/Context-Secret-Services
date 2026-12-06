@@ -1,4 +1,4 @@
-// Case 006 evidence artwork: original local SVGs. Fan costumes are Doom-inspired (green cloak, grey mask),
+// Case 006 evidence artwork: original local SVGs. Fan costumes are for Gloom, an original parody villain (green cloak, grey mask),
 // not copies of any film costume; no actor likeness appears anywhere.
 const svg = (w, h, body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="monospace" font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#3a3340"'} ${extra}>${v}</text>`;
@@ -35,7 +35,7 @@ export const sceneArt = {
     <rect x="162" y="60" width="150" height="46" rx="10" fill="#fff"/>${t(237, 80, 10, 'Your surprise guest has')}${t(237, 96, 10, 'arrived. No photos.')}
     <rect x="186" y="116" width="132" height="28" rx="10" fill="#2f7f7a"/>${t(252, 134, 10, 'Is it Cillian?? 😱', 'fill="#fff"')}
     <rect x="162" y="152" width="140" height="28" rx="10" fill="#fff"/>${t(232, 170, 10, 'Can’t say before the reveal')}
-    <rect x="204" y="188" width="114" height="28" rx="10" fill="#2f7f7a"/>${t(261, 206, 10, 'RDJ then?!', 'fill="#fff"')}
+    <rect x="204" y="188" width="114" height="28" rx="10" fill="#2f7f7a"/>${t(261, 206, 10, 'Robert then?!', 'fill="#fff"')}
     <rect x="162" y="224" width="80" height="28" rx="10" fill="#fff"/>${t(202, 242, 10, 'You’ll see.')}${t(240, 300, 12, '18:20 · the name came from Dana', 'font-weight="bold"')}`),
 };
 

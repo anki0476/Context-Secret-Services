@@ -1,7 +1,7 @@
 import {nearbyObjects,LENS_DURATION,lensVisible,objects as caseObjects} from './exploration.js';
 import {createPOVCamera} from './pov-camera.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {characterAnimation} from './character-animation.js';
+import {characterAnimation, setLookTarget} from './character-animation.js';
 import {createLocomotion} from './locomotion.js';
 import * as THREE from 'three';
 import './phone-shading.js'; // phone tiers: lighter lighting maths, patched in before any shader compiles
@@ -215,11 +215,11 @@ function climbMove(pos,dx,dz,next){
    if(Math.hypot(look.x,look.z)>.01&&!pov.active){const angle=Math.atan2(look.x,look.z),difference=Math.atan2(Math.sin(angle-detective.rotation.y),Math.cos(angle-detective.rotation.y));const change=difference*(1-Math.exp(-10*dt));detective.rotation.y+=change;turnRate=dt>0?change/dt:0;}
  }else{locomotion.reset();}
  const walking=actualSpeed>.02;
- if(characterMotion)characterMotion.update(dt,0,{worldSpeed:actualSpeed,turnRate,reducedMotion:reducedMotion()});
+ if(characterMotion)characterMotion.update(dt,0,{look:false,worldSpeed:actualSpeed,turnRate,reducedMotion:reducedMotion()});
  hostMotion?.update(dt,0,{reducedMotion:reducedMotion(),look:state==='investigate'?detective.position:null});
  climbVis=THREE.MathUtils.damp(climbVis,climbY,climbY>climbVis?14:9,dt);if(!riggedDetective&&walking){stride+=dt*10;detective.position.y=climbVis+.08+(reducedMotion()?0:Math.abs(Math.sin(stride))*.035);movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i]+(reducedMotion()?0:Math.sin(stride)*(i%2?1:-1)*.22);});}
  else{detective.position.y=.08+climbVis;movingParts.forEach((part,i)=>{part.rotation.x=limbRest[i];});}
- env.update(t,reducedMotion(),{player:detective.position,state});ambient?.update(t,dt,reducedMotion());{const B=caseDef.layout.HALL||caseDef.layout.HOUSE;if(B&&state==='investigate'){const p=detective.position,inB=p.x>B.minX&&p.x<B.maxX&&p.z>B.minZ&&p.z<B.maxZ;if(inBuilding!==null&&inB!==inBuilding)sfx.door(inB);inBuilding=inB;}}updateContainers(dt);
+ setLookTarget(state==='investigate'?detective.position:null);env.update(t,reducedMotion(),{player:detective.position,state});ambient?.update(t,dt,reducedMotion());{const B=caseDef.layout.HALL||caseDef.layout.HOUSE;if(B&&state==='investigate'){const p=detective.position,inB=p.x>B.minX&&p.x<B.maxX&&p.z>B.minZ&&p.z<B.maxZ;if(inBuilding!==null&&inB!==inBuilding)sfx.door(inB);inBuilding=inB;}}updateContainers(dt);
  pov.update(dt);
  beacons.update(performance.now(),state==='investigate'&&!paused);walkMarker.update(performance.now());{const q=gpuBegin();renderer.render(scene,camera);gpuEnd(q);}cpu+=(performance.now()-tickStart-cpu)*.1;if(!ready){ready=true;onReady?.();}} // cpu: this script's own share of a frame (telemetry: tells a processor-bound phone from a GPU-bound one)
  detective.visible=false;renderOverview=fullRes(renderOverview);renderView=fullRes(renderView);snapshot=fullRes(snapshot);renderPhoto=fullRes(renderPhoto);tick();

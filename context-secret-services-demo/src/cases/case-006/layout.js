@@ -1,4 +1,4 @@
-// Case 006 — The Second Doom: fan night at the Orpheum, after the user's reference.
+// Case 006 — The Second Gloom: fan night at the Orpheum, after the user's reference.
 // Same scale as every case: 1 m ≈ 1.45 units; floor top y = 0.08.
 //
 //                                back (z −4.95)

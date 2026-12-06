@@ -6,8 +6,8 @@ export const CATALOG = [
   {id: 'case-003', number: 3, title: 'While You Were Out Partying', headline: 'WHILE THE TOWN PARTIED, HUSSS HUSSS HUSSS ITS DONATIONS DISAPPEARED.'},
   {id: 'case-004', number: 4, title: 'Cast as Everyone', headline: 'ROBERT PLAYS EVERYONE: A SPY. A CRIME-FIGHTING BAT. AND NOW, A THIEF?'},
   {id: 'case-005', number: 5, title: 'The Gift Nobody Sent', headline: 'SANTA JUST DELIVERED A STOLEN CHRISTMAS GIFT. THE RECIPIENT RECOGNIZED IT. IT WAS HERS.'},
-  {id: 'case-006', number: 6, title: 'The Second Doom', headline: 'A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE. FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'},
-  {id: 'case-007', number: 7, title: 'The Man Who Came Back', headline: 'JASON CAME HOME LAST NIGHT. THIS MORNING, LUCIA FOUND HIS BODY.'},
+  {id: 'case-006', number: 6, title: 'The Second Gloom', headline: 'A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE. FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'},
+  {id: 'case-007', number: 7, title: 'The Man Who Came Back', headline: 'JAXON CAME HOME LAST NIGHT. THIS MORNING, LUCINDA FOUND HIS BODY.'},
 ];
 export const DEFAULT_CASE = 'case-001';
 export const caseMeta = id => CATALOG.find(c => c.id === id) || null;

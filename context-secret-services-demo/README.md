@@ -1,29 +1,98 @@
-# Context Secret Services — The Comeback Cake
+# Context Secret Services
 
-A 3D detective playtest built with Three.js and React, packaged for Devvit Web. App: https://developers.reddit.com/apps/context-secret-svc
-Community: https://www.reddit.com/r/ContextSecretServices/
+**A daily 3D detective game you play inside a Reddit post.**
 
-## Development
+## What it is
 
-- `npm install`
-- `npm run dev`: standalone local preview.
-- `npm test`: gameplay checks.
-- `npx devvit upload`: builds client and server and uploads a private app version.
-- `npx devvit install ContextSecretServices`: updates the community installation.
-- Community overflow menu → Create Context Secret Services case: creates a playable post (moderators only).
+Every day a new case appears in the community as a newspaper front page. The headline shows a photo the whole internet has already made up its mind about. Your job is to find the context the photo leaves out.
 
-## Playtest
+You play a cat detective working for Chief Marlowe. You walk around a small 3D crime scene (a cinema, a gym hall, an escape room, a water annex at night), talk to the people there, open boxes and lockers, and collect evidence into a case file. When you think you have it, you link the clues to claims, rebuild the timeline, and close the case. The game then shows a corrected front page with what really happened.
 
-Open the interactive post in current desktop Reddit or the Reddit iOS/Android app. Choose Investigate, then Start Game. Chief Marlowe introduces the fictional case. Move with the joystick or WASD/arrows, approach props and inspect them, open crates with repeated clicks, review evidence in the folder, and connect the clues. Detective tools include hints and the case briefing. Pause offers music and navigation controls.
+Each case takes about 5 to 20 minutes. Every case is fictional: invented people, places and crimes. Some cases riff on internet trends and memes (a viral sink scene, a "who's behind the mask" fan debate, a clone theory). Any real names are changed and nothing is claimed about real people.
 
-The inline newspaper opens the `game` entry in Reddit's expanded view. That entry hosts the game in a same-origin iframe. On a portrait mobile viewport (or a narrow viewport up to 600px), it swaps the iframe dimensions and turns it 90 degrees, giving the game a real landscape viewport even when Reddit keeps its native view locked upright. Holding the phone sideways makes it readable. When the host supplies landscape dimensions, rotation is removed without reloading the session. This does not request or guarantee an OS orientation lock. Real iOS/Android verification remains necessary; a desktop viewport simulation does not establish native-app compatibility. Preview the wrapper locally at `/game.html`.
+**Who it's for:** anyone 13 or older on Reddit who likes mysteries, short daily puzzles, or arguing about viral photos. No account outside Reddit, no download, no payments.
 
-## Case and content
+**Where it works:** the Reddit app on iPhone and Android, and reddit.com on a computer. On a phone, the game turns sideways into landscape inside the post. Holding the phone sideways makes it easier to read.
 
-The CEO firing/rehiring premise is fictional, inspired by a hypothetical example rather than a real news report. The team reused an earlier farewell cake. All case dialogue and fictional reactions belong to this authored mystery.
+### What players can do
 
-Only Case 001 is implemented. Weekly manually authored content is planned; there is no automatic news retrieval, AI generation, or release scheduler. Reports are previewed/copied and explicitly posted by players in Reddit comments. The in-game gallery reads eligible moderator-approved reports from those comments. See COMMUNITY-FLOW.md for moderation rules and remaining live verification. Feedback and spoiler-marked discussion use Reddit.
+- **Play the daily case.** Move with the on-screen joystick (phone) or WASD/arrow keys (computer). Tap or click people and objects to inspect them.
+- **Use detective tools** when stuck: a magnifying lens, a riddle, and hints one at a time. Each one costs a few points.
+- **Close the case** by connecting clues and putting events in order. Wrong theories cost points, but you can always finish.
+- **Climb the leaderboards** for each case: fastest time, fewest hints, least lens use. There's also a board for the longest daily streak.
+- **Become Detective of the Day, Week, Month or Year.** Points come from solving (100), speed (up to 50), filing every clue (20) and your streak (up to 35), minus hints and wrong theories. Each day the top detective of the period that just ended is crowned and gets a matching user flair in the community.
+- **Share an investigation (optional).** After solving, a player can write a short caption (up to 180 characters). The game shows the exact comment first. It's posted **from the player's own Reddit account**, hidden behind a spoiler tag, only when they press "Post to the case thread". Other players who have solved the case can browse these captions in the in-game gallery.
+- **Join the community (optional)** with the Join button on the results card, and **discuss spoilers** in the post's comments. The game asks before leaving for the comments.
+- **Settings:** background music and sound effects on/off. The game follows the device's reduced-motion setting, and switches to lighter graphics by itself on phones that run short of memory.
 
-## Assets
+Posting, commenting and joining are always optional and never block progress.
 
-DM Sans and Manrope are bundled locally; their OFL notices are in public/licenses. Geometry is authored in Three.js with generated textures and supplied AI-created art/music. Keep source provenance and component licenses when distributing. This integration does not enable external HTTP access or an AI API.
+### Important notes for moderators
+
+- **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (7 cases so far). When every case has been posted, the daily post stops until new cases are added.
+- **Detective titles and flair** are awarded by the same daily job. The flair is plain subreddit user flair ("Detective of the Week" and so on). It's removed when the player no longer holds a title.
+- **Player captions are normal Reddit comments.** Moderate them with Reddit's usual tools. A removed, deleted, edited or spam comment drops out of the in-game gallery the next time the gallery opens. The game keeps no copy of comment text.
+
+## Data the app keeps
+
+All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is sent outside Reddit: the app has no external web access and uses no AI service.
+
+- **Per player:** Reddit user id and username, solve results per case (time, hints, clues found, grade), daily streak, Detective points per day/week/month/year.
+- **Leaderboards** show Reddit usernames.
+- **Deleted accounts:** each day the app checks stored players against Reddit. When an account no longer exists, its id, username, results, leaderboard entries, titles and flair record are all removed. Detective point tables for past days, weeks, months and years expire on their own (after 3, 16, 40 and 400 days).
+- **Diagnostics:** the game sends anonymous device and performance information (browser user-agent, screen size, graphics capabilities, frame timings, load errors) to the app's server log. This is used to fix phone bugs. It includes no username or user id and isn't stored in the database.
+- **Comments:** gallery captions are read live from the post's comments each time. Nothing is stored.
+
+## Setup and configuration
+
+### Install in a community
+
+1. Install **Context Secret Services** (app name `context-secret-svc`) in your subreddit from the Reddit app directory, or with `npx devvit install <subreddit>` as the developer.
+2. That's it: the daily job starts by itself and posts the next case at 15:00 UTC.
+
+### Moderator menu (community "…" menu, moderators only)
+
+| Menu item | What it does |
+|---|---|
+| **Publish next daily case** | Posts the next unpublished case right now and opens it. The daily schedule carries on from there. |
+| **Post current case playtest** | Posts the newest case as a "[Playtest]" post without touching the daily schedule. |
+| **Crown detectives now** | Awards Detective of the Day/Week/Month/Year for any period that has ended and updates flair (the daily job also does this). |
+
+### Permissions the app uses
+
+- **Reddit (app account):** create the daily case posts, read the post's comments for the gallery, set and remove Detective user flair, join the subreddit for a player when they press Join.
+- **Reddit (as the player), `SUBMIT_COMMENT` only:** posts a player's caption to the case thread when they press "Post to the case thread". Never automatic.
+- **External web access:** off.
+
+## How to play (full feature tour)
+
+1. Open the day's post and press **Investigate** on the newspaper.
+2. Chief Marlowe briefs you on the case. Close the briefing to start (the clock starts here and runs only while you play).
+3. Explore. Inspect objects, open containers (some need a few taps), and talk to people. New evidence goes into the **case file**.
+4. Stuck? Press **T (Tools)** for the lens, a riddle or a hint.
+5. When you have enough, open the case file and **connect the clues**: back each claim with evidence, then put the events in order. Some cases add a short puzzle (matching messages, lining up camera footage).
+6. Close the case to see the **reconstruction**, the corrected front page, your grade, your leaderboard ranks and the Detective points you earned.
+7. From the results card you can share your investigation, browse other players' captions, join the community, or open the comments.
+
+Replaying a solved case is always allowed. Only the first solve counts for the boards.
+
+## For developers
+
+- `npm install`, then `npm run dev` for a local preview (`/game.html?case=case-00N` opens a specific case).
+- `npm test` runs the gameplay checks.
+- `npx devvit upload` builds the client (`dist-devvit`) and server (`dist-server/index.cjs`) and uploads a private version. `npx devvit install ContextSecretServices` updates the test community.
+- Cases live in `src/cases/case-00N/` (story, layout, objects, environment, puzzles, epilogue). The release order is `src/cases/catalog.js`. The server is `devvit-server.js`.
+
+## Credits and assets
+
+- Built with Three.js and Devvit Web.
+- 3D characters: the developer's own models made with Meshy AI on a paid plan, plus MakeHuman (CC0) bases. See `public/models/ASSET-LICENSES.txt`.
+- Music: AI-generated for this game (Google Gemini and other supplied AI tools). Sound effects are synthesised in code. See `public/audio/ASSET-LICENSES.txt`.
+- Fonts: DM Sans and Manrope (SIL Open Font License, `public/licenses`).
+- Scenes, props, textures and case artwork are made in code for this game.
+
+Context Secret Services isn't affiliated with or endorsed by Reddit or any company, film, game or person mentioned in a case.
+
+## Support
+
+Report bugs or problems in the comments of any case post, or message the moderators of r/ContextSecretServices.

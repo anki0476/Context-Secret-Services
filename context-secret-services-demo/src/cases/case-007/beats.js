@@ -2,7 +2,7 @@
 //  slide  – drag the open chamber door aside to read the console's second line
 //  sync   – two recordings with disagreeing clocks: pick the frame in each where the same horn sounds
 //  tape   – wind a damaged tape past the crumpled section
-//  pair   – match the message Jason received with the right entry in the study handset's outbox
+//  pair   – match the message Jaxon received with the right entry in the study handset's outbox
 //  scrub  – step through the corridor camera
 import {syncSeq, tapeSeq, sequences} from './artwork.js';
 
@@ -30,7 +30,7 @@ export function sync(box) {
   const show = () => {
     imA.src = syncSeq.a.frames[a]; imA.alt = syncSeq.a.notes[a]; imB.src = syncSeq.b.frames[b]; imB.alt = syncSeq.b.notes[b];
     box.querySelectorAll('[data-r]').forEach(el => el.classList.toggle('on', +el.dataset.i === (el.dataset.r === 'a' ? a : b)));
-    if (a === 2 && b === 2) { status.textContent = 'Aligned on the horn. At the same second: Jason in his own clothes, walking to the transport, and Jason in scrubs, sitting up on the platform. Both alive.'; status.classList.add('beat-match'); }
+    if (a === 2 && b === 2) { status.textContent = 'Aligned on the horn. At the same second: Jaxon in his own clothes, walking to the transport, and Jaxon in scrubs, sitting up on the platform. Both alive.'; status.classList.add('beat-match'); }
     else { status.classList.remove('beat-match'); status.textContent = `Yard: ${syncSeq.a.notes[a]} · Chamber: ${syncSeq.b.notes[b]}`; }
   };
   box.querySelectorAll('[data-r]').forEach(el => el.onclick = () => { if (el.dataset.r === 'a') a = +el.dataset.i; else b = +el.dataset.i; show(); });
@@ -48,11 +48,11 @@ export function tape(box) {
 
 export function pair(box) {
   const options = [
-    {id: 'x1', text: '23:31 · “Running late, sorry” → Lucia', ok: false, note: 'Sent before the chamber, to Lucia. Not the message Jason received.'},
-    {id: 'x2', text: '00:07 · scheduled 07:00 → Jason (own number): “If you’re reading this at home, go back…”', ok: true, note: 'A match: composed at 00:07, after the transport left at 23:52. The Jason who came home could not have written it.'},
-    {id: 'x3', text: '00:09 · draft, never sent → 999: “locked in section”', ok: false, note: 'An unsent draft. Not the message Jason received, but it says a lot.'},
+    {id: 'x1', text: '23:31 · “Running late, sorry” → Lucinda', ok: false, note: 'Sent before the chamber, to Lucinda. Not the message Jaxon received.'},
+    {id: 'x2', text: '00:07 · scheduled 07:00 → Jaxon (own number): “If you’re reading this at home, go back…”', ok: true, note: 'A match: composed at 00:07, after the transport left at 23:52. The Jaxon who came home could not have written it.'},
+    {id: 'x3', text: '00:09 · draft, never sent → 999: “locked in section”', ok: false, note: 'An unsent draft. Not the message Jaxon received, but it says a lot.'},
   ];
-  box.innerHTML = `<div class="beat beat-compare"><div class="beat-pair"><figure><img class="beat-a" alt="Jason's phone: a message received at 07:00"><figcaption>Jason’s phone · received 07:00</figcaption></figure><figure class="beat-outbox"><figcaption>Study device 07 · outbox</figcaption>${options.map(o => `<button type="button" class="beat-step beat-wide" data-o="${o.id}">${o.text}</button>`).join('')}</figure></div><p class="beat-result" role="status">Which outbox entry is the message Jason received?</p></div>`;
+  box.innerHTML = `<div class="beat beat-compare"><div class="beat-pair"><figure><img class="beat-a" alt="Jaxon's phone: a message received at 07:00"><figcaption>Jaxon’s phone · received 07:00</figcaption></figure><figure class="beat-outbox"><figcaption>Study device 07 · outbox</figcaption>${options.map(o => `<button type="button" class="beat-step beat-wide" data-o="${o.id}">${o.text}</button>`).join('')}</figure></div><p class="beat-result" role="status">Which outbox entry is the message Jaxon received?</p></div>`;
   box.querySelector('.beat-a').src = svg(200, 300, `<rect width="200" height="300" rx="22" fill="#1f2433"/><rect x="12" y="28" width="176" height="244" rx="12" fill="#f6efe2"/>${tx(100, 52, 11, 'Messages · 07:00', '#3a3340', 'font-weight="bold"')}<rect x="22" y="70" width="156" height="110" rx="12" fill="#fff"/>${['If you’re reading this', 'at home, go back.', 'Someone is still', 'down there. — J'].map((l, i) => tx(100, 98 + i * 20, 11, l, '#3a3340')).join('')}${tx(100, 210, 10, 'from: unknown device', '#8a6a4a')}`);
   const status = box.querySelector('.beat-result');
   box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = options.find(x => x.id === b.dataset.o); box.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b)); status.textContent = o.note; status.classList.toggle('beat-match', o.ok); });

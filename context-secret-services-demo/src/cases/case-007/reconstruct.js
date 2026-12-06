@@ -1,6 +1,6 @@
 // Case 007 reconstruction, in three steps:
-//  1. Two timelines: sort every sighting of "Jason" into the shared start or one of two nights. Both columns are
-//     labelled just JASON until every sighting is placed correctly; then they become REMAINED INSIDE and
+//  1. Two timelines: sort every sighting of "Jaxon" into the shared start or one of two nights. Both columns are
+//     labelled just JAXON until every sighting is placed correctly; then they become REMAINED INSIDE and
 //     RETURNED HOME. A wrong placement gets a concrete contradiction, not "wrong".
 //  2. Prove each claim with evidence (corroborating extras allowed).
 //  3. Put the night back in order.
@@ -27,10 +27,10 @@ export function reconstruct({clues, found, reduced, onWrong}) {
     // ---- Step 1: two timelines
     function lanesStep() {
       const split = state.lanesDone;
-      const title = {shared: 'BEFORE THE CHAMBER OPENED', inside: split ? 'JASON — REMAINED INSIDE' : 'JASON (A)', home: split ? 'JASON — RETURNED HOME' : 'JASON (B)'};
+      const title = {shared: 'BEFORE THE CHAMBER OPENED', inside: split ? 'JAXON — REMAINED INSIDE' : 'JAXON (A)', home: split ? 'JAXON — RETURNED HOME' : 'JAXON (B)'};
       const card = s => `<div class="tl-card${state.lane[s.id] ? ' placed' : ''}" data-s="${s.id}"><span>${esc(s.text)}</span><div class="tl-moves">${LANES.map(l => `<button type="button" class="tl-move${state.lane[s.id] === l ? ' on' : ''}" data-s="${s.id}" data-l="${l}" aria-label="Put in ${title[l]}">${l === 'shared' ? 'Before' : l === 'inside' ? 'A' : 'B'}</button>`).join('')}</div></div>`;
       d.innerHTML = `<div class="kit-card kit-board tl-board"><button class="kit-x" aria-label="Close">×</button><span class="kit-stamp">Step 1 of 3 · two timelines</span><h2>Whose night is each sighting?</h2>
-        <p class="kit-sub">Every sighting says “Jason”. Put each one before the chamber opened, or in column A or B. A familiar face doesn’t make two sightings the same person.</p>
+        <p class="kit-sub">Every sighting says “Jaxon”. Put each one before the chamber opened, or in column A or B. A familiar face doesn’t make two sightings the same person.</p>
         <div class="tl-lanes">${LANES.map(l => `<section class="tl-lane tl-${l}${split && l !== 'shared' ? ' split' : ''}"><h3>${esc(title[l])}</h3>${R.sightings.filter(s => state.lane[s.id] === l).map(card).join('') || '<p class="tl-empty">…</p>'}</section>`).join('')}</div>
         <div class="tl-pool">${R.sightings.filter(s => !state.lane[s.id]).map(card).join('')}</div>
         <p class="kit-feedback recon-fb" role="status"></p>

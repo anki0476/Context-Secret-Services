@@ -156,7 +156,7 @@ export function buildAnnex(scene, renderer) {
   Props.cableBundle(ch, [0.75, 0.3, -0.3], [1.15, 0.02, -0.7], {n: 3}); ch.box(0.36, 0.5, 0.22, m(0x6f7a8c), -0.85, 0.25, -0.55, {r: 0.03}); ch.box(0.24, 0.06, 0.005, glow(0x7dffb0, 1.0), -0.85, 0.4, -0.439); // power unit
   const chamberGlass = live(root, new THREE.CylinderGeometry(0.66, 0.66, 1.95, 32, 1, true, 1.3, 5.0), new THREE.MeshStandardMaterial({color: 0x9fe8f0, emissive: 0x3fb8c8, emissiveIntensity: 0.6, transparent: true, opacity: 0.38, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false}), CH.x, FLOOR_Y + 1.33, CH.z);
   const chamberLight = point(0x6fe8f0, 3.0, 4.5, CH.x, FLOOR_Y + 1.4, CH.z);
-  // the chamber door, swung open from its hinge: clear glass above, frosted below. From where Lucia stood, the
+  // the chamber door, swung open from its hinge: clear glass above, frosted below. From where Lucinda stood, the
   // frosted half covers the console's second line, so her photo shows only SUBJECT RETURNED.
   const doorG = group(root, CH.x + 0.6, FLOOR_Y + 0.35, CH.z + 0.13, 0);
   live(doorG, rbox(1.5, 0.98, 0.05, 0.02), new THREE.MeshStandardMaterial({color: 0xdff2f4, roughness: 0.6, transparent: true, opacity: 0.94}), 0.75, 0.49, 0); // frosted lower half
@@ -257,8 +257,8 @@ export function buildAnnex(scene, renderer) {
     nurse: useNpcModel(actor({...LOOKS.lucia, name: 'Nurse'}, P.nurse.x, P.nurse.z, P.nurse.rotation), 'nurse'),
     ortiz: useNpcModel(actor(LOOKS.ortiz, P.ortiz.x, P.ortiz.z, P.ortiz.rotation), 'ortiz'),
   };
-  // the body: Jason in scrubs, lying on the platform, covered to the chin, eyes closed. Never animated.
-  const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; useNpcModel(p, 'jasonGown', {height: 2.35}); return outer; }; // the original Jason: same face, facility gown
+  // the body: Jaxon in scrubs, lying on the platform, covered to the chin, eyes closed. Never animated.
+  const lying = (x, z) => { const outer = group(root, x, FLOOR_Y + 0.72, z, Math.PI / 2); const p = createTownsperson({...LOOKS.jasonScrubs, eyesClosed: true}); const inner = group(outer, 0, 0, 0); inner.rotation.x = -Math.PI / 2; inner.scale.setScalar(S2); inner.add(p.object); p.object.position.y = -0.95; useNpcModel(p, 'jasonGown', {height: 2.35}); return outer; }; // the original Jaxon: same face, facility gown
   const body = group(root, 0, 0, 0);
   body.add(lying(PL.x - 0.05, PL.z));
   // posed copies for the reveal
@@ -305,7 +305,7 @@ export function buildAnnex(scene, renderer) {
     if (!requestSent && found && toastFn && ctx.state === 'investigate' && found.size >= 5) {
       requestSent = true;
       toastFn('The observation terminal chimes: “RETURNED SUBJECT LOCATED. AUTHORIZE RETRIEVAL?”');
-      setTimeout(() => toastFn('Jason: “Are they coming to arrest me?” · Marlowe: “Their paperwork doesn’t call it an arrest. Keep going, Detective.”', 'chief'), 4200);
+      setTimeout(() => toastFn('Jaxon: “Are they coming to arrest me?” · Marlowe: “Their paperwork doesn’t call it an arrest. Keep going, Detective.”', 'chief'), 4200);
     }
   }
   return {

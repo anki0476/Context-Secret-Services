@@ -1,5 +1,5 @@
-// Case 006 — The Second Doom. An original fictional investigation inspired by the fan theory about who is
-// really behind Doom's mask (the RDJ–Cillian Murphy debate). The event, the crime and every participant are
+// Case 006 — The Second Gloom. An original fictional investigation inspired by the fan theory about who is
+// really behind Gloom's mask (a parody of the casting debate, surnames changed: Robert Downing Jr. and Cillian Murray). The event, the crime and every participant are
 // invented; this is not a film leak and makes no claim about either actor, neither of whom is at this event.
 import {evidenceArtwork} from './artwork.js';
 
@@ -26,7 +26,7 @@ const clues = [
     thought: 'The visitor assembled a third outfit from pieces already inside this cinema.', art: 'cloak', material: 'rigid'},
   {id: 'messages', name: 'She said the name first', short: 'Guest messages', category: 'SCREEN · TICKET DESK LAPTOP',
     description: 'Dana’s laptop is open on the anonymous conversation. Scroll up from “Your surprise guest has arrived”.',
-    quote: 'Unknown, 18:20: “Your surprise guest has arrived at the side door. No photographs backstage.” Dana: “Is it Cillian?? 😱” Unknown: “Can’t say before the reveal.” Dana: “RDJ then?!” Unknown: “You’ll see.”',
+    quote: 'Unknown, 18:20: “Your surprise guest has arrived at the side door. No photographs backstage.” Dana: “Is it Cillian?? 😱” Unknown: “Can’t say before the reveal.” Dana: “Robert then?!” Unknown: “You’ll see.”',
     thought: 'The sender never named anyone. Dana supplied the celebrity; the mask let her keep believing it.', art: 'messages', material: 'rigid'},
   {id: 'avcase', name: 'The case in the frame', short: 'AV case slot', category: 'OBJECT · BOOTH AV CUPBOARD',
     description: 'An empty slot in the AV cupboard, sized for the silver case in the security frame. The checkout card is still in its sleeve.',
@@ -116,8 +116,8 @@ const hints = [
 ];
 
 const chiefBeats = [
-  {topic: 'Tonight', text: 'Detective, the Orpheum is hosting an unofficial fan night built around one question the internet can’t stop asking: who is really behind Doom’s mask? RDJ, or Cillian Murphy? The lobby is covered in eye comparisons. Two hired performers, Cal and Jonah, are rehearsing a masked entrance.'},
-  {topic: 'What happened', text: 'At 18:20 the organizer, Dana Holt, got an anonymous message: “Your surprise guest has arrived. No photographs backstage.” She escorted a masked figure through the staff door. Minutes later the cinema’s screening archive was gone: the collective’s original films and interview masters for tonight. Not a Marvel film. Their own work.'},
+  {topic: 'Tonight', text: 'Detective, the Orpheum is hosting an unofficial fan night built around one question the internet can’t stop asking: who is really behind Gloom’s mask? Robert Downing Jr., or Cillian Murray? The lobby is covered in eye comparisons. Two hired performers, Cal and Jonah, are rehearsing a masked entrance.'},
+  {topic: 'What happened', text: 'At 18:20 the organizer, Dana Holt, got an anonymous message: “Your surprise guest has arrived. No photographs backstage.” She escorted a masked figure through the staff door. Minutes later the cinema’s screening archive was gone: the collective’s original films and interview masters for tonight. Not a studio blockbuster. Their own work.'},
   {topic: 'The photograph', text: 'The security camera caught a masked figure leaving down the projection corridor with a silver case. Under those lights the eye slits look pale blue, and the whole internet is arguing about whose eyes they are. Almost nobody is talking about the case.'},
   {topic: 'The puzzle', text: 'Both performers have alibis. Dana swears she escorted the other one. There were supposed to be two masks. There were three people wearing them. Neither actor is here, Detective. Somebody is using the theory.'},
   {topic: 'What to establish', text: 'Three things. One: prove there really was a third masked person. Two: work out why everyone believed it was a celebrity, and what the costume was really made of. Three: identify who carried the case, and where it went.'},
@@ -129,7 +129,7 @@ const chiefBeats = [
 export default {
   id: 'case-006',
   number: 6,
-  title: 'The Second Doom',
+  title: 'The Second Gloom',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
   correctTheory: 'leon',
   requiredClues: ['rehearsal', 'foyer', 'eyes', 'costumes', 'cloak', 'messages', 'avcase', 'route', 'locker', 'loadcam'],
@@ -137,7 +137,7 @@ export default {
   artwork: evidenceArtwork,
   newspaper: {
     flash: 'Breaking · Who’s behind the mask?',
-    kicker: 'RDJ or Cillian?',
+    kicker: 'Robert or Cillian?',
     headline: 'A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE. FANS ARE STILL ARGUING WHOSE EYES THEY WERE.',
     headlineParts: ['A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE.', {interrupt: 'FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'}],
     subhead: 'Two performers were booked for a fictional fan night. A masked visitor was admitted as a surprise guest. Now the archive is missing, and nobody saw the visitor’s face.',
@@ -147,7 +147,7 @@ export default {
     heading: 'Two masks booked. Three masks seen.',
     saw: 'At the Orpheum’s fan night, a masked “surprise guest” was escorted backstage. Minutes later the <strong>screening archive</strong> was gone, and a security frame shows a masked figure leaving with <strong>a silver case</strong>.',
     believe: 'The internet is comparing the frame’s pale-blue eyes with the two actors in the casting theory. Almost nobody is asking about the case.',
-    feed: ['“Those are NOT RDJ’s eyes.”', '“Fan night got a cameo and lost its films. Iconic.”'],
+    feed: ['“Those are NOT Robert’s eyes.”', '“Fan night got a cameo and lost its films. Iconic.”'],
     task: 'Prove there was a third mask, find out why everyone assumed a celebrity, and follow the silver case.',
   },
   result: {
@@ -158,7 +158,7 @@ export default {
     summary: 'two recordings with one announcement, a cloak made from spares, and a silver case that went out with the equipment',
   },
   epilogue: {
-    headline: 'NEITHER RDJ NOR CILLIAN. THE THIRD MASK HID THE ARCHIVE THIEF.',
+    headline: 'NEITHER ROBERT NOR CILLIAN. THE THIRD MASK HID THE ARCHIVE THIEF.',
     closing: [['Marlowe', 'He didn’t need a convincing disguise. He needed an audience with a preferred answer.']],
   },
 };

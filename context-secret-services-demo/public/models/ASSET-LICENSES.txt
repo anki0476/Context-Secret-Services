@@ -81,6 +81,7 @@ npc-ortiz.glb - Meshy AI (owner's paid plan), Ortiz the night security guard (Ca
 npc-nurse.glb - Meshy AI (owner's paid plan), the Case 7 nurse; textures resized to 1024 px JPEG.
 
 npc-cal.glb - Meshy AI (owner's paid plan), Cal the performer in an original green-cloak fan costume (Case 6); textures resized to 1024 px JPEG.
+npc-hooded.glb - Meshy AI (owner's paid plan), the hooded, cloaked masked visitor (Case 6); textures resized to 1024 px JPEG.
 
 *.m.glb - phone copies of the models above (same meshes, textures downscaled to 512 px), loaded on phones
 so the game fits a mobile WebView's memory. Same sources and licences as their full-size originals.
