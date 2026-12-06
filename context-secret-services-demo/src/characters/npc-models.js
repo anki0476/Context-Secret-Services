@@ -43,6 +43,9 @@ export const NPC_MODELS = {
   jonah: {url: '/models/npc-jonah.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Jonah, in the fan costume (the owner's model)
   ortiz: {url: '/models/npc-ortiz.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7's night guard Ortiz (the owner's model)
   hooded: {url: '/models/npc-hooded.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's masked visitor: hooded, cloaked, grey mask (the owner's model)
+  manager: {url: '/models/npc-manager.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 8's Adrian Cole, Mara's manager, in a suit (the owner's model)
+  audioTwin: {url: '/models/npc-audio-twin.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 8's Eli Brandt, the audio twin, with headphones and a bag (the owner's model)
+  singer: {url: '/models/npc-singer.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 8's Mara Vale, the singer, in a maroon jacket (the owner's model)
   cal: {url: '/models/npc-cal.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's performer Cal, in the green-cloak fan costume (the owner's model)
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
 };

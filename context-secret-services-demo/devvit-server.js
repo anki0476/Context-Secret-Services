@@ -11,22 +11,35 @@ async function readBody(req) {
   let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 20_000) break; }
   try { return data ? JSON.parse(data) : {}; } catch { return {}; }
 }
-const K = {
-  post: id => `post:${id}`,                    // postId → caseId
-  released: 'schedule:released',               // hash caseId → postId
-  lastPublish: 'schedule:lastDay',             // UTC day of last daily publish
-  start: (c, u) => `start:${c}:${u}`,          // case clock JSON {banked, start, beat} (ms), see progress-core
-  solves: c => `solves:${c}`,                  // hash userId → JSON result
-  board: (c, b) => `lb:${c}:${b}`,             // sorted set username → score (lower better)
-  streakBoard: 'lb:streak',                    // sorted set username → best streak (higher better)
-  user: u => `user:${u}`,                      // hash: streak, best, lastDay, name, solved
-  dotd: (p, k) => `dotd:${p}:${k}`,            // sorted set username → detective points for that period (higher better)
-  dotdSolves: (p, k) => `dotd:n:${p}:${k}`,    // sorted set username → first solves in that period
-  crowned: p => `dotd:crowned:${p}`,           // hash periodKey → JSON {name, points}
-  reigning: 'dotd:reigning',                   // hash period → JSON {name, points, key}
-  flaired: 'dotd:flaired',                     // hash username → period whose flair we set
-  players: 'players',                          // hash userId → username, for the deleted-account sweep
+// Season 1 (the judged run): from SEASON_START every case is posted again, one a day, as Daily Case #1, #2, …,
+// with fresh leaderboards, streaks and Detective titles. Everything a season keeps lives under its own key prefix,
+// so the earlier test data is never mixed in (it is retired, see retireOldSeason). Before the season starts, only
+// the first PRESEASON_CASES cases are posted, so the new ones stay unseen until their day.
+const SEASON_START = '2026-12-09', PRESEASON_CASES = 7;
+const inSeason = (day = utcDay()) => day >= SEASON_START;
+const S = (season = inSeason()) => season ? 's1:' : '';
+const keysFor = season => {
+  const p = S(season);
+  return {
+    post: id => `post:${id}`,                      // postId → caseId (shared by every season)
+    released: p + 'schedule:released',             // hash caseId → postId
+    lastPublish: 'schedule:lastDay',               // UTC day of last daily publish (shared)
+    start: (c, u) => `${p}start:${c}:${u}`,        // case clock JSON {banked, start, beat} (ms), see progress-core
+    solves: c => `${p}solves:${c}`,                // hash userId → JSON result
+    board: (c, b) => `${p}lb:${c}:${b}`,           // sorted set username → score (lower better)
+    streakBoard: p + 'lb:streak',                  // sorted set username → best streak (higher better)
+    user: u => `${p}user:${u}`,                    // hash: streak, best, lastDay, name, solved
+    dotd: (pe, k) => `${p}dotd:${pe}:${k}`,        // sorted set username → detective points for that period (higher better)
+    dotdSolves: (pe, k) => `${p}dotd:n:${pe}:${k}`,// sorted set username → first solves in that period
+    crowned: pe => `${p}dotd:crowned:${pe}`,       // hash periodKey → JSON {name, points}
+    reigning: p + 'dotd:reigning',                 // hash period → JSON {name, points, key}
+    flaired: p + 'dotd:flaired',                   // hash username → period whose flair we set
+    players: p + 'players',                        // hash userId → username, for the deleted-account sweep
+    meta: n => p + n,                              // other per-season flags (backfill, sweep cursor)
+  };
 };
+// The key map for "now": read fresh on every use, so a request just after midnight UTC on the first day uses the season's keys.
+const K = new Proxy({}, {get: (_, k) => keysFor(inSeason())[k]});
 async function currentCase() {
   const fromData = context.postData?.caseId;
   if (typeof fromData === 'string' && caseMeta(fromData)) return fromData;
@@ -45,7 +58,7 @@ async function rankOf(caseId, board, name) {
 // ---------------------------------------------------------------- daily publishing
 async function publishNext() {
   const released = await redis.hGetAll(K.released) || {};
-  const next = CATALOG.find(c => !released[c.id]);
+  const next = CATALOG.filter(c => inSeason() || c.number <= PRESEASON_CASES).find(c => !released[c.id]);
   if (!next) return {done: true};
   const day = Object.keys(released).length + 1;
   const post = await reddit.submitCustomPost({
@@ -118,7 +131,7 @@ const SWEEP_BATCH = 40;
 const PERIOD_TTL = {day: 3, week: 16, month: 40, year: 400};          // days a period's running table is kept
 async function rememberPlayer(userId, name) { await redis.hSet(K.players, {[userId]: name}); }
 async function backfillPlayers() {
-  if (await redis.get('players:backfilled:v1')) return;
+  if (await redis.get(K.meta('players:backfilled:v1'))) return;
   for (const c of CATALOG) {
     const solves = await redis.hGetAll(K.solves(c.id)) || {};
     for (const userId of Object.keys(solves)) {
@@ -127,7 +140,7 @@ async function backfillPlayers() {
       if (name) await rememberPlayer(userId, name);
     }
   }
-  await redis.set('players:backfilled:v1', '1');
+  await redis.set(K.meta('players:backfilled:v1'), '1');
 }
 async function forgetPlayer(userId, name, today = utcDay()) {
   for (const c of CATALOG) {
@@ -152,9 +165,9 @@ async function sweepDeletedAccounts() {
   await backfillPlayers();
   const players = Object.entries(await redis.hGetAll(K.players) || {});
   if (!players.length) return 0;
-  const from = Number(await redis.get('players:cursor')) || 0, batch = [];
+  const from = Number(await redis.get(K.meta('players:cursor'))) || 0, batch = [];
   for (let i = 0; i < Math.min(SWEEP_BATCH, players.length); i++) batch.push(players[(from + i) % players.length]);
-  await redis.set('players:cursor', String((from + batch.length) % players.length));
+  await redis.set(K.meta('players:cursor'), String((from + batch.length) % players.length));
   let removed = 0;
   for (const [userId, name] of batch) {
     try {
@@ -165,6 +178,28 @@ async function sweepDeletedAccounts() {
     } catch (e) { console.error('account check failed', userId, e?.message); }
   }
   return removed;
+}
+
+// ---------------------------------------------------------------- retiring the test season
+// Once, on the season's first scheduled run: the test season's Detective flair comes off, and its stored player
+// data (results, boards, streaks, titles) is set to expire in 30 days rather than kept forever.
+async function retireOldSeason() {
+  if (!inSeason() || await redis.get('s1:retired')) return;
+  const O = keysFor(false), ttl = 30 * 86400;
+  let subredditName = context.subredditName;
+  if (!subredditName) { try { subredditName = (await reddit.getCurrentSubreddit()).name; } catch {} }
+  const flaired = await redis.hGetAll(O.flaired) || {};
+  if (subredditName) for (const username of Object.keys(flaired)) { try { await reddit.removeUserFlair(subredditName, username); } catch {} }
+  const players = await redis.hGetAll(O.players) || {};
+  const keys = [O.streakBoard, O.reigning, O.flaired, O.players, O.released, ...DETECTIVE_PERIODS.map(p => O.crowned(p))];
+  for (const c of CATALOG) {
+    keys.push(O.solves(c.id), ...['time', 'hints', 'lens'].map(b => O.board(c.id, b)));
+    const solves = await redis.hGetAll(O.solves(c.id)) || {};
+    for (const u of new Set([...Object.keys(solves), ...Object.keys(players)])) keys.push(O.start(c.id, u));
+  }
+  for (const u of Object.keys(players)) keys.push(O.user(u));
+  for (const k of keys) { try { await redis.expire(k, ttl); } catch {} }
+  await redis.set('s1:retired', utcDay());
 }
 
 // ---------------------------------------------------------------- routes
@@ -300,6 +335,7 @@ async function route(req, res, url) {
   // Scheduler: one new case per UTC day.
   if (method === 'POST' && path === '/internal/scheduler/daily-case') {
     let crowned = []; try { crowned = await crownWinners(); } catch (e) { console.error('crowning failed', e); }
+    try { await retireOldSeason(); } catch (e) { console.error('retiring the test season failed', e); }
     try { const n = await sweepDeletedAccounts(); if (n) console.log('removed deleted accounts', n); } catch (e) { console.error('account sweep failed', e); }
     if ((await redis.get(K.lastPublish)) === utcDay()) return json(res, 200, {skipped: 'already published today', crowned});
     const r = await publishNext();

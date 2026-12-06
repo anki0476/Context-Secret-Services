@@ -1,0 +1,6 @@
+/* Case 008: three relationship columns (shares Case 007's lane board), the release/flag choice */
+.tl-lane h3 small{display:block;margin-top:2px;font:600 10.5px/1.2 var(--k-round);letter-spacing:0;color:var(--k-ink-2);text-transform:none}
+.tl-lane.split.tl-taste h3{color:#8a3f78}
+.tl-lane.split.tl-access h3{color:#2f6b6a}
+.tl-lane.split.tl-responsibility h3{color:#c8243e}
+.beat-release,.beat-flag{flex:1;margin:4px}

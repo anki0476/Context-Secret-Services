@@ -8,6 +8,7 @@ export const CATALOG = [
   {id: 'case-005', number: 5, title: 'The Gift Nobody Sent', headline: 'SANTA JUST DELIVERED A STOLEN CHRISTMAS GIFT. THE RECIPIENT RECOGNIZED IT. IT WAS HERS.'},
   {id: 'case-006', number: 6, title: 'The Second Gloom', headline: 'A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE. FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'},
   {id: 'case-007', number: 7, title: 'The Man Who Came Back', headline: 'JAXON CAME HOME LAST NIGHT. THIS MORNING, LUCINDA FOUND HIS BODY.'},
+  {id: 'case-008', number: 8, title: 'My Audio Twin Has My Alibi', headline: 'HER MUSIC APP FOUND HER AUDIO TWIN. SOMEONE ELSE FOUND HER AT THE CRIME SCENE.'},
 ];
 export const DEFAULT_CASE = 'case-001';
 export const caseMeta = id => CATALOG.find(c => c.id === id) || null;

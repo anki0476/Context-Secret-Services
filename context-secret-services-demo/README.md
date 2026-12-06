@@ -6,9 +6,9 @@
 
 Every day a new case appears in the community as a newspaper front page. The headline shows a photo the whole internet has already made up its mind about. Your job is to find the context the photo leaves out.
 
-You play a cat detective working for Chief Marlowe. You walk around a small 3D crime scene (a cinema, a gym hall, an escape room, a water annex at night), talk to the people there, open boxes and lockers, and collect evidence into a case file. When you think you have it, you link the clues to claims, rebuild the timeline, and close the case. The game then shows a corrected front page with what really happened.
+You play a cat detective working for Chief Marlowe. You walk around a small 3D crime scene (a cinema, a gym hall, an escape room, a water annex at night, a record shop in the rain), talk to the people there, open boxes and lockers, and collect evidence into a case file. When you think you have it, you link the clues to claims, rebuild the timeline, and close the case. The game then shows a corrected front page with what really happened.
 
-Each case takes about 5 to 20 minutes. Every case is fictional: invented people, places and crimes. Some cases riff on internet trends and memes (a viral sink scene, a "who's behind the mask" fan debate, a clone theory). Any real names are changed and nothing is claimed about real people.
+Each case takes about 5 to 20 minutes. Every case is fictional: invented people, places and crimes. Some cases riff on internet trends and memes (a viral sink scene, a "who's behind the mask" fan debate, a clone theory, music-app "audio twins"). Any real names are changed and nothing is claimed about real people.
 
 **Who it's for:** anyone 13 or older on Reddit who likes mysteries, short daily puzzles, or arguing about viral photos. No account outside Reddit, no download, no payments.
 
@@ -29,7 +29,8 @@ Posting, commenting and joining are always optional and never block progress.
 
 ### Important notes for moderators
 
-- **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (7 cases so far). When every case has been posted, the daily post stops until new cases are added.
+- **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (8 cases so far). When every case has been posted, the daily post stops until new cases are added.
+- **Season 1 starts on 9 December 2026.** From that day every case is posted again from the start, one a day, as "Daily Case #1", "#2" and so on, with fresh leaderboards, streaks and Detective titles. Season 1 flair replaces the earlier titles. The earlier boards are kept for 30 days, then deleted.
 - **Detective titles and flair** are awarded by the same daily job. The flair is plain subreddit user flair ("Detective of the Week" and so on). It's removed when the player no longer holds a title.
 - **Player captions are normal Reddit comments.** Moderate them with Reddit's usual tools. A removed, deleted, edited or spam comment drops out of the in-game gallery the next time the gallery opens. The game keeps no copy of comment text.
 

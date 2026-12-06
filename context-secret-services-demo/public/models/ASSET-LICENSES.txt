@@ -82,6 +82,9 @@ npc-nurse.glb - Meshy AI (owner's paid plan), the Case 7 nurse; textures resized
 
 npc-cal.glb - Meshy AI (owner's paid plan), Cal the performer in an original green-cloak fan costume (Case 6); textures resized to 1024 px JPEG.
 npc-hooded.glb - Meshy AI (owner's paid plan), the hooded, cloaked masked visitor (Case 6); textures resized to 1024 px JPEG.
+npc-manager.glb - Meshy AI (owner's paid plan), Adrian Cole, the manager in a suit (Case 8); textures resized to 1024 px JPEG.
+npc-audio-twin.glb - Meshy AI (owner's paid plan), Eli Brandt, the sound technician with headphones and a bag (Case 8); textures resized to 1024 px JPEG.
+npc-singer.glb - Meshy AI (owner's paid plan), Mara Vale, the singer in a maroon jacket (Case 8); textures resized to 1024 px JPEG.
 
 *.m.glb - phone copies of the models above (same meshes, textures downscaled to 512 px), loaded on phones
 so the game fits a mobile WebView's memory. Same sources and licences as their full-size originals.
