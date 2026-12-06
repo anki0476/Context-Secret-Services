@@ -250,8 +250,8 @@ export function buildSantaHall(scene, renderer) {
   };
   const guestLooks = [{...LOOKS.mara, scarf: C.cranberry}, {...LOOKS.leon, scarf: C.evergreen}, {...LOOKS.nadia, scarf: C.cranberry}, {...LOOKS.eli, brace: false, jersey: false, sleeves: 'long', scarf: C.gold}];
   const guests = P.guests.map(([x, z, ry], i) => actor({...guestLooks[i % guestLooks.length], name: 'Guest'}, x, z, ry));
-  guests.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, winterModel(i)); }); // most of the crowd are sculpted models, mixed
-  const street = [[4.6, 3.3, -0.6, LOOKS.mara]].map(([x, z, ry, look]) => actor({...look, scarf: C.cranberry, name: 'Passer-by'}, x, z, ry));
+  guests.forEach((a, i) => useNpcModel(a, winterModel(i + 1))); // every guest is a sculpted model
+  const street = [[4.6, 3.3, -0.6, LOOKS.mara]].map(([x, z, ry, look]) => useNpcModel(actor({...look, scarf: C.cranberry, name: 'Passer-by'}, x, z, ry), winterModel(3)));
   street.forEach((a, i) => useNpcModel(a, winterModel(i + 1))); // the people outside in the snow, bundled up
   // posed copies for the photo and the reenactment
   const holdBox = (a) => { const r = a.object.userData.rig; for (const s of ['L', 'R']) { r.arms[s].shoulder.rotation.set(-0.85, 0, s === 'L' ? -0.25 : 0.25); r.arms[s].elbow.rotation.set(-0.9, 0, 0); } const bx = group(r.chest, 0, 0.02, 0.48); bx.scale.setScalar(1.7); bx.rotation.x = 0.5; watchBox(bx); return a; };

@@ -416,3 +416,5 @@ body.game-active #music-toggle{display:none}
   .kit-toolcard-ico{width:34px;height:34px;font-size:17px}
   .kit-toolcard-text b{font-size:14px}.kit-toolcard-text small{font-size:11.5px}
 }
+
+.kit-leave-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}

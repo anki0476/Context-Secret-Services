@@ -325,7 +325,7 @@ export function buildFanNight(scene, renderer) {
     jonah: useNpcModel(holdMask(actor(LOOKS.performerB, P.jonah.x, P.jonah.z, P.jonah.rotation, P.jonah.y)), 'jonah', maskModel), // the owner's sculpted performer
   };
   const fans = P.fans.map(([x, z, ry], i) => actor({...[LOOKS.nadia, LOOKS.leon, LOOKS.mara, LOOKS.eli][i], brace: false, jersey: false, sweatband: false, name: 'Fan'}, x, z, ry));
-  fans.forEach((a, i) => { if (i % 4 !== 0) useNpcModel(a, crowdModel(i)); }); // most of the crowd are sculpted models, mixed
+  fans.forEach((a, i) => useNpcModel(a, crowdModel(i + 1))); // every fan is a sculpted model
   // posed copies for the photo and the reenactment
   const carry = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(0.1, 0, -0.2); r.arms.R.elbow.rotation.set(-0.2, 0, 0); const cs = group(r.arms.R.hand, 0, -0.18, 0.02); live(cs, rbox(0.42, 0.3, 0.14, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0, 0, 0); live(cs, rbox(0.1, 0.1, 0.02, 0.01), m(0xe8805f), -0.12, 0.06, 0.075); return a; };
   const reach = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.2, -0.2, -0.1); r.arms.R.elbow.rotation.set(-0.3, 0, 0); return a; };

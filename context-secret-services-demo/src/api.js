@@ -43,7 +43,7 @@ async function local(method, path, body) {
     const id = caseMeta(localCaseId()) ? localCaseId() : DEFAULT_CASE, prior = store.get('solve:' + id, null), meta = caseMeta(id);
     return {caseId: id, number: meta.number, title: meta.title, day: Number(url.searchParams.get('day')) || null, signedIn: true, local: true, solved: Boolean(prior), result: prior, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}};
   }
-  if (path.startsWith('/api/start')) { const k = 'start:' + body.caseId; if (!store.get(k, null) && !store.get('solve:' + body.caseId, null)) store.set(k, Date.now()); return {ok: true}; }
+  if (path.startsWith('/api/start')) { const k = 'start:' + body.caseId; if (!store.get('solve:' + body.caseId, null)) store.set(k, Date.now()); /* restarts each sitting, like the server */ return {ok: true}; }
   if (path.startsWith('/api/solve')) {
     const prior = store.get('solve:' + body.caseId, null);
     if (prior) return {ranked: false, reason: 'replay', result: prior, ranks: {}, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}};

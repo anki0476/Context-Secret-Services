@@ -110,7 +110,9 @@ async function route(req, res, url) {
 
   if (method === 'POST' && path === '/api/start') {
     const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), userId = context.userId;
-    if (userId && !(await redis.hGet(K.solves(caseId), userId)) && !(await redis.get(K.start(caseId, userId))))
+    // The clock restarts each sitting (when the briefing closes), so a case opened yesterday and solved today is
+    // timed by today's play, not the whole gap. The server keeps the time, so it can't be faked.
+    if (userId && !(await redis.hGet(K.solves(caseId), userId)))
       await redis.set(K.start(caseId, userId), String(Date.now()));
     return json(res, 200, {ok: true});
   }
