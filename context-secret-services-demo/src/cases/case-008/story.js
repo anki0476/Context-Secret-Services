@@ -174,6 +174,7 @@ export default {
   number: 8,
   title: 'My Audio Twin Has My Alibi',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","The theories","What to establish","Where to look"],
   correctTheory: 'adrian',
   requiredClues: ['account', 'invite', 'workorder', 'sleeve', 'sync', 'parcel', 'booking', 'servicecam', 'recap'],
   missingMessage: 'Not yet. Find out what was playing her music, why Theo was here, where he was when the music stopped, and where the masters went.',

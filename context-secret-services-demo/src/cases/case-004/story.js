@@ -122,6 +122,7 @@ export default {
   number: 4,
   title: 'Cast as Everyone',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","Why it doesn’t add up","What to find out","Where to look"],
   correctTheory: 'celia',
   requiredClues: ['frame', 'stands', 'clasp', 'continuity', 'check', 'dispatch', 'rehearsal', 'case'],
   missingMessage: 'Not yet. Establish what the photographs really show, where the original was after the shoot, and who moved it.',

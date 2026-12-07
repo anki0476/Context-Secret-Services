@@ -96,13 +96,14 @@ const resultCard = createResultCard({
   onSuggest: showSuggestForm,
   onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) { if (host()?.community) host().community(); else parent.postMessage({type: 'css:open-community'}, location.origin); } else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
 });
-const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats});
+const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats, opening: story.chiefOpening});
 // The full-screen game opens straight into the slideshow, which doubles as the loading screen (see enter()).
 let panelOpened; const panelOpen = new Promise(r => { panelOpened = r; });
 let assetsLoaded; const assetsLoadedP = new Promise(r => { assetsLoaded = r; });
 const cinematic = createCaseCinematic({app: $('app'), reducedMotion: reduced, onStage: () => { stageReached('cinematic'); markBoot('cinematic'); panelOpened(); }});
 const titleScreen = createTitleScreen({app: $('app'), reducedMotion: reduced, onLeaderboards: () => leaderboardCard.open()});
-document.querySelector('.title-case').innerHTML = `Case ${pad3(story.number)} <span aria-hidden="true">◆</span> ${story.title}`;
+const refreshTitleInfo = () => titleScreen.setInfo({number: story.number, title: story.title, kicker: story.newspaper?.kicker, day: info.day, streak: info.streak, solved: info.solved, solvers: info.solvers, credit: 'A daily mystery by u/Ankiiiiiiiii'});
+refreshTitleInfo();
 
 function closeAll() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); hud.tools.close(); }
 
@@ -119,6 +120,7 @@ async function inspectClue(id, fromWorld = true) {
   updateEvidence(); hud.folder.receive();
   toast(`${clue.short} filed in your case file`);
   const react = story.reactions?.(id, found); if (react) setTimeout(() => toast(`Marlowe: ${react}`, 'chief'), 1700);
+  if (found.size === 1) hints.say('tools', touch ? 'Stuck later? Tools has the lens, a riddle and hints, one at a time.' : 'Stuck later? Press T for Tools: the lens, a riddle and hints, one at a time.', react ? 9000 : 3600);
   if (canReconstruct(found) && !updateEvidence.announced) { updateEvidence.announced = true; setTimeout(() => toast('You have enough to explain the photograph. Connect the clues when you’re ready.'), 1200); }
 }
 function updateEvidence() {
@@ -142,6 +144,9 @@ async function solved() {
   try { server = await submitSolve(info.caseId, local); } catch { server = {ranked: false, reason: 'offline'}; }
   const r = server.result && server.reason !== 'replay' ? server.result : {...local, timeMs: Math.max(1000, local.timeMs)};
   const g = gradeFor(r);
+  if (server.streak) info.streak = server.streak;
+  if (!info.solved && server.ranked) info.solvers = (info.solvers || 0) + 1;
+  info.solved = true; refreshTitleInfo();
   resultCard.show({
     photo: world.snapshot('photo', 930, 600), full: world.snapshot('overview', 960, 620), grade: g,
     streak: server.streak || info.streak, ranks: server.ranks, ranked: server.ranked, reason: server.reason, detective: server.detective,
@@ -209,8 +214,16 @@ async function enter(event) {
     stageReached('play', world.stats());
     await titleScreen.ready();
     chiefGuide.show(); stats.start = performance.now();
-    document.getElementById('chief-guide')?.addEventListener('close', () => { stats.start = performance.now(); startCase(info.caseId).catch(() => {}); if (!info.solved) caseClock(info.caseId); if (info.solved) setTimeout(() => toast('You cracked this case before. Replays are just for fun and don’t change the boards.'), 600); }, {once: true});
+    document.getElementById('chief-guide')?.addEventListener('close', () => { stats.start = performance.now(); startCase(info.caseId).catch(() => {}); if (!info.solved) caseClock(info.caseId); if (info.solved) setTimeout(() => toast('You cracked this case before. Replays are just for fun and don’t change the boards.'), 600); else startHints(); }, {once: true});
   } catch (error) { console.error(error); document.querySelector('.launch-loading')?.remove(); world?.wake(); toast('The opening sequence was interrupted. You can keep investigating.'); }
+}
+// Contextual hints replace the old "how to move / tools" briefing pages: each one appears once, when it's useful.
+const touch = matchMedia('(pointer: coarse)').matches;
+const hints = {shown: new Set(), say(id, text, delay = 0) { if (this.shown.has(id)) return; this.shown.add(id); setTimeout(() => { if (!document.querySelector('dialog[open]') && !cinematic.active) toast(text); else this.shown.delete(id); }, delay); }};
+function startHints() {
+  hints.say('move', touch ? 'Drag the joystick or tap the floor to walk. Tap Inspect when something is close.' : 'Walk with WASD, the arrow keys or a click. Press E to inspect what’s close.', 900);
+  // Nothing filed after a while: point at the eye and photo buttons.
+  setTimeout(() => { if (!found.size) hints.say('views', touch ? 'Tip: the eye button is the cat’s-eye view; the picture button steps back into the photo everyone saw.' : 'Tip: V for the cat’s-eye view; the picture button steps back into the photo everyone saw.'); }, 40000);
 }
 // Heartbeats for the case clock (server-side, see progress-core): every 15 s while the case is on screen, and once
 // as the game goes to the background, so only time actually spent in the case is counted. Stops at the solve.
@@ -246,7 +259,7 @@ const panels = createGamePanels({reducedMotion: reduced, onControls: () => showC
   closeAll(); if (photoMode) setPhotoMode(false); world.resume(); titleScreen.show(); await titleScreen.ready(); chiefGuide.show();
 }});
 document.querySelector('.pause-kicker').innerHTML = `Case ${pad3(story.number)} <span aria-hidden="true">◆</span> ${story.title}`;
-hud.help.onclick = () => chiefGuide.show();
+hud.help.onclick = () => chiefGuide.show({full: true});
 hud.pause.onclick = () => panels.showPause();
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !opened || cinematic.active || titleScreen.active || document.querySelector('dialog[open]') || hud.tools.isOpen) return;

@@ -27,9 +27,15 @@
 #title-screen .title-menu button:hover::before,#title-screen .title-menu button:focus-visible::before{transform:translateY(-50%) rotate(45deg) scale(1)}
 #title-screen .title-menu button:disabled{cursor:default}
 
-.title-case,.title-motto{position:absolute;bottom:clamp(12px,3vh,24px);margin:0;font:500 11px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#ffffffa6;text-shadow:0 1px 2px #0008}
-.title-case{left:clamp(14px,3vw,32px)}.title-case span{color:#ff4b3e;margin:0 .6em;font-size:8px;vertical-align:1px}
-.title-motto{right:clamp(14px,3vw,32px);text-transform:none;letter-spacing:.04em;font-style:italic;font-weight:400;font-size:12px}
+.title-case,.title-motto{position:absolute;bottom:clamp(12px,3vh,24px);margin:0;max-width:44vw;color:#ffffffb3;text-shadow:0 1px 2px #0009}
+.title-case p,.title-motto p{margin:0}
+.title-case{left:clamp(14px,3vw,32px)}
+.tc-date{font:500 11px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#ffffff99}.tc-date span{color:#ff4b3e;margin:0 .5em;font-size:8px;vertical-align:1px}
+.tc-title{margin-top:6px!important;font:600 clamp(15px,1.6vw,20px)/1.15 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.tc-kicker{margin-top:4px!important;font:italic 400 12px/1.3 var(--ui);letter-spacing:.03em}
+.title-motto{right:clamp(14px,3vw,32px);text-align:right}
+.tm-stats{font:500 12px/1.3 var(--ui);letter-spacing:.06em;color:#fff}
+.tm-credit{margin-top:5px!important;font:400 11px/1 var(--ui);letter-spacing:.08em;color:#ffffff80}
 
 /* Entrance: logo settles, menu items rise in sequence. */
 #title-screen:not([hidden]) .title-logo-slot{animation:title-fade .9s ease both}
@@ -61,7 +67,9 @@
   .title-content{padding:10px 20px 40px}.title-logo-slot{width:clamp(200px,30vw,300px)}
   #title-screen .title-menu button{font-size:13px;padding:4px 24px}.title-menu{gap:4px}
 }
-@media (orientation:portrait){.title-logo-slot{width:min(82vw,420px)}.title-motto{display:none}.title-case{left:50%;transform:translateX(-50%);white-space:nowrap}}
+@media (orientation:portrait){.title-logo-slot{width:min(82vw,420px)}
+  .title-case,.title-motto{left:50%;right:auto;transform:translateX(-50%);max-width:92vw;width:max-content;text-align:center}
+  .title-case{bottom:calc(clamp(12px,3vh,24px) + 38px)}}
 @media (prefers-reduced-motion:reduce){#title-screen{transition:none}#title-screen .title-logo-slot,#title-screen .title-menu button{animation:none!important}}
 /* Opt the text menu out of the global "pop" button depth on every state. */
 #title-screen .title-menu button,#title-screen .title-menu button:hover,#title-screen .title-menu button:active,#title-screen .title-menu button:focus-visible{box-shadow:none!important;transform:none!important;background:none!important;filter:none!important}

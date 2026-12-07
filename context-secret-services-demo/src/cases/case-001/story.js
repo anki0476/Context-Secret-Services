@@ -45,6 +45,7 @@ export default {
   number: 1,
   title: 'The Comeback Cake',
   clues, theories, riddle, chiefBeats,
+  chiefOpening: ["What happened","Why it doesn’t add up","What to find out","Where to look"],
   correctTheory: 'reuse',
   requiredClues: ['receipt', 'phone', 'plaque'],
   missingMessage: 'Find the receipt, the message, and the missing welcome first.',

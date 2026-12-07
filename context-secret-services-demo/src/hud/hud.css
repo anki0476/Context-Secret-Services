@@ -418,3 +418,13 @@ body.game-active #music-toggle{display:none}
 }
 
 .kit-leave-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+
+/* Result card: one clear next step (streak + Join) up top, Share as the only big action, the rest as quiet links. */
+.kit-result-card .kit-next{margin:14px 0 4px}
+.kit-result-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px;font:500 13px/1.3 var(--k-round);color:var(--k-ink-2)}
+.kit-link{padding:4px 2px;min-height:0;background:none!important;border:0!important;box-shadow:none!important;translate:none!important;transform:none!important;
+  color:var(--k-ink-2);font:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+.kit-link:hover{color:var(--k-ink)}
+.kit-timeline-wrap{margin:6px 0 12px}
+.kit-timeline-wrap>summary{cursor:pointer;font:600 13.5px/1.3 var(--k-round);color:var(--k-ink);padding:6px 0}
+.kit-timeline-wrap[open]>summary{margin-bottom:4px}

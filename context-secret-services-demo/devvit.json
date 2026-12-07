@@ -55,8 +55,8 @@
       {
         "forUserType": "moderator",
         "location": "subreddit",
-        "label": "Post current case playtest",
-        "description": "Post the newest case for playtesting without changing the daily schedule",
+        "label": "Post newest case (demo)",
+        "description": "Post the newest case as a standalone demo post without changing the daily schedule",
         "endpoint": "/internal/create-case"
       },
       {

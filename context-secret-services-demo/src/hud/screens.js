@@ -169,14 +169,15 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
   d.innerHTML = `<div class="kit-card kit-result-card">${closeBtn('Back to the scene')}
     <div class="kit-result-head"><span class="kit-closed-stamp">Case closed</span><div><span class="kit-kicker">${esc(label)}</span><h2>${esc(R.title)} <em>${esc(R.twist)}</em></h2></div><div class="kit-grade" aria-label=""><span class="kit-grade-letter"></span><small>Detective rating</small></div></div>
     <div class="kit-compare"><figure><img class="kit-saw" alt="The cropped photograph everyone saw"><figcaption>What everyone saw</figcaption></figure><span class="kit-compare-arrow">${icons.arrowRight}</span><figure><img class="kit-real" alt="The whole rooftop reception"><figcaption>What was really there</figcaption></figure></div>
-    <ol class="kit-timeline">${R.timeline.map(([w, t]) => `<li><b>${esc(w)}</b><span>${esc(t)}</span></li>`).join('')}</ol>
     <div class="kit-stats"></div><div class="kit-ranked"></div>
+    <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span>A new case lands tomorrow at 15:00 UTC. Join <b>r/ContextSecretServices</b> so it’s waiting in your feed.</span></p><button class="kit-pop small kit-join">Join</button></div>
     <div class="kit-caption"><label for="caption">Give the photograph a better caption</label><textarea id="caption" rows="2" maxlength="180">${esc(R.captions[0][1])}</textarea>
       <div class="kit-caption-ideas">${R.captions.map(([n, c]) => `<button data-caption="${esc(c)}">${esc(n)}</button>`).join('')}</div></div>
-    <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button><button class="kit-ghost kit-gallery">Other investigations</button><button class="kit-ghost kit-suggest">Suggest a case</button></div>
+    <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button></div>
     ${R.discuss ? `<p class="kit-discuss-prompt">${esc(R.discuss)}</p>` : ''}
-    <div class="kit-result-lb"><h4>Leaderboards · today’s case</h4><div class="kit-lb-host"></div></div>
-    <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span>A new case lands every day. Join <b>r/ContextSecretServices</b> so you don’t miss tomorrow’s.</span></p><button class="kit-pop small kit-join">Join</button></div></div>`;
+    <p class="kit-result-links"><button class="kit-link kit-gallery">See other players’ investigations</button><span aria-hidden="true">·</span><button class="kit-link kit-suggest">Suggest a case</button></p>
+    <details class="kit-timeline-wrap"><summary>What really happened, minute by minute</summary><ol class="kit-timeline">${R.timeline.map(([w, t]) => `<li><b>${esc(w)}</b><span>${esc(t)}</span></li>`).join('')}</ol></details>
+    <div class="kit-result-lb"><h4>Leaderboards · today’s case</h4><div class="kit-lb-host"></div></div></div>`;
   const q = s => d.querySelector(s);
   q('.kit-x').onclick = () => { d.close(); onScene?.(); };
   d.addEventListener('cancel', e => { e.preventDefault(); d.close(); onScene?.(); });

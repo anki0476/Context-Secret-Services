@@ -217,6 +217,7 @@ async function route(req, res, url) {
       out.streak = {current: liveStreak(user, utcDay()), best: Number(user?.best || 0)};
       if (prior) { out.solved = true; out.result = JSON.parse(prior); }
     }
+    try { out.solvers = Number(await redis.hLen(K.solves(caseId))) || 0; } catch { out.solvers = 0; }
     return json(res, 200, out);
   }
 
@@ -382,12 +383,12 @@ async function route(req, res, url) {
     if (r.done) return json(res, 200, {showToast: 'Every case in the catalog has been published.'});
     return json(res, 200, {navigateTo: r.post.url});
   }
-  // Moderator menu: post a playtest of Case 001 without touching the schedule.
+  // Moderator menu: post the newest case as a standalone demo, outside the daily schedule.
   if (method === 'POST' && path === '/internal/create-case') {
     // The newest case in the catalog (the one being tested), outside the daily schedule.
     const meta = CATALOG[CATALOG.length - 1] || caseMeta(DEFAULT_CASE);
-    const post = await reddit.submitCustomPost({title: `Context Secret Services — Case ${pad3(meta.number)}: ${meta.title} [Playtest]`, entry: 'default', postData: {caseId: meta.id, day: 0},
-      textFallback: {text: 'A fictional 3D detective case. Open this post in the current Reddit app or on reddit.com to play. Share bugs and feedback in the comments; please mark spoilers.'}});
+    const post = await reddit.submitCustomPost({title: `Context Secret Services — Case ${pad3(meta.number)}: ${meta.title}`, entry: 'default', postData: {caseId: meta.id, day: 0},
+      textFallback: {text: 'A fictional 3D detective case. Open this post in the current Reddit app or on reddit.com to play. Discuss in the comments; please mark spoilers.'}});
     await redis.set(K.post(post.id), meta.id);
     return json(res, 200, {navigateTo: post.url});
   }

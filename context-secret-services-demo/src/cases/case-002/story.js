@@ -61,6 +61,7 @@ export default {
   number: 2,
   title: 'Round Seven',
   clues, theories, riddle, chiefBeats,
+  chiefOpening: ["What happened","Why I’m not laughing","What to find out","Where to look"],
   correctTheory: 'murder',
   requiredClues: ['chat', 'discharge', 'dye'],
   missingMessage: 'Not yet. Find out who really sent “Round 7”, whether her injury is real, and what that red puddle was.',

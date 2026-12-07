@@ -129,6 +129,7 @@ export default {
   number: 3,
   title: 'While You Were Out Partying',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","The other side","What to find out","Where to look"],
   correctTheory: 'mara',
   requiredClues: ['speaker', 'stream', 'kit', 'treatment', 'case', 'pickup', 'video'],
   missingMessage: 'Not yet. Test the sound and the stream, identify the photographed case and why he needed it, find the collection, and find out who moved it and where it was going.',

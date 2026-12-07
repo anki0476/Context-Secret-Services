@@ -131,6 +131,7 @@ export default {
   number: 6,
   title: 'The Second Gloom',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","The puzzle","What to establish","Where to look"],
   correctTheory: 'leon',
   requiredClues: ['rehearsal', 'foyer', 'eyes', 'costumes', 'cloak', 'messages', 'avcase', 'route', 'locker', 'loadcam'],
   missingMessage: 'Not yet. Prove there was a third mask, show why it was taken for a celebrity, and follow the silver case to the person who carried it.',

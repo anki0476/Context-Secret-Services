@@ -1,16 +1,15 @@
 import {showSupport} from './support.js';
-import {showInvestigations, showSuggestForm} from './community.js';
+import {showSuggestForm} from './community.js';
 import './title-screen.css';
 import {setMusicVolume,getMusicVolume,isMusicEnabled,toggleMusic} from './soundtrack.js';
 import {sfx} from './sfx.js';
 
 export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   const screen=document.createElement('section');screen.id='title-screen';screen.hidden=true;screen.setAttribute('aria-label','Main menu');
-  screen.innerHTML=`<div class="title-grade" aria-hidden="true"></div><div class="title-content"><div class="title-logo-slot"></div><nav class="title-menu" aria-label="Game menu"><button data-menu="start">Start Game</button><button data-menu="settings">Settings</button><button data-menu="leaderboards">Leaderboards</button><button data-menu="players">View Other Players' Investigations</button><button data-menu="suggest">Suggest a Case</button><button data-menu="exit">Exit</button></nav></div><p class="title-case">Case 001 <span aria-hidden="true">◆</span> The Comeback Cake</p><p class="title-motto">Everyone has seen the picture.</p>`;
+  screen.innerHTML=`<div class="title-grade" aria-hidden="true"></div><div class="title-content"><div class="title-logo-slot"></div><nav class="title-menu" aria-label="Game menu"><button data-menu="start">Start Game</button><button data-menu="leaderboards">Leaderboards</button><button data-menu="suggest">Suggest a Case</button><button data-menu="settings">Settings</button></nav></div><div class="title-case"><p class="tc-date"></p><p class="tc-title"></p><p class="tc-kicker"></p></div><div class="title-motto"><p class="tm-stats"></p><p class="tm-credit"></p></div>`;
   const settings=document.createElement('dialog');settings.className='menu-dialog';settings.innerHTML=`<span class="eyebrow">FIELD PREFERENCES</span><h2>Settings</h2><button data-setting="music" class="secondary" aria-pressed="true">Background Music: On</button><button data-setting="sfx" class="secondary" aria-pressed="true">Sound Effects: On</button><label>Music volume <input type="range" min="0" max="100" value="40" aria-label="Music volume"></label><label><input type="checkbox"> Reduce motion</label><button class="secondary" data-support>Feedback &amp; support</button><button class="primary" data-back-menu>Back to menu</button>`;
-  const players=document.createElement('dialog');players.className='menu-dialog';players.innerHTML=`<span class="eyebrow">COMMUNITY CASE FILES</span><h2>Other investigations</h2><p>No shared investigations are available in this demo yet.</p><p>Player reports will appear here when community sharing is connected.</p><button class="primary">Back to menu</button>`;
-  settings.setAttribute('aria-label','Settings');players.setAttribute('aria-label','Other investigations');
-  document.body.append(screen,settings,players);
+  settings.setAttribute('aria-label','Settings');
+  document.body.append(screen,settings);
   const logo=document.querySelector('.brand img'),brand=logo.parentElement,slot=screen.querySelector('.title-logo-slot');
   let active=false,resolveStart,starting=false,placeholder;
   let wait;
@@ -22,11 +21,10 @@ export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   sfxSetting.onclick=()=>{sfx.setEnabled(!sfx.enabled);syncSfx();};
   settings.querySelector('input[type=range]').oninput=e=>{setMusicVolume(Number(e.target.value)/100);syncMusicSetting();};
   settings.querySelector('input[type=checkbox]').onchange=e=>document.getElementById('reduce-motion').checked=e.target.checked;
-  settings.querySelector('[data-back-menu]').onclick=()=>settings.close();players.querySelector('button').onclick=()=>players.close();
+  settings.querySelector('[data-back-menu]').onclick=()=>settings.close();
   screen.querySelector('[data-menu=settings]').onclick=()=>{syncMusicSetting();settings.querySelector('input[type=checkbox]').checked=reducedMotion();settings.showModal();};
-  screen.querySelector('[data-menu=players]').onclick=showInvestigations;screen.querySelector('[data-menu=suggest]').onclick=showSuggestForm;
+  screen.querySelector('[data-menu=suggest]').onclick=showSuggestForm;
   screen.querySelector('[data-menu=leaderboards]').onclick=()=>onLeaderboards?.();
-  screen.querySelector('[data-menu=exit]').onclick=()=>location.reload();
   screen.querySelector('[data-menu=start]').onclick=async()=>{
     if(starting)return;starting=true;screen.querySelectorAll('button').forEach(b=>b.disabled=true);
     const from=logo.getBoundingClientRect();
@@ -39,6 +37,18 @@ export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   };
   function show(){active=true;starting=false;wait=new Promise(resolve=>resolveStart=resolve);screen.classList.remove('leaving');screen.querySelectorAll('button').forEach(b=>b.disabled=false);const r=logo.getBoundingClientRect();placeholder=document.createElement('span');placeholder.className='title-logo-placeholder';placeholder.style.width=r.width+'px';placeholder.style.height=r.height+'px';logo.replaceWith(placeholder);slot.append(logo);screen.hidden=false;document.body.classList.add('menu-active');app.inert=true;}
   function ready(){app.inert=true;screen.querySelector('[data-menu=start]').focus();return wait;}
-  return {show,ready,get active(){return active;}};
+  // The start screen's case card: which case, which day, a one-line teaser, and the player's own record.
+  function setInfo({number,title,kicker,day,streak,solved,solvers,credit}){
+    const q=c=>screen.querySelector(c),date=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+    q('.tc-date').innerHTML=`${day?`Daily Case #${day}`:`Case ${String(number).padStart(3,'0')}`} <span aria-hidden="true">◆</span> ${date}`;
+    q('.tc-title').textContent=title;q('.tc-kicker').textContent=kicker||'';
+    const bits=[];
+    if(solved)bits.push('✓ Solved');
+    if(streak?.current)bits.push(`🔥 ${streak.current}-day streak`);else bits.push('Start your streak today');
+    if(streak?.best>1)bits.push(`Best ${streak.best}`);
+    if(solvers>0)bits.push(`${solvers} solved`);
+    q('.tm-stats').textContent=bits.join('  ·  ');q('.tm-credit').textContent=credit||'';
+  }
+  return {show,ready,setInfo,get active(){return active;}};
 }
 

@@ -127,6 +127,7 @@ export default {
   number: 5,
   title: 'The Gift Nobody Sent',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","Why it doesn’t add up","What to find out","Where to look"],
   correctTheory: 'adrian',
   requiredClues: ['watch', 'card', 'parcel', 'checkin', 'paper', 'tote', 'keys', 'valuation', 'collection'],
   missingMessage: 'Not yet. Prove it’s her watch, find out how the extra parcel arrived and who wrapped it, and connect the theft to someone on evidence alone.',

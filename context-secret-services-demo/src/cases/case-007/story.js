@@ -165,6 +165,7 @@ export default {
   number: 7,
   title: 'The Man Who Came Back',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
+  chiefOpening: ["What happened","Why I’m not convinced","What to establish","Where to look"],
   correctTheory: 'halden',
   requiredClues: ['status', 'sync', 'gatelog', 'recorder', 'ledger', 'phones', 'report', 'doorlog', 'corridorcam', 'incident'],
   missingMessage: 'Not yet. Prove two Jaxons were alive at once, test the facility’s account of the death, and find out who held that door.',
