@@ -136,8 +136,26 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  function home(){if(state!=='investigate')return;animateCamera(homePos,homeTarget,1,()=>{controls.enabled=true;});}
  function rotate(direction){if(state!=='investigate')return;const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new THREE.Vector3(0,1,0),direction*.35);animateCamera(offset.add(controls.target),controls.target,.5,()=>{controls.enabled=true;});}
  const ray=new THREE.Raycaster(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.08),ndc=new THREE.Vector2();
- function pickGround(clientX,clientY){const r=canvas.getBoundingClientRect();ndc.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=new THREE.Vector3();return ray.ray.intersectPlane(groundPlane,hit)?{x:hit.x,z:hit.z}:null;}
- function walkTo(x,z,onArrive){if(state!=='investigate'||pov.active||paused)return null;const path=findPath({x:detective.position.x,z:detective.position.z},{x,z});if(!path)return null;const end=path[path.length-1];walk={points:path.map(p=>({...p})),onArrive};walkMarker.show(end.x,end.z);return path;}
+ function pickGround(clientX,clientY){const r=canvas.getBoundingClientRect();ndc.set((clientX-r.left)/r.width*2-1,-(clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=new THREE.Vector3();if(STAIRWAYS.length&&env?.root){for(const h of ray.intersectObject(env.root,true)){if(!h.object.isMesh||unclimbable(h.object)||isPerson(h.object))continue;if(h.point.y<.15)break;if(h.face&&h.face.normal.y>.5&&STAIRWAYS.some(s=>inRect(h.point,s.upper)||inRect(h.point,s.flight)))return {x:h.point.x,z:h.point.z};}} // a tap on the stairs or up top (railings and all): the first floor-like surface it reaches there, not the ground below
+ return ray.ray.intersectPlane(groundPlane,hit)?{x:hit.x,z:hit.z}:null;}
+ // Stairways (cases that have one): the route finder knows only the floor, so a route that starts or ends up top goes
+ // by the stairs: to the foot, up to the landing, then on (or the reverse). The climbing itself is climbMove's.
+ const STAIRWAYS=caseDef.layout.STAIRWAYS||[],inRect=(p,[x0,x1,z0,z1])=>p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1;
+ function stairRoute(start,goal){
+  for(const s of STAIRWAYS){
+   const goalUp=inRect(goal,s.upper),goalOn=inRect(goal,s.flight),onFlight=inRect(start,s.flight),startUp=climbY>.3&&!onFlight;
+   if(!goalUp&&!goalOn&&!startUp&&!(onFlight&&climbY>.05))continue;
+   if(startUp||onFlight){ // coming from up top (or partway up the stairs)
+    if(goalUp)return startUp?[goal]:[s.top,goal];
+    if(goalOn)return [goal];
+    const rest=findPath(s.foot,goal);return rest&&[...(startUp?[s.top]:[]),s.foot,...rest];
+   }
+   const toFoot=Math.hypot(start.x-s.foot.x,start.z-s.foot.z)<.1?[]:findPath(start,s.foot);if(!toFoot)return null;
+   return goalOn?[...toFoot,goal]:[...toFoot,s.top,goal];
+  }
+  return undefined;
+ }
+ function walkTo(x,z,onArrive){if(state!=='investigate'||pov.active||paused)return null;const start={x:detective.position.x,z:detective.position.z},stair=stairRoute(start,{x,z});const path=stair===undefined?findPath(start,{x,z}):stair;if(!path)return null;const end=path[path.length-1];walk={points:path.map(p=>({x:p.x,z:p.z})),onArrive};walkMarker.show(end.x,end.z,stair?Math.max(0,surfaceAt(end.x,end.z,true)-.08):0);return path;}
  function visit(id){const p=targets[id];if(!p||state!=='investigate')return;const end=new THREE.Vector3(p.x+(p.x>0?-.85:.85),.08,p.z+.7);walk={from:detective.position.clone(),to:end,start:performance.now()};}
  function project(id){const p=targets[id].clone().project(camera);return {x:(p.x*.5+.5)*width,y:(-.5*p.y+.5)*height,visible:p.z<1&&Math.abs(p.x)<.95&&Math.abs(p.y)<.83};}
  // Frame budget, as console and mobile games do it:

@@ -79,7 +79,7 @@ export function createWalkMarker(scene) {
   gem.scale.y = 1.5; g.add(gem);
   let since = 0, fading = -1;
   return {
-    show(x, z) { g.position.set(x, 0, z); g.visible = true; since = performance.now(); fading = -1; ring.material.opacity = 0.9; gem.material.opacity = 1; },
+    show(x, z, y = 0) { g.position.set(x, y, z); g.visible = true; since = performance.now(); fading = -1; ring.material.opacity = 0.9; gem.material.opacity = 1; },
     arrive() { if (g.visible && fading < 0) fading = performance.now(); },
     hide() { g.visible = false; },
     update(now) {

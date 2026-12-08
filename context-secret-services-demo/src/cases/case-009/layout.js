@@ -23,6 +23,9 @@ export const HALL = {minX: -6.4, maxX: 6.4, minZ: -4.95, maxZ: 2.6, wallH: 1.25,
 export const GLASS_X = -1.0;                                   // the glass partition between hall and lab
 export const MEZZ = {x0: GLASS_X, x1: 2.0, z0: -4.95, z1: -3.4, y: 1.75};
 export const STAIRS = {x0: 2.05, x1: 2.65, z0: -3.4, z1: -1.5};
+// Tap-to-walk over the stairs: the route finder only knows the floor, so a tap up top walks to the foot, climbs to the
+// landing, then on. `upper` is the mezzanine and its landing; `flight` the stairs themselves.
+export const STAIRWAYS = [{foot: {x: 2.35, z: -0.95}, top: {x: 2.35, z: -3.85}, upper: [GLASS_X + 0.1, 2.6, -4.85, -3.5], flight: [2.05, 2.65, -3.4, -1.5]}];
 export const STAGE = {x0: -6.4, x1: -3.0, z0: -4.95, z1: -3.3, h: 0.32};
 export const DOORS = {hall: [-4.4, -2.6], lab: [2.2, 3.9], glass: [0.2, 1.9]};
 export const WALLS = [
