@@ -1,4 +1,4 @@
-// Case 002 bundle: story + layout + objects + 3D environment + the tenant.
+// Case 004 (Round Seven, folder case-002) bundle: story + layout + objects + 3D environment + the tenant.
 import story from './story.js';
 import * as layout from './layout.js';
 import {objects} from './objects.js';

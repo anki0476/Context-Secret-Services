@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) inspectable objects: twelve pieces of evidence, four people whose answers change with
+// Case 002 (The Last Safe) inspectable objects: twelve pieces of evidence, four people whose answers change with
 // what you've filed, and the ordinary leftovers of a press night in a research lab.
 import {PLACES as P} from './layout.js';
 

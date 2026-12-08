@@ -1,4 +1,4 @@
-// Case 002 evidence artwork: original, local SVG illustrations, legible in the evidence card.
+// Case 004 (Round Seven, folder case-002) evidence artwork: original, local SVG illustrations, legible in the evidence card.
 const svg = (w, h, body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="monospace" font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#3a3340"'} ${extra}>${v}</text>`;
 

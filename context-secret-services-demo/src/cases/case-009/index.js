@@ -1,4 +1,4 @@
-// Case 004 bundle (folder case-009): The Last Safe. Story, layout, objects, Ashgrove Labs on demonstration night,
+// Case 002 bundle (folder case-009): The Last Safe. Story, layout, objects, Ashgrove Labs on demonstration night,
 // Dr Anika Sen by the return dock, interactive evidence, the screen/cabinet/drive reconstruction and the reveal.
 import '../case-003/case-003.css';
 import '../case-007/case-007.css';

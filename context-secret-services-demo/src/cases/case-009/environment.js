@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) environment: Ashgrove Labs on demonstration night. A polished presentation hall (stage,
+// Case 002 (The Last Safe) environment: Ashgrove Labs on demonstration night. A polished presentation hall (stage,
 // curved screen still reading ARCHIVE UNLOCKED, rows of chairs with abandoned visitor badges, champagne glasses) and,
 // behind a glass partition, the working lab (cabinet B standing open, its keypad and sensor panel, the return dock,
 // a server rack, a workstation, Felix's repair bench, the dispatch hatch with its pulsing amber light). The director's

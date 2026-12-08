@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) evidence artwork: original local SVGs. Ashgrove Labs, its people, the AI's action
+// Case 002 (The Last Safe) evidence artwork: original local SVGs. Ashgrove Labs, its people, the AI's action
 // history and every log are invented for this story. Nothing here depicts a real product or a real security system.
 const svg = (w, h, body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="monospace" font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#e8eef4"'} ${extra}>${v}</text>`;

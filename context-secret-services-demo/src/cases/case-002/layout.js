@@ -1,4 +1,4 @@
-// Case 002 — Round Seven: Palm Hollow, Unit 4. A cut-away single-storey bungalow.
+// Case 004 — Round Seven (folder case-002): Palm Hollow, Unit 4. A cut-away single-storey bungalow.
 // Same scale as every case: 1 m ≈ 1.45 units; floor top y = 0.08.
 //
 //            back wall (z −4.95)

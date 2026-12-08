@@ -16,12 +16,12 @@ export const NPC_MODELS = {
   youngMan2: {url: '/models/npc-young-man-2.glb', height: 2.35, borrow: 'youngMan'},   // base 8: second young man
   winterGirl: {url: '/models/npc-winter-girl.glb', height: 2.3, borrow: 'youngMan'},   // winter coat, ginger hair, Nordic sweater
   eli: {url: '/models/npc-eli.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false, brace: 0x26335a}, // Case 3's Eli: the wrist brace is a clue
-  floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 2)
+  floralMan: {url: '/models/npc-floral-man.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Jason (Case 7) and the landlord (Case 4)
   jasonGown: {url: '/models/npc-jason-gown.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 7: the original Jason, in the facility's gown
   lucia: {url: '/models/npc-lucia.glb', height: 2.25, recolor: false, variety: false}, // Case 7's Lucia (unrigged: a still figure)
   nurse: {url: '/models/npc-nurse.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 7's nurse (the owner's model)
   doctor: {url: '/models/ceo.glb', height: 2.4, recolor: false, variety: false, uniform: {color: 0xf6f6f2, match: 'dark', below: 0.71}}, // Case 7's Dr Halden: the CEO model, dressed all in white
-  dee: {url: '/models/npc-case2-lady.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, cast: 0xf4f1ea}, // Case 2's Dee Marsh: the white arm cast is part of her story
+  dee: {url: '/models/npc-case2-lady.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false, cast: 0xf4f1ea}, // Case 4's Dee Marsh: the white arm cast is part of her story
   djLeon: {url: '/models/npc-dj-leon.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 3's DJ, as designed
   adrian: {url: '/models/npc-adrian.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 5's host, Adrian Voss, in his grey sweater (the owner's model)
   leonTech: {url: '/models/npc-leon-tech.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 6's host, Leon Mercer the AV technician, in his cap (the owner's model)
@@ -40,10 +40,10 @@ export const NPC_MODELS = {
   singer: {url: '/models/npc-singer.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 8's Lyra Quinn, the singer, in a maroon jacket (the owner's model)
   cal: {url: '/models/npc-cal.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false, costume: {cloak: 0x5c1f2b}}, // Case 6's performer Cal, in the cloaked fan costume (the owner's model, cloak repainted oxblood)
   santa: {url: '/models/npc-santa.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false, heightScale: 0.84}, // bulkier than the built-in Santa, whose height includes a tall hat // Case 5's Santa (Walt)
-  anikaSen: {url: '/models/npc-anika-sen.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's researcher, Dr Anika Sen, in her green shirt (the owner's model)
-  gideonThorne: {url: '/models/npc-gideon-thorne.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's lab director, Gideon Thorne, in a navy suit (the owner's model)
-  felixPark: {url: '/models/npc-felix-park.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's security engineer, Felix Park, in a grey jacket (the owner's model)
-  tessRowan: {url: '/models/npc-tess-rowan.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's journalist, Tess Rowan, with her camera (the owner's model)
+  anikaSen: {url: '/models/npc-anika-sen.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 2's researcher, Dr Anika Sen, in her green shirt (the owner's model)
+  gideonThorne: {url: '/models/npc-gideon-thorne.glb', height: 2.4, borrow: 'youngMan', recolor: false, variety: false}, // Case 2's lab director, Gideon Thorne, in a navy suit (the owner's model)
+  felixPark: {url: '/models/npc-felix-park.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 2's security engineer, Felix Park, in a grey jacket (the owner's model)
+  tessRowan: {url: '/models/npc-tess-rowan.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 2's journalist, Tess Rowan, with her camera (the owner's model)
 };
 // The order crowds draw sculpted models in, so a crowd mixes them instead of repeating one.
 export const CROWD_MODELS = ['youngMan', 'youngWoman', 'youngMan2', 'winterGirl'];

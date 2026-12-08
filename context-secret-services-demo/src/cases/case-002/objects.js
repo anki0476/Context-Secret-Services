@@ -1,4 +1,4 @@
-// Case 002 inspectable objects: evidence, the props of her alibi, and ordinary things.
+// Case 004 (Round Seven, folder case-002) inspectable objects: evidence, the props of her alibi, and ordinary things.
 import {PLACES as P, LOT} from './layout.js';
 
 const object = (id, name, x, z, y = .7, radius = .25, clue = null, note = 'Nothing here explains the photograph.') => ({id, name, x, z, y, radius, clue, note});

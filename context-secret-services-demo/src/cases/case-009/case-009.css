@@ -1,4 +1,4 @@
-/* Case 004 (The Last Safe): three columns (shares Case 007's lane board), the authorise/hold choice */
+/* Case 002 (The Last Safe): three columns (shares Case 007's lane board), the authorise/hold choice */
 .tl-lane h3 small{display:block;margin-top:2px;font:600 10.5px/1.2 var(--k-round);letter-spacing:0;color:var(--k-ink-2);text-transform:none}
 .tl-lane.split.tl-screen h3{color:#2f7f5a}
 .tl-lane.split.tl-cabinet h3{color:#3f5a8a}

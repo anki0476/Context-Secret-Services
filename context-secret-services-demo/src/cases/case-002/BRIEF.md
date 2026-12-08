@@ -1,4 +1,4 @@
-# Case 002 — Round Seven (thriller, approved 2026-11-27)
+# Case 004 (was Case 002) — Round Seven (thriller, approved 2026-11-27)
 
 A fictional thriller riffing on the viral "open-world game sink scene" trend. Invented characters and places only.
 

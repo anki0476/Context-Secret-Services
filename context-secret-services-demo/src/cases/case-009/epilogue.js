@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) reveal: the diagnostic file, the cabinet at 20:52, the hatch, cue 14, the photo and the
+// Case 002 (The Last Safe) reveal: the diagnostic file, the cabinet at 20:52, the hatch, cue 14, the photo and the
 // photo pulled back, the disposal booking; then the corrected headline and the last exchange.
 import story from './story.js';
 import {CAMERAS} from './layout.js';

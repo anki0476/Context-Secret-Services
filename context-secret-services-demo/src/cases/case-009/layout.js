@@ -1,4 +1,4 @@
-// Case 004 — The Last Safe: Ashgrove Labs on demonstration night, after the press have gone quiet.
+// Case 002 — The Last Safe: Ashgrove Labs on demonstration night, after the press have gone quiet.
 // Same scale as every case: 1 m ≈ 1.45 units; floor top y = 0.08.
 //
 //                                        back (z −4.95)

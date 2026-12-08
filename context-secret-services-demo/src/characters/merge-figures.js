@@ -3,7 +3,7 @@
 //
 // Why: a built-in townsperson is ~50 small meshes (head, hair tufts, eyes, sleeves, buttons...) with 14-20
 // materials, and every mesh costs a draw call in the main pass and another in the shadow pass. On phones the
-// processor time spent issuing those calls set the frame rate: Case 4's six figures were ~320 of its ~480 draws.
+// processor time spent issuing those calls set the frame rate: Case 2's (The Last Safe) six figures were ~320 of its ~480 draws.
 //
 // Each figure's parts are grouped by material, ignoring colour (baked into the vertices, as in the kit.js
 // batches), and each group becomes one skinned mesh. Every original part stays where it was as the bone that moves

@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) interactive evidence, mounted inside the evidence card. The clue files whatever the player
+// Case 002 (The Last Safe) interactive evidence, mounted inside the evidence card. The clue files whatever the player
 // does here.
 //  trace   – follow the screen's cable and the cabinet's from the floor box
 //  scrub   – step through the AI's action history, Tess's photo burst, or her pre-show recording

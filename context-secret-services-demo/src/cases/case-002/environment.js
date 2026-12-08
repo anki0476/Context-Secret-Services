@@ -1,4 +1,4 @@
-// Case 002 environment: Palm Hollow, Unit 4.
+// Case 004 (Round Seven, folder case-002) environment: Palm Hollow, Unit 4.
 // Strictly in the team's indie references, the same language as Case 001: a bright,
 // saturated cut-away diorama in warm daylight; chunky bevelled forms; dense, overgrown
 // greenery; cosy clutter; chunky pastel neighbours with plain flat roofs. The grim notes live

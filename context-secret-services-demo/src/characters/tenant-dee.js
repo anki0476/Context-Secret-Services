@@ -1,4 +1,4 @@
-// Dee Marsh, the tenant at Palm Hollow, Unit 4 (Case 002). Built on the same
+// Dee Marsh, the tenant at Palm Hollow, Unit 4 (Case 004). Built on the same
 // procedural rig as the host CEO, to match the cat and the diorama: chibi proportions,
 // soft forms. Freshly cherry-red hair in a messy bun, a worried expression, an
 // oversized sage "LOCKED IN" tee, denim shorts, fluffy slippers, and a white cast

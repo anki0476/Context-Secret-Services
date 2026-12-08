@@ -1,4 +1,4 @@
-// Case 004 (The Last Safe) reconstruction, in three steps (the shape of Case 008's):
+// Case 002 (The Last Safe) reconstruction, in three steps (the shape of Case 008's):
 //  1. Three things in one frame: sort each fact into THE SCREEN, THE CABINET or THE DRIVE. The photograph put them
 //     together; a wrong placement gets a concrete reason, not "wrong".
 //  2. Prove each claim with evidence (corroborating extras allowed).
