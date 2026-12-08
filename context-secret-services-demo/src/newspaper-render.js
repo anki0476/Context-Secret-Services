@@ -9,7 +9,8 @@ export function fillNewspaper(newspaper, {day, number}) {
   else if (newspaper.headlineRich) { h1.replaceChildren(...newspaper.headlineRich.map(p => { if (typeof p === 'string') return document.createTextNode(p); const em = document.createElement('em'); em.className = 'news-em'; em.textContent = p.em; if (!p.quoted) return em; const w = document.createElement('span'); w.className = 'news-nowrap'; w.append('“', em, '”'); return w; })); h1.setAttribute('aria-label', newspaper.headline); }
   else h1.textContent = newspaper.headline;
   if (newspaper.subhead && !q('.news-sub')) { const sub = document.createElement('p'); sub.className = 'news-sub'; sub.textContent = newspaper.subhead; h1.after(sub); }
-  const edition = q('.edition'); edition.innerHTML = `Day <b>${day || number}</b>`; edition.setAttribute('aria-label', `Day ${day || number}`);
+  // The case number, not the post's saved day: older posts were made before Cases 2 and 4 swapped places.
+  const edition = q('.edition'); edition.innerHTML = `Day <b>${number || day}</b>`; edition.setAttribute('aria-label', `Day ${number || day}`);
   q('#snapshot').alt = newspaper.photoAlt || '';
   q('#snapshot').style.objectPosition = newspaper.photoFocus || ''; // a short photo box crops the picture: keep faces in it
 }

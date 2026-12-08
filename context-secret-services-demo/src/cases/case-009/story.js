@@ -1,4 +1,4 @@
-// Case 004 — The Last Safe (folder case-009: the id stays unique; the shelved Case 4 keeps case-004). An original
+// Case 002 — The Last Safe (folder case-009: the id stays unique). An original
 // fictional mystery from the user's script, inspired by anxiety about AI and encryption. The "breakthrough" is part
 // of the mystery: nothing here claims that real AI has broken modern encryption. Ashgrove Labs, its people and every
 // record are invented.
@@ -184,7 +184,7 @@ const chiefBeats = [
 
 export default {
   id: 'case-009',
-  number: 4,
+  number: 2,
   title: 'The Last Safe',
   clues, theories, riddle, hints, chiefBeats, reactions, reconstruction,
   chiefOpening: ['What happened', 'The photograph', 'What to establish', 'Where to look'],

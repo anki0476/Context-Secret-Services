@@ -1,4 +1,4 @@
-// Case 002 — Round Seven. A tenant, a blocked sink, a finger, and an alibi built out of a prank war.
+// Case 004 — Round Seven (folder case-002). A tenant, a blocked sink, a finger, and an alibi built out of a prank war.
 // A fictional thriller: invented characters and places, no real people or events.
 import {evidenceArtwork} from './artwork.js';
 
@@ -58,7 +58,7 @@ const chiefBeats = [
 
 export default {
   id: 'case-002',
-  number: 2,
+  number: 4,
   title: 'Round Seven',
   clues, theories, riddle, chiefBeats,
   chiefOpening: ["What happened","Why I’m not laughing","What to find out","Where to look"],

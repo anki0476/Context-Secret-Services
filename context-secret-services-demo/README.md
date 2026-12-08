@@ -6,7 +6,7 @@
 
 Every day a new case appears in the community as a newspaper front page. The headline shows a photo the whole internet has already made up its mind about. Your job is to find the context the photo leaves out.
 
-You play a cat detective working for Chief Marlowe. You walk around a small 3D crime scene (eight so far: a rooftop office party, a rented flat, a community hall at dusk, a research lab on demonstration night, the town's Secret Santa exchange, a cinema's fan night, a water annex at night, a record shop in the rain), talk to the people there, open boxes and lockers, and collect evidence into a case file. When you think you have it, you link the clues to claims, rebuild the timeline, and close the case. The game then shows a corrected front page with what really happened.
+You play a cat detective working for Chief Marlowe. You walk around a small 3D crime scene (eight so far: a rooftop office party, a research lab on demonstration night, a community hall at dusk, a rented flat, the town's Secret Santa exchange, a cinema's fan night, a water annex at night, a record shop in the rain), talk to the people there, open boxes and lockers, and collect evidence into a case file. When you think you have it, you link the clues to claims, rebuild the timeline, and close the case. The game then shows a corrected front page with what really happened.
 
 Each case takes about 5 to 20 minutes. Every case is fictional: invented people, places and crimes. Some cases riff on internet trends and memes (a viral sink scene, an "AI cracked the encryption" claim, a "who's behind the mask" fan debate, a clone theory, music-app "audio twins"). Any real names are changed and nothing is claimed about real people.
 

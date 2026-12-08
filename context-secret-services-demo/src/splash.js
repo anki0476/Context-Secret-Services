@@ -30,7 +30,7 @@ $('photo-area').onclick = open;
   let news = null;
   try { news = await (await fetch(`/news/${caseId}.json`)).json(); } catch {}
   if (news) fillNewspaper(news, {day, number: meta.number});
-  else { document.querySelector('.front-story h1').textContent = meta.headline; document.querySelector('.edition').innerHTML = `Day <b>${day || meta.number}</b>`; }
+  else { document.querySelector('.front-story h1').textContent = meta.headline; document.querySelector('.edition').innerHTML = `Day <b>${meta.number || day}</b>`; }
   $('news-backdrop').src = `/news/${caseId}-bg.jpg`;
   if (news?.extras) fillExtras(news, Array.from({length: news.extras}, (_, i) => `/news/${caseId}-x${i}.jpg`));
   // Investigate works even if the photograph fails to load: the game doesn't depend on it.
