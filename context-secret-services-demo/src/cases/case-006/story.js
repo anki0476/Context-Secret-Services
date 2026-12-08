@@ -143,6 +143,7 @@ export default {
     headlineParts: ['A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE.', {interrupt: 'FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'}],
     subhead: 'Two performers were booked for a fictional fan night. A masked visitor was admitted as a surprise guest. Now the archive is missing, and nobody saw the visitor’s face.',
     photoAlt: 'A security-camera frame: a figure in a oxblood cloak and ivory mask walks down a teal corridor carrying a silver case, past an open door marked Projection, Staff Only; the mask’s eye slits look pale blue',
+    photoFocus: '50% 12%', // the photo box is short: keep the mask in frame
   },
   briefing: {
     heading: 'Two masks booked. Three masks seen.',

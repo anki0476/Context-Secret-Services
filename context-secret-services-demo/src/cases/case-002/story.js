@@ -71,6 +71,7 @@ export default {
     kicker: 'The sink scene, IRL?',
     headline: 'THAT OPEN-WORLD GAME’S SINK SCENE, IN REAL LIFE: LANDLORD FINDS A FINGER. TENANT TAKES IT BACK, CALLS IT “ROUND SEVEN.”',
     photoAlt: 'A photo from the kitchen counter: a red-haired tenant with an arm in a sling stands over a finger on the checkered floor, with a red puddle in the bathroom behind her',
+    photoFocus: '50% 10%', // the photo box is short: keep the face in frame
   },
   briefing: {
     heading: 'A finger in the sink. A punchline on the internet.',

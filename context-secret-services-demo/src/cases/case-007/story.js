@@ -177,6 +177,7 @@ export default {
     headlineParts: ['JAXON CAME HOME LAST NIGHT.', {interrupt: 'THIS MORNING, LUCINDA FOUND HIS BODY.'}],
     subhead: 'A survivor leads investigators to an underground facility, and a dead man with his face. The facility says he never left.',
     photoAlt: 'In a dim clinical room Jaxon stands on a metal walkway holding a torch, looking down at a covered body on a recovery platform that has his face; behind them a tall glass chamber stands open, and a console reads SUBJECT RETURNED, its second line hidden by the chamber door',
+    photoFocus: '50% 4%', // the photo box is short: keep the face in frame
   },
   briefing: {
     heading: 'He came home. His body didn’t.',
