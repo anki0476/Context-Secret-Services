@@ -48,7 +48,6 @@
 - [ ] Make the new planters, tubs and café tables solid (the cat can walk through them now)
 - [ ] Listen in-game to the real HUSS clip (Case 3) and Case 5's music; confirm you have the rights to both audio files
 - [ ] Case 6: the ransom-message toast can overlap the replay notice
-- [ ] Shelved Case 4 (Cast as Everyone), if restored: the clipping shot shows the attendant from behind; reframe it to a profile or front view
 - [ ] Case 1: re-verify a full end-to-end playthrough after all the shared engine changes
 - [ ] Case 3: the full brief as written is kept as a future option (the current build is "Fit + new beats"); the frozen fallback `case-003-lite` stays
 - [ ] Crowded scenes: selection arrows can overlap where several clues sit close together

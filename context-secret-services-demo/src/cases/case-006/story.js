@@ -149,7 +149,7 @@ export default {
     heading: 'Two masks booked. Three masks seen.',
     saw: 'At the Orpheum’s fan night, a masked “surprise guest” was escorted backstage. Minutes later the <strong>screening archive</strong> was gone, and a security frame shows a masked figure leaving with <strong>a silver case</strong>.',
     believe: 'The internet is comparing the frame’s pale-blue eyes with the two actors in the casting theory. Almost nobody is asking about the case.',
-    feed: ['“Those are NOT Robert’s eyes.”', '“Fan night got a cameo and lost its films. Iconic.”'],
+    feed: ['“Those are NOT Roberto’s eyes.”', '“Fan night got a cameo and lost its films. Iconic.”'],
     task: 'Prove there was a third mask, find out why everyone assumed a celebrity, and follow the silver case.',
   },
   result: {

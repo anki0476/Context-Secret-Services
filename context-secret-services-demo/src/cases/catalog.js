@@ -12,10 +12,9 @@ export const CATALOG = [
   {id: 'case-007', number: 7, title: 'The Man Who Came Back', headline: 'JAXON CAME HOME LAST NIGHT. THIS MORNING, LUCINDA FOUND HIS BODY.', clues: 10, required: 10},
   {id: 'case-008', number: 8, title: 'My Audio Twin Has My Alibi', headline: 'HER MUSIC APP FOUND HER AUDIO TWIN. SOMEONE ELSE FOUND HER AT THE CRIME SCENE.', clues: 11, required: 9},
 ];
-// Shelved cases (kept in shelved/, not shipped or posted). See shelved/case-004/RESTORE.md.
-export const SHELVED = [
-  {id: 'case-004', number: 4, title: 'Cast as Everyone', headline: 'ROBERT PLAYS EVERYONE: A SPY. A CRIME-FIGHTING BAT. AND NOW, A THIEF?'},
-];
+// Ids of cases that were removed but may still have old player data in storage, so the deleted-account sweep
+// keeps clearing them.
+export const RETIRED = [{id: 'case-004'}];
 export const DEFAULT_CASE = 'case-001';
 export const caseMeta = id => CATALOG.find(c => c.id === id) || null;
 export const pad3 = n => String(n).padStart(3, '0');

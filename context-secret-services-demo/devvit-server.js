@@ -2,7 +2,7 @@ import { createServer, getServerPort, context } from '@devvit/server';
 import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
 import {galleryReport, makeReport, makeSuggestion} from './src/community-reports.js';
-import {CATALOG, SHELVED, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
+import {CATALOG, RETIRED, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
 import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, verifySolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
 // ---------------------------------------------------------------- helpers
@@ -169,7 +169,7 @@ async function unrankPlayer(name, today = utcDay()) {
   if (!name) return;
   const periods = allPeriodKeys(today);
   for (const O of [keysFor(true), keysFor(false)]) {
-    for (const c of [...CATALOG, ...SHELVED]) for (const b of ['time', 'hints', 'lens']) await redis.zRem(O.board(c.id, b), [name]);
+    for (const c of [...CATALOG, ...RETIRED]) for (const b of ['time', 'hints', 'lens']) await redis.zRem(O.board(c.id, b), [name]);
     await redis.zRem(O.streakBoard, [name]);
     for (const [p, k] of periods) { await redis.zRem(O.dotd(p, k), [name]); await redis.zRem(O.dotdSolves(p, k), [name]); }
     const reigning = await redis.hGetAll(O.reigning) || {};
@@ -184,11 +184,11 @@ async function unrankPlayer(name, today = utcDay()) {
     }
   }
 }
-// A deleted account: everything keyed by its id or name goes, in both seasons, for every case (shelved ones too).
+// A deleted account: everything keyed by its id or name goes, in both seasons, for every case (removed ones too).
 async function forgetPlayer(userId, name, today = utcDay()) {
   await unrankPlayer(name, today);
   for (const O of [keysFor(true), keysFor(false)]) {
-    for (const c of [...CATALOG, ...SHELVED]) { await redis.hDel(O.solves(c.id), [userId]); await redis.del(O.start(c.id, userId)); }
+    for (const c of [...CATALOG, ...RETIRED]) { await redis.hDel(O.solves(c.id), [userId]); await redis.del(O.start(c.id, userId)); }
     await redis.del(O.user(userId));
     await redis.hDel(O.players, [userId]);
   }

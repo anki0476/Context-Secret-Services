@@ -1,8 +1,0 @@
-  robertSpy: {url: '/models/npc-robert-spy.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4: Robert dressed as the spy
-  robertBat: {url: '/models/npc-robert-bat.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4: Robert dressed as the caped bat hero
-  robertThief: {url: '/models/npc-robert-thief.glb', height: 2.35, recolor: false, variety: false}, // Case 4: Robert as the thief (unrigged still figure, decimated to ~36k tris)
-  robertCasual: {url: '/models/npc-robert-casual.glb', height: 2.35, recolor: false, variety: false}, // Case 4's host: Robert as himself, in a green shirt (unrigged still figure, decimated)
-  celia: {url: '/models/npc-celia.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's event coordinator, Celia Ward, in a maroon blazer (the owner's model)
-  attendant: {url: '/models/npc-attendant.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's lobby attendant, in a bellhop uniform (the owner's model)
-  mira: {url: '/models/npc-mira.glb', height: 2.3, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's costume supervisor, Mira Sen, in her apron (the owner's model)
-  owen: {url: '/models/npc-owen.glb', height: 2.35, borrow: 'youngMan', recolor: false, variety: false}, // Case 4's projectionist, Owen Price, with his headphones (the owner's model)
