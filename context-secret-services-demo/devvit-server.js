@@ -15,7 +15,7 @@ async function readBody(req) {
 // with fresh leaderboards, streaks and Detective titles. Everything a season keeps lives under its own key prefix,
 // so the earlier test data is never mixed in (it is retired, see retireOldSeason). Before the season starts, only
 // the first PRESEASON_CASES cases are posted, so the new ones stay unseen until their day.
-const SEASON_START = '2026-12-09', PRESEASON_CASES = 7;
+const SEASON_START = '2026-12-08', PRESEASON_CASES = 7; // Day 1 is posted by hand on Dec 8; the scheduler posts Day 2 on Dec 9
 const PREFS = u => `prefs:${u}`;               // hash: unranked ('1' = off the boards and flair), noticed ('1' = saw the note); kept across seasons
 const SUGGEST_THREAD = 'suggest:thread'; // shared by every season: one community thread for case suggestions
 const inSeason = (day = utcDay()) => day >= SEASON_START;
@@ -454,6 +454,24 @@ async function route(req, res, url) {
     const r = await publishNext();
     if (r.done) return json(res, 200, {showToast: 'Every case in the catalog has been published.'});
     return json(res, 200, {navigateTo: r.post.url});
+  }
+  // Moderator menu: clear the subreddit for the season. Removes (as a moderator, so each can be restored with Approve)
+  // every post except this season's daily cases, the Case suggestions thread and pinned posts. Titles go to the logs.
+  if (method === 'POST' && path === '/internal/menu/clean-up') {
+    const released = await redis.hGetAll(K.released) || {};
+    const keep = new Set(Object.values(released));
+    if (!keep.size) return json(res, 200, {showToast: 'Publish Daily Case #1 first, then clean up.'});
+    const thread = await redis.get(SUGGEST_THREAD); if (thread) keep.add(thread);
+    let subredditName = context.subredditName;
+    if (!subredditName) subredditName = (await reddit.getCurrentSubreddit()).name;
+    const posts = await reddit.getNewPosts({subredditName, limit: 1000, pageSize: 100}).all();
+    let removed = 0, failed = 0;
+    for (const p of posts) {
+      if (keep.has(p.id) || p.removed || p.stickied) continue;
+      try { await reddit.remove(p.id, false); removed++; console.log('[clean-up] removed', p.id, JSON.stringify(p.title)); }
+      catch (e) { failed++; console.error('[clean-up] could not remove', p.id, e?.message); }
+    }
+    return json(res, 200, {showToast: `Removed ${removed} old post${removed === 1 ? '' : 's'}${failed ? `, ${failed} failed` : ''}. Season 1 posts kept.`});
   }
   // Moderator menu: post the newest case as a standalone demo, outside the daily schedule.
   if (method === 'POST' && path === '/internal/create-case') {

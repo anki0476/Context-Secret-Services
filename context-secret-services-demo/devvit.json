@@ -63,6 +63,13 @@
       {
         "forUserType": "moderator",
         "location": "subreddit",
+        "label": "Remove old posts (keep Season 1)",
+        "description": "Remove every post except this season's daily cases, the Case suggestions thread and pinned posts (restorable with Approve)",
+        "endpoint": "/internal/menu/clean-up"
+      },
+      {
+        "forUserType": "moderator",
+        "location": "subreddit",
         "label": "Crown detectives now",
         "description": "Award Detective of the Day/Week/Month/Year for periods that have ended, and update their flair",
         "endpoint": "/internal/menu/crown-detectives"
