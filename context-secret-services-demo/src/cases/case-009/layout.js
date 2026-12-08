@@ -14,6 +14,10 @@
 export const UNITS_PER_METRE = 1.45;
 export const FLOOR_Y = 0.08;
 export const LOT = {minX: -6.6, maxX: 6.6, minZ: -4.95, maxZ: 4.75};
+// The road in front (streetkit's street(): pavement from KERB, road RZ0..RZ1, far pavement, then the campus at CZ).
+// The detective can walk all of it, kerb to the far pavement, between these x limits.
+export const KERB = LOT.maxZ + 0.3, RZ0 = KERB + 1.1 + 0.1, RZ1 = RZ0 + 5.6, CZ = RZ1 + 1.9;
+export const STREET_BOUNDS = {minX: -12, maxX: 12, minZ: 4.1, maxZ: CZ - 0.45};
 export const WALK_BOUNDS = {minX: -6.05, maxX: 6.05, minZ: -4.4, maxZ: 4.15};
 export const CHARACTER_SCALE = 0.88;
 export const DOOR_H = 2.75;
@@ -76,6 +80,10 @@ export const COLLIDERS = {
   circles: [
     ...['host', 'gideon', 'felix', 'tess'].map(k => [PLACES[k].x, PLACES[k].z, 0.38]),
     [-5.9, 3.9, 0.45], [5.9, 3.9, 0.45],             // forecourt planters
+    // out on the street (drawn in environment.js): lamp posts, the lawn trees by the pavement, the kerbside bollards
+    [-4.6, KERB + 0.6, 0.3], [5.2, KERB + 0.6, 0.3], [-4.0, RZ1 + 0.4, 0.3], [12.5, RZ1 + 0.4, 0.3],
+    [-7.0, 4.3, 0.42], [7.0, 4.2, 0.42],
+    ...[-6.2, -3.1, 1.55, 3.1, 4.65, 6.2].map(x => [x, KERB + 0.28, 0.25]),
   ],
   rectangles: [
     ...wallRects,
@@ -94,6 +102,9 @@ export const COLLIDERS = {
     box(PLACES.bench.x, PLACES.bench.z, PLACES.bench.w, PLACES.bench.d, 0.2),
     box(PLACES.trolley.x, PLACES.trolley.z, 0.8, 0.5, 0.2),
     box(PLACES.secdesk.x, PLACES.secdesk.z, PLACES.secdesk.w, PLACES.secdesk.d, 0.2),
+    [-1.7, 1.7, 3.9, 4.6],                                                       // the ASHGROVE LABS sign at the forecourt's edge
+    [-12.9, -9.5, 3.85, 4.5],                                                    // the data centre's sign
+    [10.0, 11.6, 2.4, 6.1],                                                      // the van at Building 2's bay
   ],
 };
 
