@@ -8,7 +8,7 @@ export const clampPitch=p=>Math.max(-1.05,Math.min(.85,p));
 export function createPOVCamera({camera,controls,detective,canvas,enabled,reducedMotion,onChange,eyeScale=1}){
  let active=false,flight=null,saved=null,yaw=0,pitch=-.12,targetYaw=0,targetPitch=-.12,drag=null,hasEntered=false;
  const lookKeys=new Set(),up=new THREE.Vector3(0,1,0),aim=new THREE.Vector3();
- const eye=()=>new THREE.Vector3(detective.position.x,EYE_HEIGHT*eyeScale+ .08,detective.position.z);
+ const eye=()=>new THREE.Vector3(detective.position.x,EYE_HEIGHT*eyeScale+detective.position.y,detective.position.z); // rides with the cat up steps and stairs (position.y is .08 on the floor)
  const direction=()=>new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
  function eyeRotation(){const temporary=new THREE.PerspectiveCamera();temporary.position.copy(eye());temporary.lookAt(eye().add(direction()));return temporary.quaternion.clone();}
  const materials=new Set();
