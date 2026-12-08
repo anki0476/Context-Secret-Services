@@ -5,14 +5,14 @@
 // station sits on a mezzanine at the back. Roof lifts only when the detective is inside and not in the cat's POV.
 import * as THREE from 'three';
 import {PLACES as P, WALLS, GLASS_WALLS, HALL, LOT, FLOOR_Y, DOOR_H, GLASS_X, MEZZ, STAIRS, STAGE, DOORS} from './layout.js';
-import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, fadesAtRuntime, canopy} from '../../environment/kit.js';
+import {mat, rbox, Batch, Ctx, live, group, label, canvasTexture, fadesAtRuntime, canopy, cached} from '../../environment/kit.js';
 import {street, flatRoof} from '../../environment/streetkit.js';
 import {createTownsperson, LOOKS} from '../../characters/townsfolk.js';
 import * as Props from '../../environment/props.js';
 import {useNpcModel, turnBone} from '../../characters/npc-models.js';
 
 const C = {
-  wall: 0xe9e4da, pillar: 0x7f93ad, pillarDark: 0x5f7390, floor: 0x55595f, floorLab: 0x6a6e74, wood: 0xa0673a, woodDark: 0x7a4a2a,
+  wall: 0xe4dfd4, pillar: 0x7f93ad, pillarDark: 0x5f7390, floor: 0x55595f, floorLab: 0x6a6e74, wood: 0xa0673a, woodDark: 0x7a4a2a,
   steel: 0x9aa3ad, dark: 0x23272e, amber: 0xffb347, green: 0x5ce08a, red: 0xff5a5a, cream: 0xf2ede4, seat: 0x8f8a84, foam: 0x4a3a5a,
 };
 const glow = (c, i = 1.4) => mat(c, {emissive: c, emissiveIntensity: i, roughness: 0.5});
@@ -27,7 +27,7 @@ export function buildLab(scene, renderer) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   scene.background = canvasTexture(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1c2440'); gr.addColorStop(0.55, '#4a4a6a'); gr.addColorStop(1, '#b08a7a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   scene.fog = new THREE.Fog(0x4a4a62, 26, 70);
-  root.add(new THREE.HemisphereLight(0xd8e0f0, 0x3a3640, 1.15));
+  root.add(new THREE.HemisphereLight(0xd8e0f0, 0x2c2a34, 1.0));
   const sun = new THREE.DirectionalLight(0xffe8d0, 0.75); sun.position.set(9, 15, 10); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -15, right: 15, top: 12, bottom: -12, near: 2, far: 60});
   sun.shadow.radius = 4; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; root.add(sun, sun.target);
@@ -168,7 +168,7 @@ export function buildLab(scene, renderer) {
   { const k = W.at(HX, FLOOR_Y, HZ, -Math.PI / 2); k.box(1.0, 0.9, 0.1, m(0x8a9098), 0, 0.75, 0, {r: 0.02}); k.box(0.8, 0.66, 0.04, m(0x5a6068), 0, 0.72, 0.05, {r: 0.02}); k.box(0.5, 0.05, 0.05, steel, 0, 0.9, 0.08, {r: 0.02});
     k.box(0.96, 0.08, 0.02, m(0xffd46c), 0, 0.32, 0.06); for (let i = 0; i < 6; i++) k.box(0.08, 0.08, 0.021, m(0x1a1c22), -0.4 + i * 0.16, 0.32, 0.062, {rz: 0.8});
     k.box(0.06, 0.06, 0.03, glow(C.green, 1.4), 0.6, 0.85, 0.05); k.box(0.06, 0.06, 0.03, glow(C.red, 0.6), 0.6, 0.72, 0.05); }
-  const hatchLamp = live(root, rbox(0.3, 0.12, 0.14, 0.03), glow(C.amber, 1.6), HX - 0.04, FLOOR_Y + 1.22, HZ); hatchLamp.rotation.y = -Math.PI / 2;
+  const hatchLamp = live(root, rbox(0.3, 0.12, 0.14, 0.03), glow(C.amber, 1.6).clone(), HX - 0.04, FLOOR_Y + 1.22, HZ); hatchLamp.rotation.y = -Math.PI / 2;
   const hatchLight = point(C.amber, 0.8, 3.5, HX - 0.6, FLOOR_Y + 1.3, HZ);
   { const s = label('SECURE DISPATCH', {w: 0.9, h: 0.13, bg: '#23272e', fg: '#ffd46c', size: 0.6, radius: 0.03}); s.position.set(HX - 0.06, FLOOR_Y + 1.12, HZ - 0.7); s.rotation.y = -Math.PI / 2; root.add(s); }
   { const k = W.at(P.trolley.x, FLOOR_Y, P.trolley.z, Math.PI / 2); Props.utilityCart(k, {color: 0xc8ccd4, bed: 0x5a6068}); k.box(0.4, 0.2, 0.3, m(0x1a1c22), 0.05, 0.98, 0, {r: 0.03}); k.box(0.25, 0.14, 0.2, m(0xb89a6a), -0.25, 0.95, 0.05, {r: 0.02}); }
@@ -190,7 +190,7 @@ export function buildLab(scene, renderer) {
   const upWall = (x0, z0, x1, z1, y0 = 0) => { const along = z0 === z1, len = Math.abs(along ? x1 - x0 : z1 - z0), h = upH - y0; UW.box(along ? len + 0.2 : 0.2, h, along ? 0.2 : len + 0.2, uWall, (x0 + x1) / 2, y0 + h / 2, (z0 + z1) / 2, {r: 0.02}); };
   upWall(HALL.minX, F, DOORS.hall[0], F); upWall(DOORS.hall[0], F, DOORS.hall[1], F, lintel); upWall(DOORS.hall[1], F, DOORS.lab[0], F); upWall(DOORS.lab[0], F, DOORS.lab[1], F, lintel); upWall(DOORS.lab[1], F, RX, F); upWall(RX, HALL.minZ, RX, F);
   for (const [x, z] of [[6.3, 0.2], [-6.3, 2.5], [6.3, 2.5]]) UW.box(0.42, upH, 0.42, uPillar, x, upH / 2, z, {r: 0.03});
-  for (const x of [-5.0, -0.6, 4.6]) UW.box(1.6, 0.9, 0.04, own(0x2a3a52, {roughness: 0.2, metalness: 0.4}), x, upH - 1.1, F + 0.11, {r: 0.02}); // high windows
+  for (const x of [-5.0, -0.6, 4.6]) UW.box(1.6, 0.9, 0.04, own(0xffe6bc, {emissive: 0xffc980, emissiveIntensity: 0.7, roughness: 0.3}), x, upH - 1.1, F + 0.11, {r: 0.02}); // high windows, lit from inside
   { const fs = label('ASHGROVE LABS · RESEARCH', {w: 3.6, h: 0.3, bg: '#23272e', fg: '#e9e4da', size: 0.62, radius: 0.04}); fs.position.set(0.6, upH - 0.3, F + 0.13); upperG.add(fs); }
 
   // --- The research park around the lab (scenery only: the detective's walkable area is still the lot) ----------
@@ -252,6 +252,86 @@ export function buildLab(scene, renderer) {
       W.cyl(0.06, 0.08, 4.0, trim, x, 2.0, z, {n: 10}); W.rod([x, 4.0, z], [x - 0.7 * s, 4.1, z], 0.04, trim); W.box(0.4, 0.12, 0.24, lampHead, x - 0.75 * s, 4.02, z, {r: 0.03}); }
     for (const [x, z, s] of [[-7.0, 4.3, 1.0], [7.0, 4.2, 0.95], [-15.0, 1.5, 1.2], [15.5, -1.0, 1.25], [-15.2, -4.0, 1.1], [-8.5, -7.4, 1.2], [8.0, -7.6, 1.15], [-1.5, -8.0, 1.0], [-11.0, RZ1 + 4.2, 1.2], [13.4, RZ1 + 3.4, 1.1], [16.2, RZ1 + 4.6, 1.2]]) {
       W.cyl(0.09, 0.13, 2.0, woodDark, x, 1.0, z, {n: 8}); canopy(W, x, 2.55, z, s, Math.round(x * 3 + z)); }
+  }
+
+  // --- Detail pass: atmosphere and finish ---------------------------------------------------------------------------
+  // Solid-coloured parts merge into one mesh whatever their colour (kit.js Batch), so the dressing below costs
+  // triangles, not draw calls; small parts use plain 12-triangle boxes. Light is faked where a real light would cost
+  // every pixel on a phone: additive pools on the floor, faint beams on the stage, glowing coves and windows.
+  {
+    const fb = (ctx, w, h, d, mt, x, y, z, o) => ctx.add(cached(`fb${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), mt, x, y, z, o);
+    const ink = m(0x2a2d33), yellow = m(0xf2c64a), unlitGlass = mat(0x1c2230, {roughness: 0.25, metalness: 0.3}), cove = glow(0xdfeaff, 1.3), lampGlow = glow(0xfff0c8, 1.6), downlight = glow(0xfff4d8, 1.6), lit = glow(0xffd9a0, 0.9);
+    // light pools: one radial gradient, two additive tints (warm hall and forecourt, cool lab)
+    const poolTex = canvasTexture(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+    const poolMat = c => new THREE.MeshBasicMaterial({map: poolTex, color: c, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false});
+    const warmPool = poolMat(0xffc890), coolPool = poolMat(0xb8d8ff), plane = cached('pool', () => new THREE.PlaneGeometry(1, 1));
+    const pool = (mt, x, y, z, s) => W.add(plane, mt, x, y, z, {rx: -Math.PI / 2, sx: s, sy: s});
+    for (const [x, z] of [[-4.8, -0.2], [-2.2, -1.6], [-4.2, 1.2]]) pool(warmPool, x, FLOOR_Y + 0.014, z, 3.4);
+    pool(warmPool, P.podium.x, FLOOR_Y + STAGE.h + 0.035, P.podium.z + 0.3, 2.2);
+    for (const [x, z] of [[1.2, -1.6], [4.4, -2.4], [4.2, 1.2]]) pool(coolPool, x, FLOOR_Y + 0.014, z, 3.4);
+    pool(warmPool, -0.5, FLOOR_Y + 0.03, 3.7, 4.2); // the forecourt, under the light from the doors
+    const KERB = LOT.maxZ + 0.3, RZ1 = KERB + 1.2 + 5.6;
+    for (const [x, z, y] of [[-5.35, KERB + 0.6, 0.035], [5.95, KERB + 0.6, 0.035], [-3.25, RZ1 + 0.4, 0.035], [11.75, RZ1 + 0.4, 0.035]]) pool(warmPool, x, y, z, 3.0);
+
+    // the stage: a lighting truss on the back wall, faint beams from its three fixtures, speakers, an LED edge
+    { const tz = HALL.minZ + 0.6, ty = FLOOR_Y + 3.45, x0 = SX - 1.75, x1 = SX + 1.75;
+      for (const y of [ty, ty - 0.24]) W.rod([x0, y, tz], [x1, y, tz], 0.025, ink);
+      for (let i = 0; i < 10; i++) { const xa = x0 + i * (x1 - x0) / 10, xb = x0 + (i + 1) * (x1 - x0) / 10; W.rod([xa, ty, tz], [xb, ty - 0.24, tz], 0.012, ink); }
+      for (const x of [x0, x1]) W.rod([x, ty, tz], [x, ty, HALL.minZ + 0.1], 0.02, ink);
+      const beamTex = canvasTexture(4, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+      const beam = new THREE.MeshBasicMaterial({map: beamTex, color: 0xfff0d0, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+      const top = FLOOR_Y + 3.27, bot = FLOOR_Y + STAGE.h + 0.02, bh = top - bot, beamG = cached('beam', () => new THREE.CylinderGeometry(0.06, 0.62, 1, 18, 1, true));
+      for (const dx of [-1.2, 0, 1.2]) W.add(beamG, beam, SX + dx, (top + bot) / 2, tz, {sy: bh});
+      for (const x of [STAGE.x0 + 0.35, STAGE.x1 - 0.3]) { const k = W.at(x, FLOOR_Y + STAGE.h, HALL.minZ + 0.45); k.box(0.42, 0.95, 0.36, m(0x1c1e22), 0, 0.475, 0, {r: 0.03}); k.cyl(0.13, 0.13, 0.02, m(0x34373e), 0, 0.32, 0.19, {rx: Math.PI / 2, n: 18}); k.cyl(0.06, 0.06, 0.02, m(0x34373e), 0, 0.72, 0.19, {rx: Math.PI / 2, n: 14}); }
+      fb(W, STAGE.x1 - STAGE.x0, 0.035, 0.02, cove, (STAGE.x0 + STAGE.x1) / 2, FLOOR_Y + STAGE.h - 0.07, STAGE.z1 + 0.012); }
+    // LED coves along the top of the tall walls
+    fb(W, HALL.maxX - HALL.minX - 0.3, 0.04, 0.05, cove, 0, FLOOR_Y + HALL.backWallH - 0.12, HALL.minZ + 0.13);
+    fb(W, 0.05, 0.04, HALL.maxZ - HALL.minZ - 0.3, cove, HALL.minX + 0.13, FLOOR_Y + HALL.backWallH - 0.12, (HALL.minZ + HALL.maxZ) / 2);
+    // the hall: a navy carpet under the seating, acoustic panels on the long wall, skirting
+    { const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.4), new THREE.MeshStandardMaterial({roughness: 0.95, map: canvasTexture(64, 64, (g, w) => { g.fillStyle = '#26304a'; g.fillRect(0, 0, w, w); g.fillStyle = '#2e3a58'; for (let i = 0; i < 8; i++) g.fillRect(0, i * 8, w, 3); }, [3, 4])}));
+      carpet.rotation.x = -Math.PI / 2; carpet.position.set(-4.45, FLOOR_Y + 0.009, -0.75); carpet.receiveShadow = true; root.add(carpet); }
+    [-3.95, -2.6, -1.3, 1.25].forEach((z, i) => { const k = W.at(HALL.minX + 0.13, FLOOR_Y + 2.25, z); k.box(0.05, 1.45, 1.0, m(i % 2 ? 0x2f5a5a : 0x2c3a5a), 0, 0, 0, {r: 0.02}); for (let j = 0; j < 4; j++) fb(k, 0.012, 1.3, 0.02, m(0x232c44), 0.03, 0, -0.36 + j * 0.24); });
+    const skirt = m(0x3a3f48);
+    fb(W, HALL.maxX - HALL.minX - 0.2, 0.1, 0.03, skirt, 0, FLOOR_Y + 0.05, HALL.minZ + 0.115);
+    fb(W, 0.03, 0.1, HALL.maxZ - HALL.minZ - 0.2, skirt, HALL.minX + 0.115, FLOOR_Y + 0.05, (HALL.minZ + HALL.maxZ) / 2);
+    fb(W, 0.03, 0.1, HALL.maxZ - HALL.minZ - 0.2, skirt, HALL.maxX - 0.115, FLOOR_Y + 0.05, (HALL.minZ + HALL.maxZ) / 2);
+    for (const [a, b] of [[HALL.minX + 0.1, DOORS.hall[0]], [DOORS.hall[1], DOORS.lab[0]], [DOORS.lab[1], HALL.maxX - 0.1]]) fb(W, b - a, 0.1, 0.03, skirt, (a + b) / 2, FLOOR_Y + 0.05, HALL.maxZ - 0.115);
+    // the glass partition: a frosted band at eye height, as glass walls in labs have
+    { const frost = mat(0xf4f8ff, {transparent: true, opacity: 0.5, roughness: 0.4, depthWrite: false});
+      for (const i of GLASS_WALLS) { const [x0, z0, x1, z1] = WALLS[i], len = Math.abs(z1 - z0), cz = (z0 + z1) / 2; fb(W, 0.05, 0.2, len, frost, x0, FLOOR_Y + 1.2, cz); fb(W, 0.05, 0.03, len, frost, x0, FLOOR_Y + 1.38, cz); } }
+    // the lab: safety markings round the hatch, the dock and the rack; a whiteboard and a clock on the back wall
+    const outline = (x0, x1, z0, z1, mt = yellow, t = 0.06) => { const y = FLOOR_Y + 0.011; fb(W, x1 - x0, 0.004, t, mt, (x0 + x1) / 2, y, z0); fb(W, x1 - x0, 0.004, t, mt, (x0 + x1) / 2, y, z1); fb(W, t, 0.004, z1 - z0, mt, x0, y, (z0 + z1) / 2); fb(W, t, 0.004, z1 - z0, mt, x1, y, (z0 + z1) / 2); };
+    outline(5.35, 6.28, -2.35, -0.85); for (let i = 0; i < 7; i++) fb(W, 0.12, 0.004, 0.5, i % 2 ? ink : yellow, 5.5 + i * 0.12, FLOOR_Y + 0.012, -1.6, {ry: 0.6}); // keep-clear hatching at the hatch
+    outline(P.dock.x - P.dock.w / 2 - 0.3, P.dock.x + P.dock.w / 2 + 0.3, P.dock.z - P.dock.d / 2 - 0.3, P.dock.z + P.dock.d / 2 + 0.35);
+    outline(P.rack.x - 0.6, P.rack.x + 0.6, HALL.minZ + 0.1, P.rack.z + 0.75);
+    { const k = W.at(P.station.x, FLOOR_Y + 2.05, HALL.minZ + 0.13); k.box(1.5, 0.85, 0.04, m(0xc8ccd4), 0, 0, 0, {r: 0.02}); fb(k, 1.42, 0.77, 0.01, m(0xf8f8f4), 0, 0, 0.022);
+      const marker = [m(0x2f5a9a), m(0xc8243e), m(0x2f7f5a)];
+      [[-0.5, 0.22, 0.42, 0], [-0.5, 0.08, 0.3, 0], [-0.1, -0.15, 0.5, 0.4], [0.35, 0.2, 0.3, 0], [0.35, 0.05, 0.22, 0], [0.25, -0.22, 0.36, -0.3]].forEach(([x, y, w, r], i) => fb(k, w, 0.018, 0.005, marker[i % 3], x, y, 0.03, {rz: r}));
+      for (const [x, y] of [[-0.55, -0.2], [0.55, -0.12]]) k.cyl(0.07, 0.07, 0.006, marker[0], x, y, 0.03, {rx: Math.PI / 2, n: 14}); fb(k, 1.3, 0.04, 0.06, m(0x9aa3ad), 0, -0.45, 0.04); }
+    Props.wallClock(W.at(1.95, FLOOR_Y + 2.45, HALL.minZ + 0.12));
+    for (const x of [2.4, 5.0]) Props.ventGrille(W.at(x, FLOOR_Y + 3.3, HALL.minZ + 0.12), {w: 0.6, h: 0.3});
+
+    // outside: lit ribbon windows along the front, canopies over both doors, bollards, hedges, the neighbours' walls
+    for (const [a, b] of [[-6.1, -4.65], [-2.35, -1.25], [-0.75, 1.95], [4.15, 6.1]]) {
+      const cx = (a + b) / 2, w = b - a, z = HALL.maxZ + 0.115; fb(W, w, 0.62, 0.012, lit, cx, FLOOR_Y + 0.78, z);
+      fb(W, w + 0.06, 0.04, 0.06, steel, cx, FLOOR_Y + 1.11, z + 0.01); fb(W, w + 0.1, 0.05, 0.12, steel, cx, FLOOR_Y + 0.45, z + 0.03);
+      for (let k = 1; k < Math.round(w / 0.7); k++) fb(W, 0.035, 0.62, 0.03, steel, a + k * w / Math.round(w / 0.7), FLOOR_Y + 0.78, z + 0.01); }
+    for (const [a, b] of [DOORS.hall, DOORS.lab]) { const cx = (a + b) / 2, w = b - a + 0.8, y = lintel + 0.08, z = HALL.maxZ + 0.62;
+      UW.box(w, 0.12, 1.05, m(0x5f7390), cx, y, z, {r: 0.03}); fb(UW, w + 0.02, 0.03, 1.07, m(0xd8d4cc), cx, y + 0.07, z);
+      for (const dx of [-w / 2 + 0.15, w / 2 - 0.15]) UW.rod([cx + dx, y + 0.05, HALL.maxZ + 1.08], [cx + dx, y + 0.85, HALL.maxZ + 0.12], 0.015, steel);
+      for (const dx of [-w / 4, w / 4]) UW.cyl(0.07, 0.07, 0.015, downlight, cx + dx, y - 0.065, z + 0.1, {n: 12}); }
+    for (let x = -6.2; x <= 6.2; x += 1.55) { if (Math.abs(x + 0.5) < 1.6 || Math.abs(x + 4.6) < 0.5 || Math.abs(x - 5.2) < 0.5) continue;
+      W.cyl(0.075, 0.085, 0.72, ink, x, 0.38, KERB + 0.28, {n: 10}); W.cyl(0.08, 0.08, 0.06, lampGlow, x, 0.62, KERB + 0.28, {n: 10}); }
+    const hedge = m(0x2f5232), hedgeTop = m(0x3a6a3c);
+    for (const s of [-1, 1]) { const x = s * 7.12; W.box(0.42, 0.55, 7.0, hedge, x, 0.3, -1.1, {r: 0.15}); for (let z = -4.3; z <= 2.1; z += 0.8) W.blob(0.26, hedgeTop, x, 0.58, z + (s > 0 ? 0.2 : 0), {detail: 1}); }
+    for (const z of [-3.6, -1.6, 0.4, 2.2]) fb(W, 0.03, 3.2, 0.06, m(0x5a6270), -7.38, FLOOR_Y + 1.5, z); // the data centre's panel joints
+    for (const x of [-12.6, -10.4, -8.2]) fb(W, 0.06, 3.2, 0.03, m(0x5a6270), x, FLOOR_Y + 1.5, 2.83);
+    for (const z of [-3.6, -1.2, 1.2]) { fb(W, 0.04, 0.75, 1.2, unlitGlass, 13.62, FLOOR_Y + 0.95, z); fb(W, 0.06, 0.05, 1.3, steel, 13.63, FLOOR_Y + 0.55, z); } // Building 2's side windows
+    // stars over the park (one draw call, unaffected by fog)
+    { const n = 160, pos = new Float32Array(n * 3); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, e = 0.25 + rnd() * 1.1, r = 90; pos[i * 3] = Math.cos(a) * Math.cos(e) * r; pos[i * 3 + 1] = Math.sin(e) * r; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      root.add(new THREE.Points(g, new THREE.PointsMaterial({color: 0xdfe6ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.75, depthWrite: false}))); }
   }
   UB.flush(upperG);
   const y0 = FLOOR_Y + HALL.backWallH, o = 0.25;
