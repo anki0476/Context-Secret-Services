@@ -33,6 +33,8 @@ Posting, commenting and joining are always optional and never block progress.
 - **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (8 cases so far). When every case has been posted, the daily post stops until new cases are added.
 - **Season 1 starts on 9 December 2026.** From that day every case is posted again from the start, one a day, as "Daily Case #1", "#2" and so on, with fresh leaderboards, streaks and Detective titles. Season 1 flair replaces the earlier titles. The earlier boards are kept for 30 days, then deleted.
 - **Detective titles and flair** are awarded by the same daily job. The flair is plain subreddit user flair ("Detective of the Week" and so on). It's removed when the player no longer holds a title.
+- **Leaderboards and flair are on by default, and players can turn them off.** The theory board says, before the case is closed, that closing it adds the player's username to the leaderboards and can earn flair. **Privacy & data** (in Settings and the pause menu) has a switch: turning it off removes the player from every board and Detective table and removes their flair, and later solves stay private. Their own results, streak, ending and result card are unchanged.
+- **Solves are checked by the server.** The server times each case itself, from opening to closing, and only ranks a solve whose time, hint counts and filed clues are possible for that case. A solve that fails the check still gets its ending and result card; it just isn't on the leaderboards.
 - **The "Case suggestions" thread** is a normal text post that the app account creates the first time a player suggests a case. Suggestions are normal Reddit comments: moderate them with Reddit's usual tools. If the thread is removed, the next suggestion starts a new one.
 - **Player captions are normal Reddit comments.** Moderate them with Reddit's usual tools. A removed, deleted, edited or spam comment drops out of the in-game gallery the next time the gallery opens. The game keeps no copy of comment text.
 
@@ -41,8 +43,11 @@ Posting, commenting and joining are always optional and never block progress.
 All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is sent outside Reddit: the app has no external web access and uses no AI service.
 
 - **Per player:** Reddit user id and username, solve results per case (time, hints, clues found, grade), daily streak, Detective points per day/week/month/year.
-- **Leaderboards** show Reddit usernames.
-- **Deleted accounts:** each day the app checks stored players against Reddit. When an account no longer exists, its id, username, results, leaderboard entries, titles and flair record are all removed. Detective point tables for past days, weeks, months and years expire on their own (after 3, 16, 40 and 400 days).
+- **Leaderboards, Detective tables and flair** show Reddit usernames, unless the player has turned them off in Privacy & data.
+- **Case timer:** while a case is open, the server keeps its start time and a heartbeat so it can time the solve. An unfinished timer is deleted after 30 days.
+- **Settings:** whether the player has turned leaderboards off.
+- **Privacy & data** in the game explains all of this to players, links to the moderators for questions, and has **Delete my game data**, which removes everything listed here for that player at once (results, streak, timers, board entries, Detective points and titles, flair and settings).
+- **Deleted accounts:** each day the app checks stored players against Reddit. When an account no longer exists, its id, username, results, timers, settings, leaderboard and Detective entries, titles and flair are all removed, for every case and both seasons. Detective point tables for past days, weeks, months and years expire on their own (after 3, 16, 40 and 400 days).
 - **Diagnostics:** the game sends anonymous device and performance information (browser user-agent, screen size, graphics capabilities, frame timings, load errors) to the app's server log. This is used to fix phone bugs. It includes no username or user id and isn't stored in the database.
 - **Comments:** gallery captions are read live from the post's comments each time. Nothing is stored.
 - **Case suggestions:** the text is posted to Reddit only, never stored by the app. The app keeps the suggestions thread's post id and, for each player who suggests, a marker that expires after one day (for the one-a-day limit).
@@ -59,7 +64,7 @@ All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is
 | Menu item | What it does |
 |---|---|
 | **Publish next daily case** | Posts the next unpublished case right now and opens it. The daily schedule carries on from there. |
-| **Post current case playtest** | Posts the newest case as a "[Playtest]" post without touching the daily schedule. |
+| **Post newest case (demo)** | Posts the newest case as a standalone demo post without touching the daily schedule. |
 | **Crown detectives now** | Awards Detective of the Day/Week/Month/Year for any period that has ended and updates flair (the daily job also does this). |
 
 ### Permissions the app uses

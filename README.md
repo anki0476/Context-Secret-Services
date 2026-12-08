@@ -2,7 +2,7 @@
 
 **A daily 3D detective game you play inside a Reddit post.** You're a cat detective working for Chief Marlowe. Each case opens as a newspaper front page with a viral photo everyone has already judged. Walk the 3D scene, talk to the people there, collect evidence, rebuild what really happened, and see the corrected front page.
 
-This repository holds the live version, the one installed on Reddit as **v0.0.50**: **8 fictional cases** (Case 4 is now *The Last Safe*; the original Case 4 is shelved for a redesign in `context-secret-services-demo/shelved/`), playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
+This repository holds the live version, the one installed on Reddit as **v0.0.58**: **8 fictional cases** (Case 4 is now *The Last Safe*; the original Case 4 is shelved for a redesign in `context-secret-services-demo/shelved/`), playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
 
 - [Play in the community: r/ContextSecretServices](https://www.reddit.com/r/ContextSecretServices/)
 - [Devvit app](https://developers.reddit.com/apps/context-secret-svc)
@@ -50,7 +50,7 @@ npx devvit upload
 npx devvit install ContextSecretServices
 ```
 
-Upload runs the client and server build commands in `devvit.json`. Credentials are not included. Moderator menu items in the subreddit: **Publish next daily case**, **Post current case playtest** (the newest case, without changing the schedule) and **Crown detectives now**.
+Upload runs the client and server build commands in `devvit.json`. Credentials are not included. Moderator menu items in the subreddit: **Publish next daily case**, **Post newest case (demo)** (the newest case, without changing the daily schedule) and **Crown detectives now**.
 
 ## Character production
 
@@ -64,7 +64,7 @@ Copy `character-production/output/calico-animated/calico-detective.glb` to `cont
 
 ## Community and content status
 
-Reports are previewed/copied, explicitly posted by players in Reddit comments, and shown in-game only after moderator approval and eligibility filtering. See `context-secret-services-demo/COMMUNITY-FLOW.md`. Discussion and support use Reddit. Players can also pitch storylines through Suggest a Case; those go to a normal Reddit comment thread. There are 8 cases, a daily scheduler, per-case leaderboards, streaks and Detective titles. Live AI case generation is not part of the game.
+After solving, a player can write a short spoiler-tagged caption, preview it, and press **Post** to publish it as a normal Reddit comment from their own account. Nothing is posted unless they press Post. The in-game gallery reads those comments live and leaves out removed, spam, edited and deleted ones, so moderators use Reddit's usual tools. See `context-secret-services-demo/COMMUNITY-FLOW.md`. Discussion and support use Reddit. Players can also pitch storylines through Suggest a Case; those go to a normal Reddit comment thread. There are 8 cases, a daily scheduler, per-case leaderboards, streaks and Detective titles. Players can turn leaderboards and flair off, or delete their game data, under **Privacy & data**; solves are timed and checked by the server before they count. Live AI case generation is not part of the game.
 
 ## Included and excluded files
 

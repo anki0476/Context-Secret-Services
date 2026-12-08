@@ -44,6 +44,18 @@ export function cleanSolve(body, serverTimeMs) {
     found: n(body?.found, 20), total: n(body?.total, 20),
   };
 }
+// A ranked solve must be timed by the server's own case clock (opened by /api/start, kept by heartbeats) and must
+// fit the case it claims to close: the right evidence total, at least the clues the case needs, whole numbers.
+// Anything else still gets its ending and result card; it just doesn't go on the boards.
+export const MIN_SOLVE_MS = 30_000;
+export function verifySolve(body, serverTimeMs, meta) {
+  if (serverTimeMs == null) return {ok: false, reason: 'untimed'};
+  const whole = (v, max) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
+  const found = body?.found, total = body?.total;
+  const fits = serverTimeMs >= MIN_SOLVE_MS && whole(body?.lens, 99) && whole(body?.wrong, 99) && whole(found, 99) && whole(total, 99)
+    && (!meta?.clues || (total === meta.clues && found <= total && found >= (meta.required || 0)));
+  return fits ? {ok: true, solve: cleanSolve(body, serverTimeMs)} : {ok: false, reason: 'unverified'};
+}
 export const hintsUsed = s => s.lens + s.riddle + s.wrong;
 
 // Sorted-set scores: lower is better for case boards (read ascending).

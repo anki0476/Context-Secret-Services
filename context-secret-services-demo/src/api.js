@@ -42,7 +42,7 @@ async function local(method, path, body) {
   const url = new URL(path, location.origin), today = utcDay(), user = store.get('user', null);
   if (path.startsWith('/api/case')) {
     const id = caseMeta(localCaseId()) ? localCaseId() : DEFAULT_CASE, prior = store.get('solve:' + id, null), meta = caseMeta(id);
-    return {caseId: id, number: meta.number, title: meta.title, day: Number(url.searchParams.get('day')) || null, signedIn: true, local: true, solved: Boolean(prior), result: prior, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}};
+    return {caseId: id, number: meta.number, title: meta.title, day: Number(url.searchParams.get('day')) || null, signedIn: true, local: true, solved: Boolean(prior), result: prior, streak: {current: liveStreak(user, today), best: Number(user?.best || 0)}, prefs: store.get('prefs', {ranked: true, noticed: false}), nextCase: 'tomorrow'};
   }
   if (path.startsWith('/api/start')) { const k = 'clock:' + body.caseId; if (!store.get('solve:' + body.caseId, null)) store.set(k, openSitting(readClock(store.get(k, null)), Date.now())); /* adds to the same clock, like the server */ return {ok: true}; }
   if (path.startsWith('/api/tick')) { const k = 'clock:' + body.caseId, c = readClock(store.get(k, null)); if (c && !store.get('solve:' + body.caseId, null)) store.set(k, heartbeat(c, Date.now())); return {ok: true}; }
@@ -52,6 +52,7 @@ async function local(method, path, body) {
     const solve = cleanSolve(body, clockTotal(readClock(store.get('clock:' + body.caseId, null)), Date.now()));
     const result = {...solve, grade: grade(solve).letter, day: today}, s = nextStreak(user, today);
     store.set('solve:' + body.caseId, result); store.set('user', {streak: s.streak, best: s.best, lastDay: s.lastDay});
+    if (store.get('prefs', {})?.ranked === false) return {ranked: false, reason: 'private', result, streak: {current: s.streak, best: s.best}}; // same as the server: kept, not ranked
     const boards = store.get('boards:' + body.caseId, {}), scores = boardScores(solve);
     for (const b of ['time', 'hints', 'lens']) boards[b] = scores[b];
     store.set('boards:' + body.caseId, boards);
@@ -72,6 +73,8 @@ async function local(method, path, body) {
     const entries = pts ? [{rank: 1, name: LOCAL_NAME, points: pts, solves: 1, me: true}] : [];
     return {period, key, label: periodLabel(period, key), entries, me: entries[0] || null, total: entries.length, reigning: {}, local: true};
   }
+  if (path.startsWith('/api/prefs') && body?.erase === true) { try { Object.keys(localStorage).filter(k => k.startsWith('css:') && !/^css:(music|sfx)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {} return {ok: true, local: true, prefs: {ranked: true, noticed: false}}; }
+  if (path.startsWith('/api/prefs')) { const p = {...store.get('prefs', {ranked: true, noticed: false})}; if (body?.noticed === true) p.noticed = true; if (typeof body?.ranked === 'boolean') { p.ranked = body.ranked; p.noticed = true; } store.set('prefs', p); return {ok: true, local: true, prefs: p}; }
   if (path.startsWith('/api/subscribe')) return {ok: true, local: true};
   if (path.startsWith('/api/report')) return {ok: false, local: true, reason: 'local'};
   if (path.startsWith('/api/suggest')) return method === 'GET' ? {url: null, local: true} : {ok: false, local: true, reason: 'local'};
@@ -95,6 +98,7 @@ export const submitSolve = (caseId, stats) => api('POST', '/api/solve', {caseId,
 export const getLeaderboard = (caseId, board) => api('GET', `/api/leaderboard?caseId=${encodeURIComponent(caseId)}&board=${encodeURIComponent(board)}`);
 export const getDetectives = period => api('GET', `/api/detectives?period=${encodeURIComponent(period)}`);
 export const subscribe = () => api('POST', '/api/subscribe');
+export const setPrefs = prefs => api('POST', '/api/prefs', prefs);
 export const postReport = (caseId, caption) => api('POST', '/api/report', {caseId, caption});
 export const postSuggestion = (title, story) => api('POST', '/api/suggest', {title, story});
 export const getSuggestionThread = () => api('GET', '/api/suggest');

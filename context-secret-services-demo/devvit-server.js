@@ -2,8 +2,8 @@ import { createServer, getServerPort, context } from '@devvit/server';
 import { reddit } from '@devvit/reddit';
 import { redis } from '@devvit/redis';
 import {galleryReport, makeReport, makeSuggestion} from './src/community-reports.js';
-import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
-import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
+import {CATALOG, SHELVED, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
+import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, verifySolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
 // ---------------------------------------------------------------- helpers
 const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(s)}); res.end(s); }; // menu actions need Content-Length
@@ -16,6 +16,7 @@ async function readBody(req) {
 // so the earlier test data is never mixed in (it is retired, see retireOldSeason). Before the season starts, only
 // the first PRESEASON_CASES cases are posted, so the new ones stay unseen until their day.
 const SEASON_START = '2026-12-09', PRESEASON_CASES = 7;
+const PREFS = u => `prefs:${u}`;               // hash: unranked ('1' = off the boards and flair), noticed ('1' = saw the note); kept across seasons
 const SUGGEST_THREAD = 'suggest:thread'; // shared by every season: one community thread for case suggestions
 const inSeason = (day = utcDay()) => day >= SEASON_START;
 const S = (season = inSeason()) => season ? 's1:' : '';
@@ -74,6 +75,16 @@ async function publishNext() {
   return {post, caseMeta: next, day};
 }
 
+// When the next daily case will appear: 'today' (not posted yet today), 'tomorrow', or null (every case is out).
+async function nextCaseWhen() {
+  try {
+    if (!inSeason()) return 'tomorrow'; // the season starts tomorrow with Case #1
+    const released = await redis.hGetAll(K.released) || {};
+    if (!CATALOG.some(c => !released[c.id])) return null;
+    return (await redis.get(K.lastPublish)) === utcDay() ? 'tomorrow' : 'today';
+  } catch { return 'tomorrow'; }
+}
+
 // Before 2026-12-06 the solve clock ran from a player's first-ever open of a case, so a case opened one day and
 // solved the next was timed at hours (up to the ~27.7 h cap). Those times are not real and can't be recovered,
 // so once per case they leave the boards and the solve is cleared: the player can solve again and get a true time.
@@ -130,6 +141,7 @@ async function crownWinners(today = utcDay()) {
 // checks a batch of players; if Reddit no longer knows them (by id and by name), everything we stored about them goes.
 const SWEEP_BATCH = 40;
 const PERIOD_TTL = {day: 3, week: 16, month: 40, year: 400};          // days a period's running table is kept
+const CLOCK_TTL = 30 * 86400;                                        // an unfinished case clock is dropped after 30 days
 async function rememberPlayer(userId, name) { await redis.hSet(K.players, {[userId]: name}); }
 async function backfillPlayers() {
   if (await redis.get(K.meta('players:backfilled:v1'))) return;
@@ -143,24 +155,45 @@ async function backfillPlayers() {
   }
   await redis.set(K.meta('players:backfilled:v1'), '1');
 }
+// Every Detective period table a player could be in: each day, week, month and year from the first test day to today.
+const FIRST_DAY = '2026-11-01';
+function allPeriodKeys(today = utcDay()) {
+  const sets = {day: new Set(), week: new Set(), month: new Set(), year: new Set()};
+  for (let t = Date.parse(FIRST_DAY + 'T00:00:00Z'), end = Date.parse(today + 'T00:00:00Z'); t <= end; t += 86_400_000) {
+    const k = periodKeys(utcDay(t)); for (const p of DETECTIVE_PERIODS) sets[p].add(k[p]);
+  }
+  return Object.entries(sets).flatMap(([p, ks]) => [...ks].map(k => [p, k]));
+}
+// Takes a player off every public board, Detective table, title and flair (both seasons). Their own results stay.
+async function unrankPlayer(name, today = utcDay()) {
+  if (!name) return;
+  const periods = allPeriodKeys(today);
+  for (const O of [keysFor(true), keysFor(false)]) {
+    for (const c of [...CATALOG, ...SHELVED]) for (const b of ['time', 'hints', 'lens']) await redis.zRem(O.board(c.id, b), [name]);
+    await redis.zRem(O.streakBoard, [name]);
+    for (const [p, k] of periods) { await redis.zRem(O.dotd(p, k), [name]); await redis.zRem(O.dotdSolves(p, k), [name]); }
+    const reigning = await redis.hGetAll(O.reigning) || {};
+    for (const [p, v] of Object.entries(reigning)) { try { if (JSON.parse(v).name === name) await redis.hDel(O.reigning, [p]); } catch {} }
+    for (const p of DETECTIVE_PERIODS) {
+      const crowned = await redis.hGetAll(O.crowned(p)) || {};
+      for (const [k, v] of Object.entries(crowned)) { try { if (JSON.parse(v).name === name) await redis.hSet(O.crowned(p), {[k]: JSON.stringify({name: null, key: k})}); } catch {} }
+    }
+    if (await redis.hGet(O.flaired, name)) {
+      try { let sub = context.subredditName; if (!sub) sub = (await reddit.getCurrentSubreddit()).name; await reddit.removeUserFlair(sub, name); } catch {}
+      await redis.hDel(O.flaired, [name]);
+    }
+  }
+}
+// A deleted account: everything keyed by its id or name goes, in both seasons, for every case (shelved ones too).
 async function forgetPlayer(userId, name, today = utcDay()) {
-  for (const c of CATALOG) {
-    await redis.hDel(K.solves(c.id), [userId]);
-    await redis.del(K.start(c.id, userId));
-    for (const b of ['time', 'hints', 'lens']) await redis.zRem(K.board(c.id, b), [name]);
+  await unrankPlayer(name, today);
+  for (const O of [keysFor(true), keysFor(false)]) {
+    for (const c of [...CATALOG, ...SHELVED]) { await redis.hDel(O.solves(c.id), [userId]); await redis.del(O.start(c.id, userId)); }
+    await redis.del(O.user(userId));
+    await redis.hDel(O.players, [userId]);
   }
-  await redis.zRem(K.streakBoard, [name]);
-  const keys = [periodKeys(today), ...closedPeriods(today).map(({period, key}) => ({[period]: key}))];
-  for (const set of keys) for (const [p, k] of Object.entries(set)) { await redis.zRem(K.dotd(p, k), [name]); await redis.zRem(K.dotdSolves(p, k), [name]); }
-  const reigning = await redis.hGetAll(K.reigning) || {};
-  for (const [p, v] of Object.entries(reigning)) { try { if (JSON.parse(v).name === name) await redis.hDel(K.reigning, [p]); } catch {} }
-  for (const p of DETECTIVE_PERIODS) {
-    const crowned = await redis.hGetAll(K.crowned(p)) || {};
-    for (const [k, v] of Object.entries(crowned)) { try { if (JSON.parse(v).name === name) await redis.hSet(K.crowned(p), {[k]: JSON.stringify({name: null, key: k})}); } catch {} }
-  }
-  await redis.hDel(K.flaired, [name]);
-  await redis.del(K.user(userId));
-  await redis.hDel(K.players, [userId]);
+  await redis.del(`suggested:${userId}`);
+  await redis.del(PREFS(userId));
 }
 async function sweepDeletedAccounts() {
   await backfillPlayers();
@@ -216,7 +249,10 @@ async function route(req, res, url) {
       const [user, prior] = await Promise.all([redis.hGetAll(K.user(userId)), redis.hGet(K.solves(caseId), userId)]);
       out.streak = {current: liveStreak(user, utcDay()), best: Number(user?.best || 0)};
       if (prior) { out.solved = true; out.result = JSON.parse(prior); }
+      const prefs = await redis.hGetAll(PREFS(userId)) || {};
+      out.prefs = {ranked: prefs.unranked !== '1', noticed: prefs.noticed === '1'};
     }
+    out.nextCase = await nextCaseWhen();
     try { out.solvers = Number(await redis.hLen(K.solves(caseId))) || 0; } catch { out.solvers = 0; }
     return json(res, 200, out);
   }
@@ -224,8 +260,13 @@ async function route(req, res, url) {
   if (method === 'POST' && path === '/api/start') {
     const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), userId = context.userId;
     // Every sitting adds to the same clock: time already played is kept, the time the case was closed is not.
-    if (userId && !(await redis.hGet(K.solves(caseId), userId)))
+    if (userId && !(await redis.hGet(K.solves(caseId), userId))) {
+      // The clock holds the player's id, so the player joins the deleted-account sweep from their first start,
+      // and an unfinished clock expires on its own after CLOCK_TTL.
+      if (!(await redis.hGet(K.players, userId))) { try { const name = await reddit.getCurrentUsername(); if (name) await rememberPlayer(userId, name); } catch {} }
       await redis.set(K.start(caseId, userId), JSON.stringify(openSitting(readClock(await redis.get(K.start(caseId, userId))), Date.now())));
+      await redis.expire(K.start(caseId, userId), CLOCK_TTL);
+    }
     return json(res, 200, {ok: true});
   }
 
@@ -233,8 +274,11 @@ async function route(req, res, url) {
   if (method === 'POST' && path === '/api/tick') {
     const body = await readBody(req), caseId = caseFrom(body.caseId) || await currentCase(), userId = context.userId;
     if (userId && !(await redis.hGet(K.solves(caseId), userId))) {
+      // A heartbeat with no clock (the start call was lost on a bad connection) opens one, so the solve is still timed.
       const c = readClock(await redis.get(K.start(caseId, userId)));
-      if (c) await redis.set(K.start(caseId, userId), JSON.stringify(heartbeat(c, Date.now())));
+      if (!c && !(await redis.hGet(K.players, userId))) { try { const name = await reddit.getCurrentUsername(); if (name) await rememberPlayer(userId, name); } catch {} }
+      await redis.set(K.start(caseId, userId), JSON.stringify(heartbeat(c, Date.now())));
+      await redis.expire(K.start(caseId, userId), CLOCK_TTL);
     }
     return json(res, 200, {ok: true});
   }
@@ -250,18 +294,25 @@ async function route(req, res, url) {
       for (const b of ['time', 'hints', 'lens']) ranks[b] = await rankOf(caseId, b, name);
       return json(res, 200, {ranked: false, reason: 'replay', result, ranks, streak: {current: liveStreak(user, utcDay()), best: Number(user?.best || 0)}});
     }
+    // Only a solve the server timed itself, and that fits this case, is recorded (see verifySolve). Anything else
+    // keeps its ending and result card on the player's screen but changes nothing here: no boards, streak or points.
     const played = clockTotal(readClock(await redis.get(K.start(caseId, userId))), Date.now());
-    const solve = cleanSolve(body, played);
+    const check = verifySolve(body, played, caseMeta(caseId));
+    if (!check.ok) { console.log('[solve] not ranked', caseId, check.reason); return json(res, 200, {ranked: false, reason: check.reason, streak: {current: liveStreak(user, utcDay()), best: Number(user?.best || 0)}}); }
+    const solve = check.solve;
     const result = {...solve, grade: grade(solve).letter, day: utcDay()};
     const s = nextStreak(user, utcDay());
     const scores = boardScores(solve);
+    await rememberPlayer(userId, name);
     await redis.hSet(K.solves(caseId), {[userId]: JSON.stringify(result)});
     await redis.hSet(K.user(userId), {streak: String(s.streak), best: String(s.best), lastDay: s.lastDay, name, solved: String(Number(user?.solved || 0) + 1)});
+    await redis.del(K.start(caseId, userId));
+    // A player who switched "Leaderboards & flair" off keeps their own result and streak, but stays off every
+    // public board, the Detective tables and flair.
+    if ((await redis.hGet(PREFS(userId), 'unranked')) === '1') return json(res, 200, {ranked: false, reason: 'private', result, streak: {current: s.streak, best: s.best}});
     for (const b of ['time', 'hints', 'lens']) await redis.zAdd(K.board(caseId, b), {member: name, score: scores[b]});
     await redis.zAdd(K.streakBoard, {member: name, score: s.best});
-    await redis.del(K.start(caseId, userId));
     const award = detectivePoints(solve, s.streak), keys = periodKeys(utcDay());
-    await rememberPlayer(userId, name);
     for (const p of DETECTIVE_PERIODS) {
       await redis.zIncrBy(K.dotd(p, keys[p]), name, award.points); await redis.zIncrBy(K.dotdSolves(p, keys[p]), name, 1);
       // Each period table expires a while after its last solve; that is always after it closes and is crowned.
@@ -297,6 +348,27 @@ async function route(req, res, url) {
     const reigning = {}; const raw = await redis.hGetAll(K.reigning) || {};
     for (const p of DETECTIVE_PERIODS) if (raw[p]) { try { const w = JSON.parse(raw[p]); reigning[p] = {...w, title: DETECTIVE_TITLES[p], label: periodLabel(p, w.key)}; } catch {} }
     return json(res, 200, {period, key, label: periodLabel(period, key), entries, me, total: await redis.zCard(zkey), reigning});
+  }
+
+  // Player preferences: "Leaderboards & flair" on/off, and that they've seen the note about it. Switching off takes
+  // them off every board, Detective table, title and flair straight away; their own results and streak stay.
+  if (method === 'POST' && path === '/api/prefs') {
+    const userId = context.userId;
+    if (!userId) return json(res, 200, {ok: false, reason: 'signin'});
+    const body = await readBody(req);
+    // "Delete my game data": the same full removal as a deleted Reddit account.
+    if (body.erase === true) {
+      let name = null; try { name = await reddit.getCurrentUsername(); } catch {}
+      try { await forgetPlayer(userId, name); } catch (e) { console.error('erase failed', e?.message); return json(res, 200, {ok: false, reason: 'failed'}); }
+      return json(res, 200, {ok: true, prefs: {ranked: true, noticed: false}});
+    }
+    if (body.noticed === true) await redis.hSet(PREFS(userId), {noticed: '1'});
+    if (body.ranked === false) {
+      await redis.hSet(PREFS(userId), {unranked: '1', noticed: '1'});
+      try { const name = await reddit.getCurrentUsername(); await unrankPlayer(name); } catch (e) { console.error('unrank failed', e?.message); }
+    } else if (body.ranked === true) await redis.hDel(PREFS(userId), ['unranked']);
+    const prefs = await redis.hGetAll(PREFS(userId)) || {};
+    return json(res, 200, {ok: true, prefs: {ranked: prefs.unranked !== '1', noticed: prefs.noticed === '1'}});
   }
 
   if (method === 'POST' && path === '/api/subscribe') {

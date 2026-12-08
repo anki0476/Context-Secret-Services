@@ -221,6 +221,7 @@ dialog.kit-dialog::backdrop{background:radial-gradient(ellipse at center,#20140b
 .kit-theory-letter{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid #cdb184;font:400 16px/1 var(--k-serif);color:var(--k-ink-2)}
 .kit-theory-card.selected .kit-theory-letter{background:var(--k-coral);border-color:var(--k-coral-d);color:#fff}
 .kit-feedback{min-height:1.4em;margin:12px 0 0!important}
+.kit-rank-note{margin:8px 0 0!important;font:500 12px/1.35 var(--k-round)!important;color:var(--k-ink-2);text-align:right}
 .kit-feedback.wrong{padding:10px 14px;background:#e8805f1f;border-left:4px solid var(--k-coral);border-radius:0 10px 10px 0;color:#7a3a26!important}
 
 /* result card */

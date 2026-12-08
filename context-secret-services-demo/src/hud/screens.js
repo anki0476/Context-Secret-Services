@@ -133,11 +133,11 @@ export function createRiddleCard(riddle, reduced, hints = [], onHint) {
 }
 
 // ---------------------------------------------------------------- what really happened?
-export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved, onWrong}) {
+export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved, onWrong, rankNote}) {
   const d = dialog('theory-dialog', 'kit-theory', 'What really happened?');
   d.innerHTML = `<div class="kit-card kit-board">${closeBtn('Close')}<span class="kit-stamp">The picture isn’t the whole story</span><h2>What really happened?</h2>
     <div class="kit-board-evidence"></div><p class="kit-sub">Choose the explanation your evidence supports.</p><div class="kit-theories"></div>
-    <p class="kit-feedback" role="status"></p><div class="kit-actions"><button class="kit-pop kit-test" disabled>Test this explanation</button></div></div>`;
+    <p class="kit-feedback" role="status"></p><p class="kit-rank-note"></p><div class="kit-actions"><button class="kit-pop kit-test" disabled>Test this explanation</button></div></div>`;
   d.querySelector('.kit-x').onclick = () => d.close();
   let pick = null, foundRef = new Set();
   const list = d.querySelector('.kit-theories');
@@ -154,6 +154,7 @@ export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved,
   return {
     open(found) {
       foundRef = found; pick = null; d.querySelector('.kit-test').disabled = true; d.querySelector('.kit-feedback').textContent = '';
+      { const note = d.querySelector('.kit-rank-note'), text = rankNote?.() || ''; note.textContent = text; note.hidden = !text; } // said before every ranked solve
       list.querySelectorAll('.kit-theory-card').forEach(x => x.classList.remove('selected'));
       d.querySelector('.kit-board-evidence').innerHTML = clues.filter(c => found.has(c.id)).map((c, i) => `<span class="kit-chip" style="--tilt:${[-3, 2, -1.5, 3, -2][i % 5]}deg"><img alt="" src="${evidenceArtwork[c.art]}">${esc(c.short)}</span>`).join('');
       pop(d, reduced());
@@ -163,14 +164,14 @@ export function createTheoryBoard({clues, theories, evaluate, reduced, onSolved,
 }
 
 // ---------------------------------------------------------------- case closed
-export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onSuggest, onCommunity, onScene, loadBoard, labels, onStandings}) {
+export function createResultCard({reduced, story, label, onShare, onDiscuss, onGallery, onSuggest, onCommunity, onScene, loadBoard, labels, onStandings, nextCase}) {
   const R = story.result;
   const d = dialog('result-dialog', 'kit-result', 'Case closed'); d.dataset.sticky = '1';
   d.innerHTML = `<div class="kit-card kit-result-card">${closeBtn('Back to the scene')}
     <div class="kit-result-head"><span class="kit-closed-stamp">Case closed</span><div><span class="kit-kicker">${esc(label)}</span><h2>${esc(R.title)} <em>${esc(R.twist)}</em></h2></div><div class="kit-grade" aria-label=""><span class="kit-grade-letter"></span><small>Detective rating</small></div></div>
     <div class="kit-compare"><figure><img class="kit-saw" alt="The cropped photograph everyone saw"><figcaption>What everyone saw</figcaption></figure><span class="kit-compare-arrow">${icons.arrowRight}</span><figure><img class="kit-real" alt="The whole rooftop reception"><figcaption>What was really there</figcaption></figure></div>
     <div class="kit-stats"></div><div class="kit-ranked"></div>
-    <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span>A new case lands tomorrow at 15:00 UTC. Join <b>r/ContextSecretServices</b> so it’s waiting in your feed.</span></p><button class="kit-pop small kit-join">Join</button></div>
+    <div class="kit-next"><span class="kit-ico">${icons.flame}</span><p><b class="kit-streak"></b><span class="kit-next-text"></span></p><button class="kit-pop small kit-join">Join</button></div>
     <div class="kit-caption"><label for="caption">Give the photograph a better caption</label><textarea id="caption" rows="2" maxlength="180">${esc(R.captions[0][1])}</textarea>
       <div class="kit-caption-ideas">${R.captions.map(([n, c]) => `<button data-caption="${esc(c)}">${esc(n)}</button>`).join('')}</div></div>
     <div class="kit-result-actions"><button class="kit-pop kit-share"><span class="kit-ico">${icons.share}</span> Share my investigation</button><button class="kit-ghost kit-discuss"><span class="kit-ico">${icons.chat}</span> Discuss (spoilers!)</button></div>
@@ -188,6 +189,8 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
   const board = mountLeaderboard(q('.kit-lb-host'), {load: loadBoard, labels});
   return {
     show({photo, full, stats, grade, streak, ranks, ranked, reason, detective}) {
+      const when = nextCase?.(); // 'today' | 'tomorrow' | null (every case is out)
+      q('.kit-next-text').innerHTML = when ? `A new case lands ${when} at 15:00 UTC. Join <b>r/ContextSecretServices</b> so it’s waiting in your feed.` : 'That’s every case so far. Join <b>r/ContextSecretServices</b> to catch the next batch the day it lands.';
       q('.kit-saw').src = photo || ''; q('.kit-real').src = full || '';
       q('.kit-grade-letter').textContent = grade.letter; q('.kit-grade').setAttribute('aria-label', `Detective rating ${grade.letter}: ${grade.label}`); q('.kit-grade').dataset.grade = grade.letter;
       q('.kit-stats').innerHTML = stats.map(s => `<div class="kit-stat"><span class="kit-ico">${icons[s.icon] || ''}</span><b>${esc(s.value)}</b><small>${esc(s.label)}</small></div>`).join('');
@@ -195,7 +198,7 @@ export function createResultCard({reduced, story, label, onShare, onDiscuss, onG
       q('.kit-streak').textContent = cur > 1 ? `${cur}-day streak! (best ${best})` : best > 1 ? `Streak restarted · best ${best}` : 'Streak started!';
       const names = {time: 'fastest', hints: 'fewest hints', lens: 'no-lens'};
       const chips = Object.entries(ranks || {}).filter(([, r]) => r).map(([b, r]) => `<span>#${r} ${names[b]}</span>`);
-      q('.kit-ranked').innerHTML = reason === 'replay' ? `<span class="muted">Replay — your first solve is what counts on the boards</span>${chips.join('')}` : reason === 'signin' ? '<span class="muted">Sign in to Reddit to join the leaderboards</span>' : reason === 'offline' ? '<span class="muted">Leaderboards are offline right now</span>' : chips.join('');
+      q('.kit-ranked').innerHTML = reason === 'replay' ? `<span class="muted">Replay — your first solve is what counts on the boards</span>${chips.join('')}` : reason === 'signin' ? '<span class="muted">Sign in to Reddit to join the leaderboards</span>' : reason === 'offline' ? '<span class="muted">Leaderboards are offline right now</span>' : reason === 'private' ? '<span class="muted">Kept private: you’re off the leaderboards (Privacy &amp; data)</span>' : reason === 'untimed' || reason === 'unverified' ? '<span class="muted">This solve couldn’t be checked by the server, so it isn’t on the leaderboards</span>' : chips.join('');
       if (detective?.points) q('.kit-ranked').insertAdjacentHTML('afterbegin', `<span class="kit-dp" title="${esc(detective.parts.map(([a, v]) => `${a} ${v > 0 ? '+' : ''}${v}`).join(' · '))}">+${detective.points} detective points</span>${onStandings ? '<button class="kit-ghost small kit-dp-open">Detective of the Day race</button>' : ''}`);
       q('.kit-dp-open')?.addEventListener('click', () => onStandings());
       board.show('time');

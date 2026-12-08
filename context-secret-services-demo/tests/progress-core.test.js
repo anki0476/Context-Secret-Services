@@ -68,3 +68,20 @@ test('case clock counts only time spent in the case, across sittings', async () 
   // an old plain start time still reads
   assert.deepEqual(readClock('1000'), {banked: 0, start: 1000, beat: 1000});
 });
+
+test('a ranked solve needs the server clock and must fit the case', async () => {
+  const {verifySolve, MIN_SOLVE_MS} = await import('../src/progress-core.js');
+  const meta = {clues: 12, required: 10};
+  const good = {timeMs: 1, lens: 1, riddle: true, wrong: 0, found: 11, total: 12};
+  assert.equal(verifySolve(good, 300_000, meta).ok, true, 'a real solve passes');
+  assert.equal(verifySolve(good, 300_000, meta).solve.timeMs, 300_000, 'time comes from the server, not the body');
+  assert.equal(verifySolve(good, null, meta).reason, 'untimed', 'no server clock: not ranked');
+  assert.equal(verifySolve({}, null, meta).ok, false, 'the empty payload from the review is refused');
+  assert.equal(verifySolve(good, MIN_SOLVE_MS - 1, meta).reason, 'unverified', 'faster than anyone can play');
+  assert.equal(verifySolve({...good, total: 20, found: 20}, 300_000, meta).ok, false, 'wrong evidence total');
+  assert.equal(verifySolve({...good, found: 9}, 300_000, meta).ok, false, 'fewer clues than the case needs');
+  assert.equal(verifySolve({...good, found: 13}, 300_000, meta).ok, false, 'more clues than exist');
+  assert.equal(verifySolve({...good, lens: -1}, 300_000, meta).ok, false, 'negative counts');
+  assert.equal(verifySolve({...good, wrong: '0'}, 300_000, meta).ok, false, 'counts must be numbers');
+  assert.equal(verifySolve({...good, found: 10}, 300_000, meta).ok, true, 'filing every clue stays optional');
+});

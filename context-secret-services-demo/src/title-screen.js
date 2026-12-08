@@ -1,4 +1,5 @@
 import {showSupport} from './support.js';
+import {showPrivacy} from './privacy.js';
 import {showSuggestForm} from './community.js';
 import './title-screen.css';
 import {setMusicVolume,getMusicVolume,isMusicEnabled,toggleMusic} from './soundtrack.js';
@@ -7,13 +8,14 @@ import {sfx} from './sfx.js';
 export function createTitleScreen({app,reducedMotion,onLeaderboards}){
   const screen=document.createElement('section');screen.id='title-screen';screen.hidden=true;screen.setAttribute('aria-label','Main menu');
   screen.innerHTML=`<div class="title-grade" aria-hidden="true"></div><div class="title-content"><div class="title-logo-slot"></div><nav class="title-menu" aria-label="Game menu"><button data-menu="start">Start Game</button><button data-menu="leaderboards">Leaderboards</button><button data-menu="suggest">Suggest a Case</button><button data-menu="settings">Settings</button></nav></div><div class="title-case"><p class="tc-date"></p><p class="tc-title"></p><p class="tc-kicker"></p></div><div class="title-motto"><p class="tm-stats"></p><p class="tm-credit"></p></div>`;
-  const settings=document.createElement('dialog');settings.className='menu-dialog';settings.innerHTML=`<span class="eyebrow">FIELD PREFERENCES</span><h2>Settings</h2><button data-setting="music" class="secondary" aria-pressed="true">Background Music: On</button><button data-setting="sfx" class="secondary" aria-pressed="true">Sound Effects: On</button><label>Music volume <input type="range" min="0" max="100" value="40" aria-label="Music volume"></label><label><input type="checkbox"> Reduce motion</label><button class="secondary" data-support>Feedback &amp; support</button><button class="primary" data-back-menu>Back to menu</button>`;
+  const settings=document.createElement('dialog');settings.className='menu-dialog';settings.innerHTML=`<span class="eyebrow">FIELD PREFERENCES</span><h2>Settings</h2><button data-setting="music" class="secondary" aria-pressed="true">Background Music: On</button><button data-setting="sfx" class="secondary" aria-pressed="true">Sound Effects: On</button><label>Music volume <input type="range" min="0" max="100" value="40" aria-label="Music volume"></label><label><input type="checkbox"> Reduce motion</label><button class="secondary" data-privacy>Privacy &amp; data</button><button class="secondary" data-support>Feedback &amp; support</button><button class="primary" data-back-menu>Back to menu</button>`;
   settings.setAttribute('aria-label','Settings');
   document.body.append(screen,settings);
   const logo=document.querySelector('.brand img'),brand=logo.parentElement,slot=screen.querySelector('.title-logo-slot');
   let active=false,resolveStart,starting=false,placeholder;
   let wait;
   settings.querySelector('[data-support]').onclick=showSupport;
+  settings.querySelector('[data-privacy]').onclick=showPrivacy;
   const musicSetting=settings.querySelector('[data-setting=music]');
   const syncMusicSetting=()=>{musicSetting.textContent=`Background Music: ${isMusicEnabled()?'On':'Off'}`;musicSetting.setAttribute('aria-pressed',String(isMusicEnabled()));settings.querySelector('input[type=range]').value=getMusicVolume()*100;};
   musicSetting.onclick=async()=>{await toggleMusic();syncMusicSetting();};

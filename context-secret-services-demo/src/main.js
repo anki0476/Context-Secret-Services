@@ -25,6 +25,7 @@ import {useMovementLayout} from './movement.js';
 import {loadCase, markCaseBroken} from './cases/index.js';
 import {DEFAULT_CASE, caseMeta, pad3} from './cases/catalog.js';
 import {getCase, startCase, tickCase, submitSolve, getLeaderboard, getDetectives, subscribe} from './api.js';
+import {usePrivacyHooks} from './privacy.js';
 import {BOARD_LABELS, grade as gradeFor, formatTime} from './progress-core.js';
 import {createHud, flyCard} from './hud/hud.js';
 import {createEvidenceCard, createEmptyCard, createCaseFile, createBriefingCard, createRiddleCard, createTheoryBoard, createResultCard, createLeaderboardCard, useArtwork, useBeats} from './hud/screens.js';
@@ -85,16 +86,26 @@ const riddleCard = createRiddleCard(caseRiddle, reduced, story.hints || [], () =
 const caseFile = createCaseFile({clues, label: caseLabel.toUpperCase(), reduced, onConnect: () => theoryBoard.open(found)});
 // A case may add a step after choosing the explanation (prove each claim, order the events).
 const afterTheory = () => caseDef.reconstruct ? caseDef.reconstruct({clues, found, reduced, onWrong: () => { stats.wrong++; sfx.wrong(); }}).then(ok => { if (ok) solved(); }) : solved();
-const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, onWrong: () => { stats.wrong++; sfx.wrong(); }, onSolved: afterTheory});
+// Said on the clue board, right before a solve counts: what ranked play shows, and where to switch it off.
+const rankNote = () => !info.signedIn || info.solved ? '' : info.prefs?.ranked === false
+  ? 'You’re off the leaderboards, so this solve stays private. Change it in Privacy & data.'
+  : 'Closing the case adds your Reddit username to the leaderboards and can earn Detective flair. You can switch this off in Privacy & data.';
+const theoryBoard = createTheoryBoard({clues, theories, evaluate: evaluateTheory, reduced, rankNote, onWrong: () => { stats.wrong++; sfx.wrong(); }, onSolved: afterTheory});
+usePrivacyHooks({
+  signedIn: () => info.signedIn !== false, prefs: () => info.prefs || {ranked: true},
+  onPrefs: p => { info.prefs = p; },
+  onErased: () => { info.solved = false; info.result = null; info.streak = {current: 0, best: 0}; info.prefs = {ranked: true, noticed: false}; refreshTitleInfo(); },
+});
+const nextCaseWhen = () => info.nextCase === undefined ? 'tomorrow' : info.nextCase;
 const loadBoard = board => getLeaderboard(info.caseId, board);
 const leaderboardCard = createLeaderboardCard({reduced, label: caseLabel, load: loadBoard, labels: BOARD_LABELS, loadDetectives: getDetectives});
 const resultCard = createResultCard({
-  reduced, story, label: caseLabel, loadBoard, labels: BOARD_LABELS, onStandings: () => leaderboardCard.open('dotd'),
+  reduced, story, label: caseLabel, loadBoard, nextCase: nextCaseWhen, labels: BOARD_LABELS, onStandings: () => leaderboardCard.open('dotd'),
   onShare: caption => previewReport(caption, story.number),
   onDiscuss: openDiscussion,
   onGallery: showInvestigations,
   onSuggest: showSuggestForm,
-  onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast('Welcome to r/ContextSecretServices. See you tomorrow, Detective.'); return true; } } catch {} if (nested) { if (host()?.community) host().community(); else parent.postMessage({type: 'css:open-community'}, location.origin); } else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
+  onCommunity: async () => { try { const r = await subscribe(); if (r.ok && !r.local) { toast(`Welcome to r/ContextSecretServices. ${nextCaseWhen() ? `See you ${nextCaseWhen() === 'today' ? 'at 15:00 UTC' : 'tomorrow'}` : 'See you at the next case'}, Detective.`); return true; } } catch {} if (nested) { if (host()?.community) host().community(); else parent.postMessage({type: 'css:open-community'}, location.origin); } else if (redditContext) navigateTo('https://www.reddit.com/r/ContextSecretServices/'); else window.open('https://www.reddit.com/r/ContextSecretServices/', '_blank', 'noopener'); return false; },
 });
 const chiefGuide = createChiefGuide({reducedMotion: reduced, beats: story.chiefBeats, opening: story.chiefOpening});
 // The full-screen game opens straight into the slideshow, which doubles as the loading screen (see enter()).

@@ -1,45 +1,49 @@
-# Community reports — first implementation
+# Community reports and case suggestions
 
-Players solve the case, choose Share my investigation, preview and copy their
-spoiler-wrapped caption, then paste and submit it themselves in Reddit comments.
-There is no automatic comment submission or app-account proxy posting.
-The app does not need user-action posting approval for this workflow.
+## Sharing an investigation
 
-## Moderation
+After solving a case, a player can choose **Share my investigation**, write a caption
+of up to 180 characters, and preview the exact comment. Nothing is posted until they
+press **Post**. The comment is then submitted from the player's own Reddit account
+as a normal top-level comment on the case post:
 
-The in-game gallery reads the latest 100 top-level comments on the current post
-and shows up to 30 approved reports with the exact `CSS CASE 001 — Investigation`
-heading. It uses Reddit's author attribution, not a player-supplied username.
+```
+CSS CASE 001 — Investigation
 
-For a new report, inspect its caption in Reddit's moderator interface and select
-Approve if appropriate. Reject harassment, hate, threats, private information,
-spam, or other rule-breaking content using Reddit's Remove/Spam actions.
-Only approve after reading the whole report. Ordinary comments remain ordinary
-discussion and never enter the gallery.
+>!the player's caption, spoiler-tagged!<
 
-Reports are rendered as plain text. Removed, spam, deleted-author, malformed and
-edited comments are excluded. Edited reports need to be submitted as a new comment
-for review; this prevents edits from retaining an earlier approval in the gallery.
-Players can open each comment to report it, delete their own, or access moderator
-actions. The game refreshes from Reddit on each gallery opening or Refresh click.
-There is no caption database or persistent gallery cache.
+Fictional case. Submitted for the community gallery.
+```
 
-Manual approval protects the in-game gallery, not the underlying public comments.
-Reddit's own moderation/spam/rate-limit controls apply there; this change does not
-configure AutoModerator or promise that abusive comments cannot be posted.
-Spoiler gating is a convenience on this browser session, not an access-control claim.
+Only players who have solved that case can post one. The caption is plain text:
+the characters that could break the spoiler tag are replaced.
 
-## Testing and rollout
+## The in-game gallery
 
-Unit tests cover approvals, removal, edits, deleted authors, wrong posts, malformed
-reports, spoiler escaping, length bounds and safe comment links. No comments are
-posted as part of automated tests. A live player submission and moderator approval
-still need to be tested manually before declaring the complete flow verified.
+The gallery reads the newest 100 top-level comments on the case post each time it
+opens (or on Refresh) and shows up to 30 that start with the investigation heading.
+It uses Reddit's author attribution, not a name supplied by the player. There is no
+caption database or cache.
 
-## Fallback
+Removed, spam, edited, deleted-author and malformed comments are left out, so the
+usual Reddit tools moderate the gallery: removing a comment takes it out of the game
+the next time the gallery opens. An edited report drops out and needs to be posted
+again. Players can open each comment on Reddit to report it, or delete their own.
 
-The installed version before this change is v0.0.8. Its source, assets and built
-bundles are saved in the sibling `fallback-v0.0.8-before-sharing` folder, without
-credentials or node_modules. To restore, copy that snapshot into a separate work
-folder, install its locked dependencies with npm ci, build and upload/install it
-as a new Devvit version. Keep the sharing working copy intact for investigation.
+## Case suggestions
+
+**Suggest a Case** lets a player pitch a storyline (a title of 3–80 characters and a
+storyline of 40–2000 characters, no links). After a preview, pressing **Post** submits
+it from the player's account as a comment in the community's "Case suggestions"
+thread. The app account creates that thread the first time someone suggests a case;
+if it is removed, the next suggestion starts a new one. Each player can post one
+suggestion a day. The app stores only the thread's post id and a one-day marker per
+player for that limit, never the text.
+
+## What moderators do
+
+Moderate reports and suggestions as ordinary comments with Reddit's own tools
+(Remove, Spam, AutoModerator if the community uses it). The app does not configure
+AutoModerator and doesn't promise that abusive comments can't be posted; Reddit's
+own spam and rate limits apply. Spoiler tags are a courtesy to other players, not
+access control.
