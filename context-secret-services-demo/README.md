@@ -31,7 +31,7 @@ Posting, commenting and joining are always optional and never block progress.
 ### Important notes for moderators
 
 - **One case a day is posted automatically**, at 15:00 UTC, by the app account, in catalog order (8 cases so far). When every case has been posted, the daily post stops until new cases are added.
-- **Season 1 starts on 9 December 2026.** From that day every case is posted again from the start, one a day, as "Daily Case #1", "#2" and so on, with fresh leaderboards, streaks and Detective titles. Season 1 flair replaces the earlier titles. The earlier boards are kept for 30 days, then deleted.
+- **Season 1 started on 8 December 2026.** Every case is posted again from the start, one a day until 15 December, as "Daily Case #1", "#2" and so on, with fresh leaderboards, streaks and Detective titles. Season 1 flair replaces the earlier titles. The earlier boards are kept for 30 days, then deleted.
 - **Detective titles and flair** are awarded by the same daily job. The flair is plain subreddit user flair ("Detective of the Week" and so on). It's removed when the player no longer holds a title.
 - **Leaderboards and flair are on by default, and players can turn them off.** The theory board says, before the case is closed, that closing it adds the player's username to the leaderboards and can earn flair. **Privacy & data** (in Settings and the pause menu) has a switch: turning it off removes the player from every board and Detective table and removes their flair, and later solves stay private. Their own results, streak, ending and result card are unchanged.
 - **Solves are checked by the server.** The server times each case itself, from opening to closing, and only ranks a solve whose time, hint counts and filed clues are possible for that case. A solve that fails the check still gets its ending and result card; it just isn't on the leaderboards.
@@ -65,6 +65,7 @@ All data stays in the app's own Reddit-hosted storage (Devvit Redis). Nothing is
 |---|---|
 | **Publish next daily case** | Posts the next unpublished case right now and opens it. The daily schedule carries on from there. |
 | **Post newest case (demo)** | Posts the newest case as a standalone demo post without touching the daily schedule. |
+| **Remove old posts (keep Season 1)** | Removes every post except this season's daily cases, the Case suggestions thread and pinned posts. Removed posts can be restored with Approve. |
 | **Crown detectives now** | Awards Detective of the Day/Week/Month/Year for any period that has ended and updates flair (the daily job also does this). |
 
 ### Permissions the app uses

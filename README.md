@@ -8,7 +8,7 @@ This repository holds the live version, the one installed on Reddit as **v0.0.62
 - [Devvit app](https://developers.reddit.com/apps/context-secret-svc)
 - **Full player, moderator and data guide:** [`context-secret-services-demo/README.md`](context-secret-services-demo/README.md)
 
-**Season 1 starts on 9 December 2026:** one case a day, posted automatically at 15:00 UTC as "Daily Case #1", "#2" and so on, with fresh leaderboards.
+**Season 1 started on 8 December 2026:** Daily Case #1 was posted that day, and the rest post automatically at 15:00 UTC, one a day, through Daily Case #8 on 15 December, with fresh leaderboards. The order is: 1 *The Comeback Cake*, 2 *The Last Safe*, 3 *While You Were Out Partying*, 4 *Round Seven*, 5 *The Gift Nobody Sent*, 6 *The Second Gloom*, 7 *The Man Who Came Back*, 8 *My Audio Twin Has My Alibi*.
 
 ## Repository layout
 
@@ -38,7 +38,7 @@ npm test
 npm run build
 ```
 
-The 77 tests cover case logic, the reachability of every clue, room and street in all 8 cases, exploration, containers, movement and collision, route finding, landscape layout, the POV camera, character animation, API routes, community reports and suggestions, and the Detective points. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
+The 79 tests cover case logic, the reachability of every clue, room and street in all 8 cases, exploration, containers, movement and collision, route finding, landscape layout, the POV camera, character animation, API routes, community reports and suggestions, and the Detective points. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
 
 ## Deploy to Reddit
 
@@ -50,7 +50,7 @@ npx devvit upload
 npx devvit install ContextSecretServices
 ```
 
-Upload runs the client and server build commands in `devvit.json`. Credentials are not included. Moderator menu items in the subreddit: **Publish next daily case**, **Post newest case (demo)** (the newest case, without changing the daily schedule) and **Crown detectives now**.
+Upload runs the client and server build commands in `devvit.json`. Credentials are not included. Moderator menu items in the subreddit: **Publish next daily case**, **Post newest case (demo)** (the newest case, without changing the daily schedule), **Remove old posts (keep Season 1)** and **Crown detectives now**.
 
 ## Character production
 
