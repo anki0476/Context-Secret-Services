@@ -1,12 +1,12 @@
-// Case 006 evidence artwork: original local SVGs. Fan costumes are for Gloom, an original parody villain (green cloak, grey mask),
+// Case 006 evidence artwork: original local SVGs. Fan costumes are for Gloom, an original parody villain (oxblood cloak + ivory mask),
 // not copies of any film costume; no actor likeness appears anywhere.
 const svg = (w, h, body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="monospace" font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#3a3340"'} ${extra}>${v}</text>`;
 const figure = (x, y, s = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${s})">
-  <path d="M-26 10q26-14 52 0l10 70h-72z" fill="${o.cloak || '#2f6b3a'}"/>${o.hem ? '<path d="M-36 80l18-10 20 10 18-14 16 14" fill="#3b2a3a"/>' : ''}
-  <circle cx="0" cy="-8" r="${o.mask === false ? 15 : 17}" fill="${o.mask === false ? (o.skin || '#e6bd98') : '#8f979f'}"/>
+  <path d="M-26 10q26-14 52 0l10 70h-72z" fill="${o.cloak || '#5c1f2b'}"/>${o.hem ? '<path d="M-36 80l18-10 20 10 18-14 16 14" fill="#3b2a3a"/>' : ''}
+  <circle cx="0" cy="-8" r="${o.mask === false ? 15 : 17}" fill="${o.mask === false ? (o.skin || '#e6bd98') : '#efe6d4'}"/>
   ${o.mask === false ? '<path d="M-15 -14q15-14 30 0" fill="#2a1f1c"/>' : `<rect x="-11" y="-12" width="8" height="3" fill="${o.eyes || '#1a1a1d'}"/><rect x="3" y="-12" width="8" height="3" fill="${o.eyes || '#1a1a1d'}"/>`}
-  ${o.hood ? '<path d="M-20 -4q0-28 20-28t20 28q-4-20-20-20t-20 20z" fill="#2f6b3a"/>' : ''}
+  ${o.hood ? '<path d="M-20 -4q0-28 20-28t20 28q-4-20-20-20t-20 20z" fill="#5c1f2b"/>' : ''}
   ${o.plates ? '<ellipse cx="-24" cy="12" rx="12" ry="6" fill="#8a929c"/><ellipse cx="24" cy="12" rx="12" ry="6" fill="#8a929c"/>' : ''}
   ${o.patch ? '<rect x="4" y="24" width="14" height="12" fill="#3f6b3a" stroke="#fff4e4" stroke-dasharray="2 2"/>' : ''}
   ${o.fastener ? '<circle cx="8" cy="10" r="4" fill="none" stroke="#d7dde3" stroke-width="2.5"/>' : ''}
@@ -33,9 +33,9 @@ export const sequences = {
 export const sceneArt = {
   message: svg(480, 310, `<rect width="480" height="310" fill="#e9eef1"/><rect x="140" y="20" width="200" height="270" rx="26" fill="#1f2433"/><rect x="152" y="44" width="176" height="222" rx="14" fill="#f6efe2"/>
     <rect x="162" y="60" width="150" height="46" rx="10" fill="#fff"/>${t(237, 80, 10, 'Your surprise guest has')}${t(237, 96, 10, 'arrived. No photos.')}
-    <rect x="186" y="116" width="132" height="28" rx="10" fill="#2f7f7a"/>${t(252, 134, 10, 'Is it Cillian?? 😱', 'fill="#fff"')}
+    <rect x="186" y="116" width="132" height="28" rx="10" fill="#2f7f7a"/>${t(252, 134, 10, 'Is it Murphy?? 😱', 'fill="#fff"')}
     <rect x="162" y="152" width="140" height="28" rx="10" fill="#fff"/>${t(232, 170, 10, 'Can’t say before the reveal')}
-    <rect x="204" y="188" width="114" height="28" rx="10" fill="#2f7f7a"/>${t(261, 206, 10, 'Robert then?!', 'fill="#fff"')}
+    <rect x="204" y="188" width="114" height="28" rx="10" fill="#2f7f7a"/>${t(261, 206, 10, 'Roberto then?!', 'fill="#fff"')}
     <rect x="162" y="224" width="80" height="28" rx="10" fill="#fff"/>${t(202, 242, 10, 'You’ll see.')}${t(240, 300, 12, '18:20 · the name came from Dana', 'font-weight="bold"')}`),
 };
 
@@ -46,13 +46,13 @@ export const evidenceArtwork = {
   eyes: svg(320, 240, `<rect width="320" height="240" rx="16" fill="#2b2735"/><circle cx="100" cy="110" r="50" fill="#d8dbe0"/><circle cx="100" cy="110" r="22" fill="#9aa0a8"/><circle cx="100" cy="110" r="9" fill="#1a1a1d"/>${t(100, 190, 12, 'warm light: grey', 'fill="#fff"')}
     <circle cx="220" cy="110" r="50" fill="#cfefff"/><circle cx="220" cy="110" r="22" fill="#8fd0ff"/><circle cx="220" cy="110" r="9" fill="#1a1a1d"/>${t(220, 190, 12, 'teal gel: pale blue', 'fill="#9fd8ff"')}`),
   costumes: svg(320, 240, `<rect width="320" height="240" rx="16" fill="#efe7da"/>${figure(70, 110, 1.2, {mask: false, plates: true})}${t(70, 225, 11, 'Cal: shoulder plate')}${figure(160, 110, 1.2, {mask: false, patch: true, skin: '#e8c09a'})}${t(160, 225, 11, 'Jonah: stitched repair')}${figure(250, 110, 1.2, {hood: true, fastener: true, hem: true})}${t(250, 225, 11, 'the frame', 'fill="#c8243e" font-weight="bold"')}`),
-  cloak: svg(320, 240, `<rect width="320" height="240" rx="16" fill="#efe7da"/><path d="M60 40h200l20 170H40z" fill="#2f6b3a"/><path d="M150 40q10 20 0 40q-10 -20 0 -40" fill="#efe7da"/><circle cx="210" cy="60" r="12" fill="none" stroke="#d7dde3" stroke-width="5"/><path d="M160 60h38" stroke="#3a3340" stroke-width="2" stroke-dasharray="4 3"/><path d="M40 210l40-24 40 24 40-30 40 30 40-24" fill="#efe7da"/>${t(160, 232, 11, 'fresh tear at the collar · hem hacked short')}`),
+  cloak: svg(320, 240, `<rect width="320" height="240" rx="16" fill="#efe7da"/><path d="M60 40h200l20 170H40z" fill="#5c1f2b"/><path d="M150 40q10 20 0 40q-10 -20 0 -40" fill="#efe7da"/><circle cx="210" cy="60" r="12" fill="none" stroke="#d7dde3" stroke-width="5"/><path d="M160 60h38" stroke="#3a3340" stroke-width="2" stroke-dasharray="4 3"/><path d="M40 210l40-24 40 24 40-30 40 30 40-24" fill="#efe7da"/>${t(160, 232, 11, 'fresh tear at the collar · hem hacked short')}`),
   messages: sceneArt.message,
   avcase: svg(320, 260, `<rect width="320" height="260" rx="16" fill="#e6e2ea"/><rect x="40" y="40" width="240" height="120" rx="8" fill="#5a3a2a"/><rect x="60" y="60" width="200" height="80" fill="#2a1f1c"/>${t(160, 106, 12, 'AV-4 · empty slot', 'fill="#ffd46c" font-weight="bold"')}
     <rect x="80" y="176" width="160" height="66" rx="6" fill="#fffaf0"/>${t(160, 198, 12, 'CHECKOUT · AV-4')}${t(160, 220, 13, 'L. Mercer · 18:05', 'fill="#3a6bd5" font-weight="bold"')}`),
-  route: svg(320, 260, `<rect width="320" height="260" rx="16" fill="#cfd9d4"/><rect x="30" y="30" width="110" height="90" rx="6" fill="#6f7a8c"/><rect x="40" y="40" width="90" height="70" fill="#9fb0b4"/><path d="M128 50l10 18-6 14" stroke="#2f6b3a" stroke-width="8"/>${t(85, 140, 11, 'hatch hinge: green fabric')}
+  route: svg(320, 260, `<rect width="320" height="260" rx="16" fill="#cfd9d4"/><rect x="30" y="30" width="110" height="90" rx="6" fill="#6f7a8c"/><rect x="40" y="40" width="90" height="70" fill="#9fb0b4"/><path d="M128 50l10 18-6 14" stroke="#5c1f2b" stroke-width="8"/>${t(85, 140, 11, 'hatch hinge: green fabric')}
     <ellipse cx="230" cy="190" rx="70" ry="30" fill="#f4f1ea"/><path d="M290 200C240 205 190 215 120 230" stroke="#6d7678" stroke-width="6" stroke-dasharray="10 6"/>${t(200, 248, 11, 'a wheel track through the powder')}`),
   locker: svg(320, 260, `<rect width="320" height="260" rx="16" fill="#e6e2ea"/><rect x="40" y="30" width="240" height="200" rx="8" fill="#9aa3b8"/><rect x="56" y="46" width="208" height="168" fill="#3a4250"/>
-    <path d="M70 80h180l-10 120H80z" fill="#2f6b3a"/><rect x="100" y="110" width="120" height="70" rx="6" fill="#c4ccd4"/><rect x="104" y="114" width="20" height="16" fill="#e8805f"/>${t(160, 152, 11, 'AV-4 · ARCHIVE', 'fill="#3a3340" font-weight="bold"')}
+    <path d="M70 80h180l-10 120H80z" fill="#5c1f2b"/><rect x="100" y="110" width="120" height="70" rx="6" fill="#c4ccd4"/><rect x="104" y="114" width="20" height="16" fill="#e8805f"/>${t(160, 152, 11, 'AV-4 · ARCHIVE', 'fill="#3a3340" font-weight="bold"')}
     <rect x="200" y="20" width="90" height="26" rx="4" fill="#ffd46c"/>${t(245, 38, 10, 'COLLECT 20:30 · L.M.')}`),
 };

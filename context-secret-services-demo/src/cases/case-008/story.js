@@ -55,7 +55,7 @@ const clues = [
     thought: 'Not a shadow in a window any more. Victor, with the parcel, minutes after the pause.', art: 'servicecam', material: 'rigid'},
   {id: 'recap', name: 'Audio twins, the morning after', short: 'Year-end recap', category: 'APP · LYRA’S PHONE',
     description: 'Lyra shows you her year-end listening recap and the message thread that followed.',
-    quote: 'Recap posted 08:15 · “Your audio twin: eli.b · 97% match.” Theo, 08:22: “Apparently we have identical taste. Sorry about that.” 08:24: “I heard your preview at the shop last night!”',
+    quote: 'Recap posted 08:15 · “Your audio twin: theo.b · 97% match.” Theo, 08:22: “Apparently we have identical taste. Sorry about that.” 08:24: “I heard your preview at the shop last night!”',
     thought: 'They found each other the morning after. The twin match came after the theft, not before it.', art: 'recap', material: 'rigid'},
 ];
 

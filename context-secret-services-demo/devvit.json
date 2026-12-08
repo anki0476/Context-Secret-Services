@@ -33,6 +33,7 @@
   },
   "sourceIgnores": [
     "outputs/",
+    "shelved/",
     "asset-source/",
     ".openai/",
     "dist/",

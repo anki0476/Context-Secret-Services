@@ -22,7 +22,7 @@ export function epilogue({world, reduced}) {
     document.body.append(d);
     const html = [
       ...slides.map(s => `<figure class="epi-slide"><img alt="${s.text}" src="${s.src}"><figcaption><b>${s.time}</b> ${s.text}</figcaption></figure>`),
-      `<div class="epi-slide epi-paper"><span class="kit-stamp">Corrected edition</span><h2>${E.headline}</h2>${E.closing.map(([who, line]) => `<p><b>${who}:</b> “${line}”</p>`).join('')}<p><i>An original science-fiction case inspired by the GTA VI clone theory. Its events and explanation are invented, not claims about the game.</i></p></div>`,
+      `<div class="epi-slide epi-paper"><span class="kit-stamp">Corrected edition</span><h2>${E.headline}</h2>${E.closing.map(([who, line]) => `<p><b>${who}:</b> “${line}”</p>`).join('')}<p><i>An original science-fiction case inspired by a fan theory about a popular open-world game. Its events and explanation are invented, not claims about the game.</i></p></div>`,
       `<figure class="epi-slide"><img alt="Jaxon and Lucinda outside the annex at dawn" src="${finale}"><figcaption>Outside, the canal is getting light. Jaxon has a witness statement to give, and someone to remember.</figcaption></figure>`,
     ];
     let i = 0;

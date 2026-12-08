@@ -47,7 +47,7 @@ const riddle = {
 
 const chiefBeats = [
   {topic: "What happened", text: "Detective, this is Palm Hollow, Unit 4. This morning the landlord came to fix a blocked kitchen sink. He pulled the trap apart and found a human finger. The tenant, Dee Marsh, laughed, took it back, paid her rent and told him it was “Round Seven.”"},
-  {topic: "The joke everyone believes", text: "Dee works at Locked In, an escape room famous for its staff prank war. The finger has a $4.99 price tag on it. She’s in a cast. The feed is calling it “the GTA 6 sink scene, but real.” Our fictional comments say “prank war of the year.” Those are invented reactions, not real posts or news."},
+  {topic: "The joke everyone believes", text: "Dee works at Locked In, an escape room famous for its staff prank war. The finger has a $4.99 price tag on it. She’s in a cast. The feed is calling it “that open-world game’s sink scene, but real.” Our fictional comments say “prank war of the year.” Those are invented reactions, not real posts or news."},
   {topic: "Why I’m not laughing", text: "One detail nobody is talking about: her coworker, Kai Romero, hasn’t been seen since Friday. Nobody at Locked In has heard from him, and nobody seems to be looking. A joke is a very good place to hide something."},
   {topic: "First: the sink", text: "Start where the landlord did. Open the sink trap yourself and look at that price tag closely. Props come from shops, and shops have their own stickers. If the joke is real, the details will match. If they don’t, we have a problem."},
   {topic: "What to find out", text: "Three questions. One: is that finger really a prop? Two: when did Dee last see Kai, and what was going on between them? Three: does her story about the cast and the prank war actually fit her week? Treat every “funny” detail as something that needs proof."},
@@ -67,16 +67,16 @@ export default {
   missingMessage: 'Not yet. Find out who really sent “Round 7”, whether her injury is real, and what that red puddle was.',
   artwork: evidenceArtwork,
   newspaper: {
-    flash: 'Breaking · GTA 6',
+    flash: 'Breaking · The sink scene',
     kicker: 'The sink scene, IRL?',
-    headline: 'REAL-LIFE GTA 6 SINK SCENE: LANDLORD FINDS A FINGER. TENANT TAKES IT BACK, CALLS IT “ROUND SEVEN.”',
+    headline: 'THAT OPEN-WORLD GAME’S SINK SCENE, IN REAL LIFE: LANDLORD FINDS A FINGER. TENANT TAKES IT BACK, CALLS IT “ROUND SEVEN.”',
     photoAlt: 'A photo from the kitchen counter: a red-haired tenant with an arm in a sling stands over a finger on the checkered floor, with a red puddle in the bathroom behind her',
   },
   briefing: {
     heading: 'A finger in the sink. A punchline on the internet.',
     saw: 'Fixing a blocked sink at Palm Hollow, Unit 4, the landlord pulled out <strong>a finger</strong>. The tenant took it back, paid, and laughed: “Round Seven.”',
     believe: 'A prop finger with a price tag, a famous escape-room prank war and a tenant in a cast. The internet says: harmless joke.',
-    feed: ['“It’s the GTA 6 sink scene, but real.”', '“Best landlord jump-scare ever.”', '“Prank war of the year.”'],
+    feed: ['“It’s that open-world game’s sink scene, but real.”', '“Best landlord jump-scare ever.”', '“Prank war of the year.”'],
     task: 'Her coworker Kai hasn’t been seen since Friday. Test every piece of the joke: the price tag, the text, the cast, the puddle and the hole. Start under the sink.',
   },
   result: {

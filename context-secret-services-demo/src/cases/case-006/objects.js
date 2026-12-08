@@ -21,10 +21,10 @@ export const objects = [
   person('host', 'Leon Mercer, AV technician', P.host.x, P.host.z, 2.85, [
     {after: ['locker', 'loadcam'], text: 'He takes his cap off and studies it. “I’m not saying anything else until someone from the collective is here.”'},
     {after: ['avcase'], text: '“AV-4? Half the crew borrows my cases. Anyone could have signed it out.” He doesn’t look at the card.'},
-    {text: '“Mad night. Honestly, if it was really Cillian I’d have asked for a selfie.” He laughs a little too long. “Need anything from the booth?”'},
+    {text: '“Mad night. Honestly, if it was really Murphy I’d have asked for a selfie.” He laughs a little too long. “Need anything from the booth?”'},
   ]),
   person('dana', 'Dana Holt, organizer', P.dana.x, P.dana.z, 2.8, [
-    {after: ['messages'], text: '“I thought it was Cillian. The message said the guest couldn’t speak before the reveal.” She stares at the laptop. “It never actually said who, did it.”'},
+    {after: ['messages'], text: '“I thought it was Murphy. The message said the guest couldn’t speak before the reveal.” She stares at the laptop. “It never actually said who, did it.”'},
     {text: '“I escorted the guest backstage myself. The mask, the silence, the secrecy… it had to be one of them. Who else would do that?”'},
   ]),
   person('manager', 'Mr Okafor, manager', P.manager.x, P.manager.z, 2.8, [

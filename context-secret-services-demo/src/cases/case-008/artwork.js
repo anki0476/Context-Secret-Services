@@ -1,7 +1,7 @@
 // Case 008 evidence artwork: original local SVGs. Lyra, Theo, Victor and Wren are original designs. The music app
 // is unnamed and drawn generically; every recap, playback record and login is invented for this story.
 const svg = (w, h, body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
-const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="monospace" font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#f2e8da"'} ${extra}>${v}</text>`;
+const t = (x, y, s, v, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" ${/font-family=/.test(extra) ? '' : 'font-family="monospace"'} font-size="${s}" ${/fill=/.test(extra) ? '' : 'fill="#f2e8da"'} ${extra}>${v}</text>`;
 const SKIN = '#d9a77e', THEO = '#3b5570', VICTOR = '#2f3338', AMBER = '#ffcf7a', PLUM = '#8a3f78';
 // A small standing figure.
 const man = (x, y, s, o = {}) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o.ghost ? 0.55 : 1}">
@@ -55,8 +55,8 @@ export const sceneArt = {
     ${t(240, 186, 11, 'Issued by: MANAGEMENT LOGIN · A. Hale', 'fill="#3a3340"')}${t(240, 214, 11, 'signed: “M. Quinn / production”', 'fill="#8a6a4a"')}
     <rect x="290" y="232" width="84" height="36" rx="4" fill="none" stroke="#2f7f7a" stroke-width="3" transform="rotate(-6 332 250)"/>${t(332, 256, 12, 'EVIDENCE', 'fill="#2f7f7a" font-weight="bold" transform="rotate(-6 332 250)"')}`),
   recaps: svg(480, 310, `<rect width="480" height="310" fill="#1a1622"/>
-    <rect x="40" y="30" width="180" height="250" rx="22" fill="#2a2234"/><rect x="52" y="52" width="156" height="206" rx="12" fill="${PLUM}"/>${t(130, 84, 12, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(130, 120, 11, 'Lyra · top B-side', 'fill="#f6dff0"')}${t(130, 150, 22, '♪', 'fill="#fff"')}${t(130, 190, 10, 'audio twin: eli.b', 'fill="#fff"')}${t(130, 210, 14, '97%', 'fill="#ffd9a0" font-weight="bold"')}
-    <rect x="260" y="30" width="180" height="250" rx="22" fill="#2a2234"/><rect x="272" y="52" width="156" height="206" rx="12" fill="${THEO}"/>${t(350, 84, 12, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(350, 120, 11, 'Theo · top B-side', 'fill="#dfeaf6"')}${t(350, 150, 22, '♪', 'fill="#fff"')}${t(350, 190, 10, 'audio twin: mara.vale', 'fill="#fff"')}${t(350, 210, 14, '97%', 'fill="#ffd9a0" font-weight="bold"')}
+    <rect x="40" y="30" width="180" height="250" rx="22" fill="#2a2234"/><rect x="52" y="52" width="156" height="206" rx="12" fill="${PLUM}"/>${t(130, 84, 12, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(130, 120, 11, 'Lyra · top B-side', 'fill="#f6dff0"')}${t(130, 150, 22, '♪', 'fill="#fff"')}${t(130, 190, 10, 'audio twin: theo.b', 'fill="#fff"')}${t(130, 210, 14, '97%', 'fill="#ffd9a0" font-weight="bold"')}
+    <rect x="260" y="30" width="180" height="250" rx="22" fill="#2a2234"/><rect x="272" y="52" width="156" height="206" rx="12" fill="${THEO}"/>${t(350, 84, 12, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(350, 120, 11, 'Theo · top B-side', 'fill="#dfeaf6"')}${t(350, 150, 22, '♪', 'fill="#fff"')}${t(350, 190, 10, 'audio twin: lyra.q', 'fill="#fff"')}${t(350, 210, 14, '97%', 'fill="#ffd9a0" font-weight="bold"')}
     ${t(240, 300, 11, 'Taste, not location. Not identity. Posted 08:15, the morning after.', 'fill="#c9b8e8"')}`),
 };
 
@@ -101,8 +101,8 @@ export const evidenceArtwork = {
   parcel: parcelSides.open,
   booking: paper('DISPATCH CONFIRMATION', [['CX-27 · booked 23:48', null, true], ['sender:'], ['MANAGEMENT LOGIN · A. Hale', '#c8243e', true], ['collection 10:30'], ['“handle discreetly,'], ['artist not to be copied in”', '#8a3a2a', true]], 'back-office printer copy'),
   servicecam: corridor(2),
-  recap: svg(320, 240, `<rect width="320" height="240" rx="14" fill="#1a1622"/><rect x="24" y="16" width="120" height="208" rx="16" fill="#2a2234"/><rect x="32" y="32" width="104" height="176" rx="8" fill="${PLUM}"/>${t(84, 54, 8, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(84, 96, 9, 'audio twin', 'fill="#f6dff0"')}${t(84, 116, 11, 'eli.b', 'fill="#fff" font-weight="bold"')}${t(84, 146, 16, '97%', 'fill="#ffd9a0" font-weight="bold"')}${t(84, 196, 8, 'posted 08:15', 'fill="#ffd9a0"')}
-    <rect x="160" y="16" width="140" height="208" rx="16" fill="#1f2433"/><rect x="168" y="32" width="124" height="176" rx="8" fill="#f6efe2"/>${t(230, 52, 8, 'eli.b', 'fill="#3a3340" font-weight="bold"')}
+  recap: svg(320, 240, `<rect width="320" height="240" rx="14" fill="#1a1622"/><rect x="24" y="16" width="120" height="208" rx="16" fill="#2a2234"/><rect x="32" y="32" width="104" height="176" rx="8" fill="${PLUM}"/>${t(84, 54, 8, 'YOUR YEAR IN MUSIC', 'fill="#fff" font-weight="bold"')}${t(84, 96, 9, 'audio twin', 'fill="#f6dff0"')}${t(84, 116, 11, 'theo.b', 'fill="#fff" font-weight="bold"')}${t(84, 146, 16, '97%', 'fill="#ffd9a0" font-weight="bold"')}${t(84, 196, 8, 'posted 08:15', 'fill="#ffd9a0"')}
+    <rect x="160" y="16" width="140" height="208" rx="16" fill="#1f2433"/><rect x="168" y="32" width="124" height="176" rx="8" fill="#f6efe2"/>${t(230, 52, 8, 'theo.b', 'fill="#3a3340" font-weight="bold"')}
     <rect x="174" y="62" width="112" height="40" rx="8" fill="#fff"/>${t(230, 78, 7, '08:22 Apparently we have', 'fill="#3a3340"')}${t(230, 92, 7, 'identical taste. Sorry.', 'fill="#3a3340"')}
     <rect x="174" y="110" width="112" height="40" rx="8" fill="#fff"/>${t(230, 126, 7, '08:24 I heard your preview', 'fill="#3a3340"')}${t(230, 140, 7, 'at the shop last night!', 'fill="#3a3340"')}${t(230, 190, 8, 'the morning after', 'fill="#c8243e" font-weight="bold"')}`),
 };

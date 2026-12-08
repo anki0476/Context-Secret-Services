@@ -1,6 +1,6 @@
-// Case 007 — The Man Who Came Back. An original science-fiction investigation inspired by the GTA VI clone
+// Case 007 — The Man Who Came Back. An original science-fiction investigation inspired by a popular open-world game's clone
 // theory. In this case's world the duplication is real; the events, the people and the explanation are invented
-// for Context Secret Services and make no claim about GTA canon. Jaxon and Lucinda are original characters here.
+// for Context Secret Services and make no claim about that game. Jaxon and Lucinda are original characters here.
 import {evidenceArtwork} from './artwork.js';
 
 // One timeline (night of 30 Nov):
@@ -172,7 +172,7 @@ export default {
   artwork: evidenceArtwork,
   newspaper: {
     flash: 'Breaking · The man who came back',
-    kicker: 'Inspired by the GTA VI clone theory',
+    kicker: 'Inspired by the open-world game’s clone theory',
     headline: 'JAXON CAME HOME LAST NIGHT. THIS MORNING, LUCINDA FOUND HIS BODY.',
     headlineParts: ['JAXON CAME HOME LAST NIGHT.', {interrupt: 'THIS MORNING, LUCINDA FOUND HIS BODY.'}],
     subhead: 'A survivor leads investigators to an underground facility, and a dead man with his face. The facility says he never left.',
@@ -182,7 +182,7 @@ export default {
     heading: 'He came home. His body didn’t.',
     saw: 'Last night <strong>Jaxon</strong> took part in a study at a water-treatment annex. This morning <strong>Lucinda</strong> found a body there with <strong>his face</strong>, and photographed Jaxon looking down at it.',
     believe: 'The man who came home is a replacement, and the replacement got rid of the original. The facility’s console even says “SUBJECT RETURNED”.',
-    feed: ['“GTA 6 clone theory just became a crime scene.”', '“The real Jaxon never left that room.”'],
+    feed: ['“That open-world game’s clone theory just became a crime scene.”', '“The real Jaxon never left that room.”'],
     task: 'Find out whether two Jaxons were alive at once, test the facility’s story, and establish who is responsible for the death.',
   },
   result: {

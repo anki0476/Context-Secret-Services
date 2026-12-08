@@ -15,7 +15,7 @@ const C = {
   teal: 0x2f7f7a, tealDeep: 0x24605d, corridor: 0x4f8f8a, burgundy: 0x8f2f45, burgundyDark: 0x6e2234, brass: 0xe4b45c, cream: 0xfff3de,
   wood: 0xb4723f, woodDark: 0x7a4a2a, stucco: 0xe9d3b4, trim: 0xfff4e4, cut: 0x3b2a3a, brick: 0xa8553f, brickDark: 0x8a4434,
   concrete: 0xcfc7bd, wet: 0x5a607a, grass: 0x84c25a, grassDark: 0x6aa64a, soil: 0x6a4630, soilDark: 0x3e2a1f,
-  dark: 0x2a2d3c, metal: 0xc4ccd4, white: 0xfbf8f2, gold: 0xffd46c, green: 0x2f6b3a, neon: 0x7dffb0, red: 0xc8243e,
+  dark: 0x2a2d3c, metal: 0xc4ccd4, white: 0xfbf8f2, gold: 0xffd46c, green: 0x2f6b3a, cloak: 0x5c1f2b, neon: 0x7dffb0, red: 0xc8243e,
 };
 const glow = (c, i = 1.4) => mat(c, {emissive: c, emissiveIntensity: i, roughness: 0.5});
 
@@ -161,7 +161,7 @@ export function buildFanNight(scene, renderer) {
   const SP = P.spill; W.add(new THREE.CircleGeometry(0.45, 20), mat(0xf4f1ea, {roughness: 1}), SP.x, FLOOR_Y + 0.012, SP.z, {rx: -Math.PI / 2, s: [1.3, 0.8, 1]});
   for (let i = 0; i < 14; i++) W.box(0.1, 0.004, i % 3 === 0 ? 0.015 : 0.03, m(0xe9e5dc), SP.x - 0.3 - i * 0.24, FLOOR_Y + 0.013, SP.z + 0.05 + i * 0.03, {ry: 0.12}); // wheel track toward the bay door
   const MP = P.mop; W.cyl(0.18, 0.15, 0.3, m(C.gold), MP.x, FLOOR_Y + 0.15, MP.z, {n: 14}); W.rod([MP.x + 0.05, FLOOR_Y + 0.25, MP.z], [MP.x - 0.1, FLOOR_Y + 1.6, MP.z - 0.2], 0.022, wood);
-  const HT = P.hatch; W.box(0.24, 0.7, 0.9, m(0x6f7a8c), -2.4, FLOOR_Y + 1.15, HT.z + 0.15, {r: 0.03}); W.box(0.26, 0.5, 0.7, mat(0x9fb0b4, {roughness: 0.3}), -2.4, FLOOR_Y + 1.15, HT.z + 0.15); W.box(0.06, 0.18, 0.04, m(C.green), -2.27, FLOOR_Y + 1.42, HT.z - 0.25, {rz: 0.4}); // fabric caught in the hinge
+  const HT = P.hatch; W.box(0.24, 0.7, 0.9, m(0x6f7a8c), -2.4, FLOOR_Y + 1.15, HT.z + 0.15, {r: 0.03}); W.box(0.26, 0.5, 0.7, mat(0x9fb0b4, {roughness: 0.3}), -2.4, FLOOR_Y + 1.15, HT.z + 0.15); W.box(0.06, 0.18, 0.04, m(C.cloak), -2.27, FLOOR_Y + 1.42, HT.z - 0.25, {rz: 0.4}); // fabric caught in the hinge
   for (const z of [-4.5, -2.7]) W.box(0.24, DOOR_H, 0.14, m(0x6f7a8c), -2.4, FLOOR_Y + DOOR_H / 2, z, {r: 0.02});
 
   // --- Booth: projector at the window, archive cabinet, AV cupboard, reels ----------------------------------
@@ -177,7 +177,7 @@ export function buildFanNight(scene, renderer) {
   mi.box(0.85, 0.75, 0.04, mat(0xdff4ff, {roughness: 0.05, metalness: 0.4}), 0, 1.38, -0.18); const bulb = glow(0xfff0c0, 2.0); for (let k = 0; k < 6; k++) mi.blob(0.04, bulb, -0.42 + k * 0.168, 1.82, -0.15, {detail: 1}); for (let k = 0; k < 4; k++) for (const s of [-1, 1]) mi.blob(0.04, bulb, s * 0.47, 1.05 + k * 0.24, -0.15, {detail: 1});
   point(0xffe0b0, 3, 4, MI.x, FLOOR_Y + 1.8, MI.z + 0.6);
   const RK = P.rack, rk = W.at(RK.x, FLOOR_Y, RK.z, Math.PI / 2); rk.rod([-0.6, 0, 0], [-0.6, 1.8, 0], 0.025, metal); rk.rod([0.6, 0, 0], [0.6, 1.8, 0], 0.025, metal); rk.rod([-0.65, 1.8, 0], [0.65, 1.8, 0], 0.02, metal);
-  const cloakHang = (x, extra) => { rk.box(0.38, 1.05, 0.12, m(C.green), x, 1.2, 0.05, {r: 0.06}); rk.box(0.4, 0.2, 0.14, m(C.green), x, 1.68, 0.05, {r: 0.06}); extra?.(x); };
+  const cloakHang = (x, extra) => { rk.box(0.38, 1.05, 0.12, m(C.cloak), x, 1.2, 0.05, {r: 0.06}); rk.box(0.4, 0.2, 0.14, m(C.cloak), x, 1.68, 0.05, {r: 0.06}); extra?.(x); };
   cloakHang(-0.4, x => { rk.blob(0.1, m(0x8a929c), x - 0.16, 1.72, 0.08, {sy: 0.6}); rk.blob(0.1, m(0x8a929c), x + 0.16, 1.72, 0.08, {sy: 0.6}); }); // Cal's shoulder plates
   cloakHang(0.0, x => rk.box(0.12, 0.1, 0.02, m(0x3f6b3a), x + 0.08, 1.3, 0.12)); // Jonah's stitched repair
   rk.box(0.36, 0.85, 0.12, m(0x3f7b46), 0.42, 1.3, 0.05, {r: 0.06}); rk.box(0.12, 0.1, 0.02, m(0xefe7da), 0.5, 1.68, 0.12); // the spare, torn at the collar
@@ -190,7 +190,7 @@ export function buildFanNight(scene, renderer) {
   const LK = P.lockers; Props.lockerBank(W.at(LK.x, FLOOR_Y, LK.z), {n: 3, w: 0.34, h: 1.8, color: 0x8a96a8});
   const TL = P.locker; const lockG = group(root, TL.x, FLOOR_Y, TL.z);
   live(lockG, rbox(0.9, 0.7, 0.6, 0.04), m(0x9aa3b8), 0, 0.35, 0); live(lockG, new THREE.BoxGeometry(0.8, 0.02, 0.5), m(0x3a4250), 0, 0.69, 0);
-  live(lockG, rbox(0.62, 0.22, 0.36, 0.03), m(C.green), 0, 0.6, 0); live(lockG, rbox(0.42, 0.14, 0.26, 0.02), m(0xc4ccd4), 0, 0.72, 0.02); // the cloak-wrapped silver case
+  live(lockG, rbox(0.62, 0.22, 0.36, 0.03), m(C.cloak), 0, 0.6, 0); live(lockG, rbox(0.42, 0.14, 0.26, 0.02), m(0xc4ccd4), 0, 0.72, 0.02); // the cloak-wrapped silver case
   const lockLid = group(lockG, 0, 0.7, -0.3); live(lockLid, rbox(0.92, 0.07, 0.62, 0.03), m(0x8a96a8), 0, 0.03, 0.3); const tag = label('COLLECT 20:30', {w: 0.36, h: 0.1, bg: '#ffd46c', fg: '#2c3140', size: 0.6, radius: 0.2}); tag.position.set(0, 0.07, 0.62); tag.rotation.x = -0.05; lockLid.add(tag);
   const TY = P.trolley, ty = W.at(TY.x, FLOOR_Y, TY.z, 0.3); ty.box(0.9, 0.06, 0.6, m(0x4a6b8c), 0, 0.2, 0, {r: 0.02}); ty.rod([-0.45, 0.2, -0.25], [-0.55, 1.0, -0.25], 0.02, metal); ty.rod([-0.45, 0.2, 0.25], [-0.55, 1.0, 0.25], 0.02, metal); for (const [x, z] of [[-0.35, -0.25], [0.35, -0.25], [-0.35, 0.25], [0.35, 0.25]]) ty.cyl(0.07, 0.07, 0.05, dark, x, 0.07, z, {rx: Math.PI / 2, n: 10});
   ty.blob(0.03, m(0xf4f1ea), 0.35, 0.07, 0.28, {detail: 1});
@@ -316,8 +316,8 @@ export function buildFanNight(scene, renderer) {
   // The same mask-in-hand pose on a sculpted performer: left forearm raised, the grey mask held in the left hand.
   const maskModel = {pose: B => { turnBone(B.LeftArm, -0.6, B.__root); turnBone(B.LeftForeArm, -1.2, B.__root); },
     onReady: B => { const hand = B.LeftHand; if (!hand) return; const g = new THREE.Group(); hand.add(g); g.scale.setScalar(1 / (hand.getWorldScale(new THREE.Vector3()).y || 1)); g.position.set(0, 0.06 / (hand.getWorldScale(new THREE.Vector3()).y || 1), 0.06 / (hand.getWorldScale(new THREE.Vector3()).y || 1));
-      live(g, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0x8f979f, {metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide}), 0, 0, 0); }};
-  const holdMask = a => { const r = a.object.userData.rig; r.arms.L.shoulder.rotation.set(-0.6, 0, 0.2); r.arms.L.elbow.rotation.set(-1.2, 0, 0); const mk = group(r.arms.L.hand, 0, -0.04, 0.06); live(mk, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0x8f979f, {metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide}), 0, 0, 0); return a; };
+      live(g, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0xefe6d4, {roughness: 0.45, side: THREE.DoubleSide}), 0, 0, 0); }};
+  const holdMask = a => { const r = a.object.userData.rig; r.arms.L.shoulder.rotation.set(-0.6, 0, 0.2); r.arms.L.elbow.rotation.set(-1.2, 0, 0); const mk = group(r.arms.L.hand, 0, -0.04, 0.06); live(mk, new THREE.SphereGeometry(0.13, 16, 10, -Math.PI * 0.5, Math.PI, 0.3, 2.2), mat(0xefe6d4, {roughness: 0.45, side: THREE.DoubleSide}), 0, 0, 0); return a; };
   const cast = {
     dana: useNpcModel(actor(LOOKS.dana, P.dana.x, P.dana.z, P.dana.rotation), 'dana'), // the owner's sculpted organizer
     manager: useNpcModel(actor(LOOKS.manager, P.manager.x, P.manager.z, P.manager.rotation), 'okafor'), // the owner's sculpted manager
@@ -329,7 +329,7 @@ export function buildFanNight(scene, renderer) {
   // posed copies for the photo and the reenactment
   const carry = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(0.1, 0, -0.2); r.arms.R.elbow.rotation.set(-0.2, 0, 0); const cs = group(r.arms.R.hand, 0, -0.18, 0.02); live(cs, rbox(0.42, 0.3, 0.14, 0.02), mat(0xc4ccd4, {metalness: 0.6, roughness: 0.3}), 0, 0, 0); live(cs, rbox(0.1, 0.1, 0.02, 0.01), m(0xe8805f), -0.12, 0.06, 0.075); return a; };
   const reach = (a) => { const r = a.object.userData.rig; r.arms.R.shoulder.rotation.set(-1.2, -0.2, -0.1); r.arms.R.elbow.rotation.set(-0.3, 0, 0); return a; };
-  // The masked visitor: the owner's sculpted hooded, cloaked figure (green cloak, hood up, grey mask). Neither booked
+  // The masked visitor: the owner's sculpted hooded, cloaked figure (repainted: oxblood cloak, hood up, ivory mask). Neither booked
   // costume (a clue). When carrying, the silver archive case hangs from the right hand.
   const maskedModel = (carrying) => ({
     pose: B => { if (carrying) turnBone(B.RightArm, 0.08, B.__root); },

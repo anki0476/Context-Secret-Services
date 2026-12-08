@@ -1,8 +1,8 @@
 # Case 002 — Round Seven (thriller, approved 2026-11-27)
 
-A fictional thriller riffing on the viral "GTA 6 sink scene" trend. Invented characters and places only.
+A fictional thriller riffing on the viral "open-world game sink scene" trend. Invented characters and places only.
 
-**Newspaper:** BREAKING · *The GTA 6 sink scene, IRL?*
+**Newspaper:** BREAKING · *The sink scene, IRL?*
 **Headline:** LANDLORD UNCLOGS SINK, FINDS A FINGER. TENANT TAKES IT BACK, PAYS RENT, CALLS IT "ROUND SEVEN."
 
 **What the internet believes:** a harmless escape-room prank war. A prop finger, a $4.99 tag, a tenant in a cast.

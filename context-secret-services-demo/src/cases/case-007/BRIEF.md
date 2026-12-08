@@ -1,13 +1,13 @@
 # Case 007 — The Man Who Came Back (built 2026-12-01 from the user's script and reference)
 
-An original science-fiction investigation inspired by the GTA VI clone theory. In this case's world the
-duplication is real; the events, people and explanation are invented and make no claim about GTA canon.
+An original science-fiction investigation inspired by a popular open-world game's clone theory. In this case's world the
+duplication is real; the events, people and explanation are invented and make no claim about that game.
 Jaxon and Lucinda are original parody names (renamed 2026-12-06 from the game's protagonists), with original character designs.
 
 - **User's choices:** lighting matches the dark, moody night reference (an exception to the bright house style,
   for this case only); Jaxon and Lucinda have original names and looks; Lucinda finds the body (the headline
   stays as written).
-- **Newspaper:** INSPIRED BY THE GTA VI CLONE THEORY · JAXON CAME HOME LAST NIGHT. / THIS MORNING, LUCINDA FOUND
+- **Newspaper:** INSPIRED BY THE OPEN-WORLD GAME’S CLONE THEORY · JAXON CAME HOME LAST NIGHT. / THIS MORNING, LUCINDA FOUND
   HIS BODY. Photo (Lucinda's): Jaxon on the walkway with a torch, the covered body on the recovery platform, the
   chamber open behind, the console reading SUBJECT RETURNED with the second line hidden by the chamber door's
   frosted half.

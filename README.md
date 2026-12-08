@@ -2,7 +2,7 @@
 
 **A daily 3D detective game you play inside a Reddit post.** You're a cat detective working for Chief Marlowe. Each case opens as a newspaper front page with a viral photo everyone has already judged. Walk the 3D scene, talk to the people there, collect evidence, rebuild what really happened, and see the corrected front page.
 
-This repository holds the live version, the one installed on Reddit as **v0.0.48**: **8 fictional cases**, playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
+This repository holds the live version, the one installed on Reddit as **v0.0.50**: **8 fictional cases** (Case 4 is now *The Last Safe*; the original Case 4 is shelved for a redesign in `context-secret-services-demo/shelved/`), playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
 
 - [Play in the community: r/ContextSecretServices](https://www.reddit.com/r/ContextSecretServices/)
 - [Devvit app](https://developers.reddit.com/apps/context-secret-svc)
@@ -38,7 +38,7 @@ npm test
 npm run build
 ```
 
-The 75 tests cover case logic, the reachability of every clue, room and street in all 8 cases, exploration, containers, movement and collision, route finding, landscape layout, the POV camera, character animation, API routes, community reports and suggestions, and the Detective points. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
+The 77 tests cover case logic, the reachability of every clue, room and street in all 8 cases, exploration, containers, movement and collision, route finding, landscape layout, the POV camera, character animation, API routes, community reports and suggestions, and the Detective points. Device-specific appearance and the live player/moderator sharing flow still require manual checks.
 
 ## Deploy to Reddit
 

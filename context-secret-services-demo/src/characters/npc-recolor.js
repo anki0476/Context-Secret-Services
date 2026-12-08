@@ -8,7 +8,7 @@ import * as THREE from 'three';
 export const RECOLOR_RULES = {
   youngMan:  [{hue: [205, 248], sat: 0.40, val: [0.18, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
   youngWoman:[{hue: [340, 367], sat: 0.38, val: [0.42, 1.0], role: 'shirt'}, {hue: [5, 42], sat: 0.35, val: [0.0, 0.28], role: 'hair'}],
-  youngMan2: [{hue: [338, 372], sat: 0.50, val: [0.30, 1.0], role: 'shirt'}, {hue: [192, 238], sat: 0.28, val: [0.15, 1.0], role: 'trousers'}],
+  youngMan2: [{hue: [338, 372], sat: 0.65, val: [0.30, 1.0], role: 'shirt'}, {hue: [192, 238], sat: 0.28, val: [0.15, 1.0], role: 'trousers'}], // shirt sat 0.65: below that his reddish-brown skin is caught too and takes the shirt colour
   winterGirl:[{hue: [200, 245], sat: 0.45, val: [0.0, 0.5], role: 'coat'}, {hue: [8, 34], sat: 0.6, val: [0.45, 1.0], role: 'gingerHair'}, {hue: [100, 150], sat: 0.25, val: [0.1, 1.0], role: 'sweater'}],
 };
 // Palettes: a shirt is a new hue; hair is a hue/saturation/brightness change from the painted dark brown.
@@ -83,5 +83,29 @@ export function applyUniform(mesh, {color, match, below = 0.62}) {
       if (vUnY < unCut) { vec3 h = un_hsv(pow(max(diffuseColor.rgb,0.0),vec3(1./2.2))); if (${test}) diffuseColor.rgb = unCol * (0.88 + 0.25 * h.z); }`);
   };
   mat.customProgramCacheKey = () => `un-${match}-${cut.toFixed(3)}`;
+  mat.needsUpdate = true;
+}
+
+// A fixed costume change for one model: the painted cloak hue (green, 120–185°) becomes `cloak`, keeping its
+// shading, and the unsaturated mask on the head (above `maskAbove` of the mesh height) becomes `mask`.
+// Used for Case 6's masked visitor, so the costume is the game's own design (oxblood cloak, ivory mask).
+export function applyCostume(mesh, {cloak, mask, maskAbove = 0.8}) {
+  const g = mesh.geometry, mat = mesh.material; if (!g || !mat) return;
+  g.computeBoundingBox(); const bb = g.boundingBox, cut = bb.min.y + (bb.max.y - bb.min.y) * maskAbove;
+  const a = new THREE.Color(cloak), b = new THREE.Color(mask ?? 0), useMask = mask != null;
+  const u = {csCloak: {value: new THREE.Vector3(a.r, a.g, a.b)}, csMask: {value: new THREE.Vector3(b.r, b.g, b.b)}, csCut: {value: cut}};
+  mat.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCsY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCsY = position.y;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vCsY; uniform vec3 csCloak; uniform vec3 csMask; uniform float csCut;
+      vec3 cs_hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 h = cs_hsv(pow(max(diffuseColor.rgb,0.0),vec3(1./2.2)));
+        float green = smoothstep(0.27, 0.30, h.x) * (1.0 - smoothstep(0.50, 0.53, h.x)) * smoothstep(0.09, 0.15, h.y);
+        if (green > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, csCloak * (0.35 + 2.4 * h.z), green);
+        else if (${useMask ? 'true' : 'false'} && vCsY > csCut && h.y < 0.22 && h.z > 0.1) diffuseColor.rgb = csMask * (0.72 + 0.5 * h.z); }`);
+  };
+  mat.customProgramCacheKey = () => `cs-${useMask}-${cut.toFixed(3)}`;
   mat.needsUpdate = true;
 }

@@ -92,7 +92,8 @@ Replaying a solved case is always allowed. Only the first solve counts for the b
 - Built with Three.js and Devvit Web.
 - 3D characters: the developer's own models made with Meshy AI on a paid plan, plus MakeHuman (CC0) bases. See `public/models/ASSET-LICENSES.txt`.
 - Music: AI-generated for this game (Google Gemini and other supplied AI tools). Sound effects are synthesised in code. See `public/audio/ASSET-LICENSES.txt`.
-- Fonts: DM Sans and Manrope (SIL Open Font License, `public/licenses`).
+- Fonts: DM Sans, Manrope, Jost, Fredoka and Young Serif (SIL Open Font License; licence texts in `public/licenses`).
+- Illustrations: the Chief Marlowe portrait, the logo and the loading-screen art were made for this game by the developer with AI image tools; newspaper photos are rendered from the game's own 3D scenes.
 - Scenes, props, textures and case artwork are made in code for this game.
 
 Context Secret Services isn't affiliated with or endorsed by Reddit or any company, film, game or person mentioned in a case.

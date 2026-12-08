@@ -1,5 +1,5 @@
 // Case 006 — The Second Gloom. An original fictional investigation inspired by the fan theory about who is
-// really behind Gloom's mask (a parody of the casting debate, surnames changed: Robert Downing Jr. and Cillian Murray). The event, the crime and every participant are
+// really behind Gloom's mask (a fictional casting debate between two invented actors, Roberto and Murphy). The event, the crime and every participant are
 // invented; this is not a film leak and makes no claim about either actor, neither of whom is at this event.
 import {evidenceArtwork} from './artwork.js';
 
@@ -26,18 +26,18 @@ const clues = [
     thought: 'The visitor assembled a third outfit from pieces already inside this cinema.', art: 'cloak', material: 'rigid'},
   {id: 'messages', name: 'She said the name first', short: 'Guest messages', category: 'SCREEN · TICKET DESK LAPTOP',
     description: 'Dana’s laptop is open on the anonymous conversation. Scroll up from “Your surprise guest has arrived”.',
-    quote: 'Unknown, 18:20: “Your surprise guest has arrived at the side door. No photographs backstage.” Dana: “Is it Cillian?? 😱” Unknown: “Can’t say before the reveal.” Dana: “Robert then?!” Unknown: “You’ll see.”',
+    quote: 'Unknown, 18:20: “Your surprise guest has arrived at the side door. No photographs backstage.” Dana: “Is it Murphy?? 😱” Unknown: “Can’t say before the reveal.” Dana: “Roberto then?!” Unknown: “You’ll see.”',
     thought: 'The sender never named anyone. Dana supplied the celebrity; the mask let her keep believing it.', art: 'messages', material: 'rigid'},
   {id: 'avcase', name: 'The case in the frame', short: 'AV case slot', category: 'OBJECT · BOOTH AV CUPBOARD',
     description: 'An empty slot in the AV cupboard, sized for the silver case in the security frame. The checkout card is still in its sleeve.',
     quote: 'Case AV-4: taped repair patch, missing corner protector, both visible in the frame. Checkout card: “AV-4 · L. Mercer · 18:05”.',
     thought: 'His equipment. A lead, not a verdict: someone else could have taken it.', art: 'avcase', material: 'paper'},
   {id: 'route', name: 'The equipment route', short: 'Hatch and tracks', category: 'TRACE · SERVICE HATCH',
-    description: 'A strip of green cloak fabric is caught in the hinge of the service hatch to the loading bay. Below it, a wheel track in the cleaning powder spilled outside the booth.',
-    quote: 'Green fabric, the same weave as the spare cloak. A trolley track runs from the booth door, through the powder, to the bay.',
+    description: 'A strip of oxblood cloak fabric is caught in the hinge of the service hatch to the loading bay. Below it, a wheel track in the cleaning powder spilled outside the booth.',
+    quote: 'Oxblood fabric, the same weave as the spare cloak. A trolley track runs from the booth door, through the powder, to the bay.',
     thought: 'The figure didn’t leave through the public entrance. The archive went out on the technician’s equipment route.', art: 'route', material: 'rigid'},
   {id: 'locker', name: 'Wrapped in the third cloak', short: 'Transit locker', category: 'OBJECT · LOADING BAY',
-    description: 'A transit locker in the loading bay, tagged for tonight’s equipment collection. Inside: the silver case, wrapped in a green cloak with a torn collar.',
+    description: 'A transit locker in the loading bay, tagged for tonight’s equipment collection. Inside: the silver case, wrapped in an oxblood cloak with a torn collar.',
     quote: 'Tag: “COLLECTION 20:30 · AV-4 · L. Mercer”. Inside the case: the Orpheum Film Collective’s original reels and interview masters.',
     thought: 'The archive, the case and the cloak, together, waiting to leave as ordinary equipment.', art: 'locker', material: 'rigid'},
   {id: 'loadcam', name: 'No handover', short: 'Loading-bay tape', category: 'MEDIA · LOADING-BAY CAMERA', beat: 'scrub',
@@ -116,7 +116,7 @@ const hints = [
 ];
 
 const chiefBeats = [
-  {topic: 'Tonight', text: 'Detective, the Orpheum is hosting an unofficial fan night built around one question the internet can’t stop asking: who is really behind Gloom’s mask? Robert Downing Jr., or Cillian Murray? The lobby is covered in eye comparisons. Two hired performers, Cal and Jonah, are rehearsing a masked entrance.'},
+  {topic: 'Tonight', text: 'Detective, the Orpheum is hosting an unofficial fan night built around one question the internet can’t stop asking: who is really behind Gloom’s mask? Roberto, or Murphy? The lobby is covered in eye comparisons. Two hired performers, Cal and Jonah, are rehearsing a masked entrance.'},
   {topic: 'What happened', text: 'At 18:20 the organizer, Dana Holt, got an anonymous message: “Your surprise guest has arrived. No photographs backstage.” She escorted a masked figure through the staff door. Minutes later the cinema’s screening archive was gone: the collective’s original films and interview masters for tonight. Not a studio blockbuster. Their own work.'},
   {topic: 'The photograph', text: 'The security camera caught a masked figure leaving down the projection corridor with a silver case. Under those lights the eye slits look pale blue, and the whole internet is arguing about whose eyes they are. Almost nobody is talking about the case.'},
   {topic: 'The puzzle', text: 'Both performers have alibis. Dana swears she escorted the other one. There were supposed to be two masks. There were three people wearing them. Neither actor is here, Detective. Somebody is using the theory.'},
@@ -138,11 +138,11 @@ export default {
   artwork: evidenceArtwork,
   newspaper: {
     flash: 'Breaking · Who’s behind the mask?',
-    kicker: 'Robert or Cillian?',
+    kicker: 'Roberto or Murphy?',
     headline: 'A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE. FANS ARE STILL ARGUING WHOSE EYES THEY WERE.',
     headlineParts: ['A MASKED “SURPRISE GUEST” WALKED OUT WITH THE SCREENING ARCHIVE.', {interrupt: 'FANS ARE STILL ARGUING WHOSE EYES THEY WERE.'}],
     subhead: 'Two performers were booked for a fictional fan night. A masked visitor was admitted as a surprise guest. Now the archive is missing, and nobody saw the visitor’s face.',
-    photoAlt: 'A security-camera frame: a figure in a green cloak and grey mask walks down a teal corridor carrying a silver case, past an open door marked Projection, Staff Only; the mask’s eye slits look pale blue',
+    photoAlt: 'A security-camera frame: a figure in a oxblood cloak and ivory mask walks down a teal corridor carrying a silver case, past an open door marked Projection, Staff Only; the mask’s eye slits look pale blue',
   },
   briefing: {
     heading: 'Two masks booked. Three masks seen.',
@@ -159,7 +159,7 @@ export default {
     summary: 'two recordings with one announcement, a cloak made from spares, and a silver case that went out with the equipment',
   },
   epilogue: {
-    headline: 'NEITHER ROBERT NOR CILLIAN. THE THIRD MASK HID THE ARCHIVE THIEF.',
+    headline: 'NEITHER ROBERTO NOR MURPHY. THE THIRD MASK HID THE ARCHIVE THIEF.',
     closing: [['Marlowe', 'He didn’t need a convincing disguise. He needed an audience with a preferred answer.']],
   },
 };

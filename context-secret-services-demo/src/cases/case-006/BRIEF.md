@@ -1,9 +1,9 @@
 # Case 006 — The Second Gloom (built 2026-11-29 from the user's script and reference)
 
-An original fictional fan-night mystery inspired by the Robert Downing Jr.–Cillian Murray "who's behind Gloom's mask" theory.
+An original fictional fan-night mystery about an invented "who's behind the mask" debate between two fictional actors, Roberto and Murphy.
 Neither actor appears or is present; no likeness; nothing claims anything about the film.
 
-- **Newspaper (user's choice: names in the kicker only):** BREAKING · WHO'S BEHIND THE MASK? · *Robert or Cillian?* —
+- **Newspaper (user's choice: names in the kicker only):** BREAKING · WHO'S BEHIND THE MASK? · *Roberto or Murphy?* —
   A MASKED "SURPRISE GUEST" WALKED OUT WITH THE SCREENING ARCHIVE. / **FANS ARE STILL ARGUING WHOSE EYES THEY WERE.**
   Photo: the security frame (masked figure, silver case, PROJECTION — STAFF ONLY behind, pale-blue eye slits).
 - **Costumes (user's choice):** Fan costumes for Gloom, an original parody villain, green cloak + grey mask, not the film costume.
@@ -24,4 +24,4 @@ Explanations: celebrity / a performer / Dana / **Leon**. Claims: third mask (reh
 (eyes, messages, costumes, cloak) · Leon's equipment route (avcase, route, locker, loadcam). Order: theory → message →
 assumption → costume → escort → archive taken → equipment route → eye comparison circulates.
 
-Corrected headline: NEITHER ROBERT NOR CILLIAN. THE THIRD MASK HID THE ARCHIVE THIEF.
+Corrected headline: NEITHER ROBERTO NOR MURPHY. THE THIRD MASK HID THE ARCHIVE THIEF.
