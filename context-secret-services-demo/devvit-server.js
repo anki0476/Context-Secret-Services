@@ -6,7 +6,7 @@ import {CATALOG, DEFAULT_CASE, caseMeta, pad3} from './src/cases/catalog.js';
 import {readClock, openSitting, heartbeat, clockTotal, utcDay, nextStreak, liveStreak, cleanSolve, boardScores, describeScore, grade, BOARDS, DETECTIVE_PERIODS, DETECTIVE_TITLES, detectivePoints, periodKeys, closedPeriods, periodLabel} from './src/progress-core.js';
 
 // ---------------------------------------------------------------- helpers
-const json = (res, status, body) => { res.writeHead(status); res.end(JSON.stringify(body)); };
+const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(s)}); res.end(s); }; // menu actions need Content-Length
 async function readBody(req) {
   let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 20_000) break; }
   try { return data ? JSON.parse(data) : {}; } catch { return {}; }
