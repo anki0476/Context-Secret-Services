@@ -1,8 +1,8 @@
-# Context Secret Services
+﻿# Context Secret Services
 
 **A daily 3D detective game you play inside a Reddit post.** You're a cat detective working for Chief Marlowe. Each case opens as a newspaper front page with a viral photo everyone has already judged. Walk the 3D scene, talk to the people there, collect evidence, rebuild what really happened, and see the corrected front page.
 
-This repository holds the live version, the one installed on Reddit as **v0.0.58**: **8 fictional cases** (Case 4 is now *The Last Safe*; the original Case 4 is shelved for a redesign in `context-secret-services-demo/shelved/`), playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
+This repository holds the live version, the one installed on Reddit as **v0.0.59**: **8 fictional cases** (Case 4 is now *The Last Safe*; the original Case 4 is shelved for a redesign in `context-secret-services-demo/shelved/`), playable on phones (in landscape) and computers. It includes daily posting, leaderboards, streaks, Detective of the Day/Week/Month/Year flair, player-shared investigations, and Suggest a Case. Every case is fictional; real names are changed and nothing is claimed about real people.
 
 - [Play in the community: r/ContextSecretServices](https://www.reddit.com/r/ContextSecretServices/)
 - [Devvit app](https://developers.reddit.com/apps/context-secret-svc)
