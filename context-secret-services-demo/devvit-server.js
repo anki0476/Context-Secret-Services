@@ -385,8 +385,8 @@ async function route(req, res, url) {
   }
   // Moderator menu: post the newest case as a standalone demo, outside the daily schedule.
   if (method === 'POST' && path === '/internal/create-case') {
-    // The newest case in the catalog (the one being tested), outside the daily schedule.
-    const meta = CATALOG[CATALOG.length - 1] || caseMeta(DEFAULT_CASE);
+    // The most recently added case (highest id; ids are zero-padded), wherever it sits in the release order.
+    const meta = CATALOG.reduce((a, c) => (!a || c.id > a.id ? c : a), null) || caseMeta(DEFAULT_CASE);
     const post = await reddit.submitCustomPost({title: `Context Secret Services — Case ${pad3(meta.number)}: ${meta.title}`, entry: 'default', postData: {caseId: meta.id, day: 0},
       textFallback: {text: 'A fictional 3D detective case. Open this post in the current Reddit app or on reddit.com to play. Discuss in the comments; please mark spoilers.'}});
     await redis.set(K.post(post.id), meta.id);
