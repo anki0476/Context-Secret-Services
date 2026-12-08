@@ -181,7 +181,10 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  // block. People are never climbable.
  const STEP=.55,downRay=new THREE.Raycaster(),_down=new THREE.Vector3(0,-1,0),_from=new THREE.Vector3();let climbY=0,climbVis=0;
  const isPerson=o=>{for(let n=o;n;n=n.parent){if(n.userData?.rig||n.isSkinnedMesh||n===detective||n===host)return true;}return false;};
- function surfaceAt(x,z,fromAbove){if(!env?.root)return .08;_from.set(x,fromAbove?8:.08+climbY+STEP+.35,z);downRay.set(_from,_down);downRay.far=_from.y+1.5;const hit=downRay.intersectObject(env.root,true).find(h=>h.object.visible&&h.object.isMesh&&!isPerson(h.object)&&h.face&&(fromAbove||h.face.normal.y>-.2));return hit?hit.point.y:.08;}
+ // Hidden things (a lifted roof, a closed group) and anything a case marks noClimb (a roof that stays on in the cat's
+ // own view) are not surfaces: three.js raycasting ignores a parent's visibility, so walk up the tree here.
+ const unclimbable=o=>{for(let n=o;n;n=n.parent){if(!n.visible||n.userData?.noClimb)return true;}return false;};
+ function surfaceAt(x,z,fromAbove){if(!env?.root)return .08;_from.set(x,fromAbove?8:.08+climbY+STEP+.35,z);downRay.set(_from,_down);downRay.far=_from.y+1.5;const hit=downRay.intersectObject(env.root,true).find(h=>h.object.isMesh&&!unclimbable(h.object)&&!isPerson(h.object)&&h.face&&(fromAbove||h.face.normal.y>-.2));return hit?hit.point.y:.08;}
 // Step-up climbing (and the street's lower ground): the cat hops onto anything low enough (STEP) that a collider
 // would otherwise block, walks along it, and drops back down. Walls and tall furniture still stop it. From
 // above, the first thing a ray meets is the real top of whatever is there, so tall things can't be "climbed".

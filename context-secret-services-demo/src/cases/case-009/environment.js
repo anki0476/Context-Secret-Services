@@ -20,6 +20,7 @@ const glow = (c, i = 1.4) => mat(c, {emissive: c, emissiveIntensity: i, roughnes
 export function buildLab(scene, renderer) {
   const root = new THREE.Group(); root.name = 'case-009-environment'; scene.add(root);
   const batch = new Batch(); const W = new Ctx(batch);
+  const fb = (ctx, w, h, d, mt, x, y, z, o) => ctx.add(cached(`fb${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), mt, x, y, z, o); // a plain (unrounded) box for small parts
   const m = c => mat(c);
   const dark = m(C.dark), steel = mat(C.steel, {metalness: 0.5, roughness: 0.35}), wood = m(C.wood), woodDark = m(C.woodDark), cream = m(C.cream), white = m(0xf6f6f2);
 
@@ -127,6 +128,12 @@ export function buildLab(scene, renderer) {
     { const s = label('DIRECTOR', {w: 0.7, h: 0.14, bg: '#5f7390', fg: '#fff', size: 0.6, radius: 0.03}); s.position.set(mx, FLOOR_Y + MEZZ.y + 1.12, MEZZ.z1 - 0.02); root.add(s); } }
   { const n = 9, sx = (STAIRS.x0 + STAIRS.x1) / 2, sw = STAIRS.x1 - STAIRS.x0, len = STAIRS.z1 - STAIRS.z0;
     for (let i = 0; i < n; i++) { const h = MEZZ.y * (i + 1) / n, z = STAIRS.z1 - (i + 0.5) * len / n; W.box(sw, 0.05, len / n + 0.02, m(0x5a6068), sx, FLOOR_Y + h, z, {r: 0.01}); }
+    // the landing at the top: joins the stairs to the mezzanine floor, railed on its open east side
+    { const lw = STAIRS.x1 - MEZZ.x1, lx = (MEZZ.x1 + STAIRS.x1) / 2, ld = MEZZ.z1 - MEZZ.z0, lz = (MEZZ.z0 + MEZZ.z1) / 2, rx = STAIRS.x1 - 0.03;
+      W.box(lw, 0.14, ld, m(0x8a9098), lx, FLOOR_Y + MEZZ.y, lz, {r: 0.02});
+      fb(W, 0.06, MEZZ.y - 0.07, 0.06, steel, rx, FLOOR_Y + (MEZZ.y - 0.07) / 2, MEZZ.z1 - 0.05); // a leg under the open corner
+      for (let k = 0; k <= 4; k++) fb(W, 0.04, 0.9, 0.04, steel, rx, FLOOR_Y + MEZZ.y + 0.5, MEZZ.z1 - 0.05 - k * (ld - 0.15) / 4);
+      fb(W, 0.06, 0.05, ld, steel, rx, FLOOR_Y + MEZZ.y + 0.95, lz); fb(W, 0.05, 0.04, ld, steel, rx, FLOOR_Y + MEZZ.y + 0.5, lz); }
     for (const x of [STAIRS.x0, STAIRS.x1]) { W.rod([x, FLOOR_Y + 0.05, STAIRS.z1], [x, FLOOR_Y + MEZZ.y + 0.05, STAIRS.z0], 0.03, m(0x4a5058)); W.rod([x, FLOOR_Y + 0.95, STAIRS.z1], [x, FLOOR_Y + MEZZ.y + 0.95, STAIRS.z0], 0.022, steel); } }
 
   // --- Cabinet B, its keypad and sensor panel ----------------------------------------------------------------------
@@ -183,7 +190,7 @@ export function buildLab(scene, renderer) {
 
   // --- Roof, upper walls: always present; only the detective stepping inside lifts them ----------------------------
   const own = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.8, ...o});
-  const upperG = group(root, 0, FLOOR_Y + HALL.wallH, 0), roofG = group(root, 0, 0, 0);
+  const upperG = group(root, 0, FLOOR_Y + HALL.wallH, 0), roofG = group(root, 0, 0, 0); roofG.userData.noClimb = true; // the roof is never a step, even while it stays on in the cat's view
   const UB = new Batch(), UW = new Ctx(UB), RB = new Batch(), RW = new Ctx(RB);
   const upH = HALL.backWallH - HALL.wallH, lintel = DOOR_H - HALL.wallH, F = HALL.maxZ, RX = HALL.maxX;
   const uWall = own(C.wall), uPillar = own(C.pillar);
@@ -259,7 +266,6 @@ export function buildLab(scene, renderer) {
   // triangles, not draw calls; small parts use plain 12-triangle boxes. Light is faked where a real light would cost
   // every pixel on a phone: additive pools on the floor, faint beams on the stage, glowing coves and windows.
   {
-    const fb = (ctx, w, h, d, mt, x, y, z, o) => ctx.add(cached(`fb${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), mt, x, y, z, o);
     const ink = m(0x2a2d33), yellow = m(0xf2c64a), unlitGlass = mat(0x1c2230, {roughness: 0.25, metalness: 0.3}), cove = glow(0xdfeaff, 1.3), lampGlow = glow(0xfff0c8, 1.6), downlight = glow(0xfff4d8, 1.6), lit = glow(0xffd9a0, 0.9);
     // light pools: one radial gradient, two additive tints (warm hall and forecourt, cool lab)
     const poolTex = canvasTexture(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });

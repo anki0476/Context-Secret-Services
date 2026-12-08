@@ -77,7 +77,7 @@ export const COLLIDERS = {
   rectangles: [
     ...wallRects,
     [STAGE.x0, STAGE.x1 + 0.3, STAGE.z0, STAGE.z1 + 0.3],                       // the stage
-    [MEZZ.x0, MEZZ.x1, MEZZ.z0, MEZZ.z1],                                        // under the mezzanine
+    [MEZZ.x0, STAIRS.x1 + 0.3, MEZZ.z0, MEZZ.z1],                               // under the mezzanine and its landing (covers every edge, so the cat can't step off)
     [STAIRS.x0 - 0.3, STAIRS.x1 + 0.3, STAIRS.z0 - 0.3, STAIRS.z1 + 0.3],        // the stairs
     box(PLACES.terminal.x, PLACES.terminal.z, 0.9, 0.6),
     box(PLACES.controller.x, PLACES.controller.z, 0.8, 0.5, 0.2),
