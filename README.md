@@ -1,4 +1,4 @@
-﻿# Context Secret Services
+# Context Secret Services
 
 **A daily 3D detective game you play inside a Reddit post.** You're a cat detective working for Chief Marlowe. Each case opens as a newspaper front page with a viral photo everyone has already judged. Walk the 3D scene, talk to the people there, collect evidence, rebuild what really happened, and see the corrected front page.
 
