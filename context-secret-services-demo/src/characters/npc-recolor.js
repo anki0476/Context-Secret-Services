@@ -109,3 +109,30 @@ export function applyCostume(mesh, {cloak, mask, maskAbove = 0.8}) {
   mat.customProgramCacheKey = () => `cs-${useMask}-${cut.toFixed(3)}`;
   mat.needsUpdate = true;
 }
+
+// A host's own look (Case 1's CEO): light hair becomes `hair`, and the near-black jacket between `jacketFrom`
+// and `jacketTo` (fractions of the mesh height) becomes `jacket`, keeping the painted shading. Above `hairAbove`
+// every light, unsaturated pixel is hair. Between `sideFrom` and `hairAbove` (eye level) only the sides and back
+// count, so the sideburns change but the whites of the eyes, at the front of the face (z > faceZ), never do.
+// Darker than `jacketMaxV` counts as jacket, so a lighter shirt underneath and the trousers below keep theirs.
+export function applyHostLook(mesh, {hair, hairAbove = 0.86, sideFrom = 0.8, faceZ = 0.05, hairMinV = 0.42, jacket, jacketFrom = 0.42, jacketTo = 0.8, jacketMaxV = 0.2}) {
+  const g = mesh.geometry, mat = mesh.material; if (!g || !mat) return;
+  g.computeBoundingBox(); const bb = g.boundingBox, H = bb.max.y - bb.min.y, at = f => bb.min.y + H * f;
+  const a = new THREE.Color(hair), b = new THREE.Color(jacket);
+  const u = {hlHair: {value: new THREE.Vector3(a.r, a.g, a.b)}, hlJacket: {value: new THREE.Vector3(b.r, b.g, b.b)},
+    hlCuts: {value: new THREE.Vector4(at(hairAbove), at(jacketFrom), at(jacketTo), at(sideFrom))}, hlV: {value: new THREE.Vector3(hairMinV, jacketMaxV, faceZ)}};
+  mat.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHlP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHlP = position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vHlP; uniform vec3 hlHair; uniform vec3 hlJacket; uniform vec4 hlCuts; uniform vec3 hlV;
+      vec3 hl_hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 h = hl_hsv(pow(max(diffuseColor.rgb,0.0),vec3(1./2.2)));
+        bool hairZone = vHlP.y > hlCuts.x || (vHlP.y > hlCuts.w && vHlP.z < hlV.z);
+        if (hairZone && h.y < 0.25 && h.z > hlV.x) diffuseColor.rgb = hlHair * (0.6 + 0.9 * h.z);
+        else if (vHlP.y > hlCuts.y && vHlP.y < hlCuts.z && h.y < 0.45 && h.z < hlV.y) diffuseColor.rgb = hlJacket * (0.78 + 1.1 * h.z); }`);
+  };
+  mat.customProgramCacheKey = () => `hl-${hairAbove}-${sideFrom}-${faceZ}-${jacketFrom}-${jacketTo}-${jacketMaxV}-${hairMinV}`;
+  mat.needsUpdate = true;
+}

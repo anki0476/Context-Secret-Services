@@ -16,6 +16,10 @@ export const DETECTIVE_START = {x: -3.6, z: 2.8, rotation: 2.3};
 
 // The returning CEO is the owner's sculpted model (public/models/ceo.glb), swapped in for the procedural host.
 export const HOST_MODEL = '/models/ceo.glb';
+// His own colours (npc-recolor.js applyHostLook): black hair and a white jacket, so he resembles no one real.
+export const HOST_LOOK = {hair: 0x1c1a1e, jacket: 0xf3f1ea};
+// The sculpt has no skeleton: give him one, so he breathes, glances round and turns to the detective like the rest.
+export const HOST_RIG = true;
 
 export const PLACES = {
   dessertTable: {x: 0.2, z: -2.25, w: 3.05, d: 1.16, h: 1.13},

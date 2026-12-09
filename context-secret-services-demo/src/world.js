@@ -16,6 +16,8 @@ import {mergeFigures} from './characters/merge-figures.js';
 import {moveOnTerrace,cameraRelativeMovement,WALK_BOUNDS,canStand,onStreet} from './movement.js';
 import {createCalicoDetective} from './characters/calico-detective.js';
 import {createHostCEO} from './characters/host-ceo.js';
+import {applyHostLook} from './characters/npc-recolor.js';
+import {autoRig} from './characters/auto-rig.js';
 import {createClueBeacons,createWalkMarker} from './environment/clue-beacons.js';
 import {findPath} from './pathfinding.js';
 import {createAmbient} from './environment/ambient.js';
@@ -87,9 +89,10 @@ export function createWorld(canvas,{caseDef,onReady,onSelect,onTransitionEnd,onV
  // Unrigged models get a gentle breathing sway instead of skeletal animation.
  if(caseDef.layout.HOST_NPC){const hb=new THREE.Box3().setFromObject(ceo.object);npcInstance(caseDef.layout.HOST_NPC,(hb.max.y-hb.min.y)||2.35).then(inst=>{if(!inst)return;host.clear();host.add(inst.object);pausedDirty=true;const keep=hostMotion;hostMotion={update:(dt,s,o)=>inst.motion.update(dt,s,o),inspect(){},reset(){}};}).catch(()=>{});}
  if(caseDef.layout.HOST_MODEL){const hb=new THREE.Box3().setFromObject(ceo.object),targetH=hb.max.y-hb.min.y;loader.loadAsync(modelUrl(caseDef.layout.HOST_MODEL)).then(g=>fitTextures(g.scene).then(()=>g)).then(g=>{const m=g.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),h=b.max.y-b.min.y;if(!(h>0.01))return;const k=(caseDef.layout.HOST_HEIGHT||targetH||2.4)/h;m.scale.multiplyScalar(k);m.position.y-=b.min.y*k;
-  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(0.6,o.material.roughness??0.8);o.material.needsUpdate=true;}}});
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(0.6,o.material.roughness??0.8);o.material.needsUpdate=true;if(caseDef.layout.HOST_LOOK)applyHostLook(o,caseDef.layout.HOST_LOOK);}}}); /* the case's own colours for its host (layout.HOST_LOOK) */
   const pivot=new THREE.Group();pivot.add(m);host.clear();host.add(pivot);let t=0;
-  hostMotion=g.animations.length?characterAnimation(g):{update(dt,_s,o={}){t+=Math.min(dt,0.1);if(o.reducedMotion){pivot.scale.set(1,1,1);pivot.rotation.set(0,0,0);return;}const br=Math.sin(t*1.6)*0.006;pivot.scale.set(1+br*0.5,1+br,1+br*0.5);pivot.rotation.z=Math.sin(t*0.5)*0.012;pivot.rotation.y=Math.sin(t*0.33)*0.05;},inspect(){},reset(){}};
+  const rig=!g.animations.length&&caseDef.layout.HOST_RIG?autoRig(m):null; /* an unrigged host the case wants alive gets a small skeleton (auto-rig.js) */
+  hostMotion=g.animations.length?characterAnimation(g):rig?characterAnimation({scene:m,animations:rig}):{update(dt,_s,o={}){t+=Math.min(dt,0.1);if(o.reducedMotion){pivot.scale.set(1,1,1);pivot.rotation.set(0,0,0);return;}const br=Math.sin(t*1.6)*0.006;pivot.scale.set(1+br*0.5,1+br,1+br*0.5);pivot.rotation.z=Math.sin(t*0.5)*0.012;pivot.rotation.y=Math.sin(t*0.33)*0.05;},inspect(){},reset(){}};
  }).catch(()=>{});}
  // Each case can size its characters to its own architecture (layout.CHARACTER_SCALE).
  detective.scale.setScalar(CHARACTER_SCALE);host.scale.setScalar(CHARACTER_SCALE);
